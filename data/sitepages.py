@@ -386,9 +386,11 @@ def _about(core, alts, out_dir, scanned):
                     schema=REPO + '/blob/main/data/v1/SCHEMA.md'))
                 + '\n<h2 class="sh">%s</h2>\n<p>%s</p>\n<p class="ilinks">%s</p>'
                 % (esc(T['alts_head']), esc(T['alts_text'].format(n=ALT_MIN)), alts_html)
-                + '\n<h2 class="sh">%s</h2>\n<p class="ilinks">%s · %s · <a href="changes.html">%s</a> · '
+                + '\n<h2 class="sh">%s</h2>\n<p class="ilinks">%s · %s · %s · <a href="changes.html">%s</a> · '
                   '<a href="%s">%s</a></p>'
                 % (esc(T['more_head']),
+                   '<a href="%s/index.html">%s</a>' % ('roadmap' if L['li'] else 'harita',
+                                                      'Roadmaps' if L['li'] else 'Yol haritaları'),
                    '<a href="%s/index.html">%s</a>' % (L['pdir'], esc(L['paths_head'])),
                    '<a href="%s/index.html">%s</a>' % (L['tdir'], esc(L['tags_head'])),
                    esc(T['changes']), _home(L), esc(L['hub_name'])))

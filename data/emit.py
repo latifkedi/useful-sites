@@ -16,6 +16,7 @@ Writes:
   k/<category>.html      Turkish
   k/en/<category>.html   English
   k/yol/, k/en/path/     the goal paths of paths.py, and their index
+  k/harita/, k/en/roadmap/  the roadmaps of roadmaps.py (roadmap_pages.py)
   k/t/, k/en/tag/        one page per tag on enough records (taghubs.py)
   feed/en.xml            the English counterpart of feed.xml
 and, through sitepages.py, about, changes, weekly digests, alternatives, the
@@ -455,6 +456,8 @@ def write_all(core, cats, intros, taglbl, out_dir, en_desc, scanned=None, real=N
 
     tags = tag_hubs(core)
     pairs += _paths(core, cats, en_desc, out_dir) + _tag_pages(core, cats, tags, taglbl, en_desc, out_dir)
+    import roadmap_pages
+    pairs += roadmap_pages.write(core, cats, en_desc, out_dir)
     _hubs(core, cats, intros, out_dir, tags, taglbl)
     pairs.insert(0, ('%s/k/index.html' % SITE, SITE + '/', newest(enumerate(core))))
     places = _places(core)
@@ -893,9 +896,13 @@ def _hubs(core, cats, intros, out_dir, tags, taglbl):
     canon = '%s/k/index.html' % SITE
     # The ways in that are not headings: the goal paths and the tag pages.
     from paths import PATHS
+    from roadmaps import ROADMAPS
     extra = ('<nav class="other"><h2 class="sh">%s</h2><p>%s</p></nav>\n'
              '<nav class="other"><h2 class="sh">%s</h2><p>%s</p></nav>\n'
-             % (esc(L['paths_head']),
+             '<nav class="other"><h2 class="sh">%s</h2><p>%s</p></nav>\n'
+             % ('Yol haritaları',
+                ' '.join('<a href="harita/%s.html">%s</a>' % (esc(r['tr_slug']), esc(r['tr'])) for r in ROADMAPS),
+                esc(L['paths_head']),
                 ' '.join('<a href="%s/%s.html">%s</a>' % (L['pdir'], esc(p['tr_slug']), esc(p['tr']))
                          for p in PATHS),
                 esc(L['tags_head']),

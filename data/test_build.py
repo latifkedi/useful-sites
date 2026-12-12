@@ -16,6 +16,7 @@ MIN_RECORDS is a floor, not the current count. Raise it on purpose when the
 directory grows; never lower it to make a red build green.
 """
 import collections
+import hashlib
 import io
 import json
 import os
@@ -355,6 +356,82 @@ def main():
            if not os.path.exists(os.path.join(ROOT, *s.split('/')))]
     check(not yok, 'every path page exists in both languages, with its index'
           + (' -- %s' % yok[:3] if yok else ''))
+
+    print('roadmaps')
+    from roadmaps import ROADMAPS, TYPES, KINDS
+    yol_slug = {p['tr_slug'] for p in PATHS}
+    rm_sorun = []
+    for r in ROADMAPS:
+        ad = r.get('en_slug', '?')
+        if not all(r.get(f) for f in ('tr', 'en', 'tr_slug', 'en_slug', 'stages')) or not all(r['intro']):
+            rm_sorun.append('%s: title, slug, stages or intro missing' % ad)
+        if r.get('path') and r['path'] not in yol_slug:
+            rm_sorun.append('%s: related path %s does not exist' % (ad, r['path']))
+        ids = [t['id'] for st in r['stages'] for t in st['topics']]
+        if len(set(ids)) != len(ids) or not all(re.match(r'^[a-z0-9-]+$', i) for i in ids):
+            rm_sorun.append('%s: topic ids repeat or are not ASCII' % ad)
+        for st in r['stages']:
+            if not (st.get('tr') and st.get('en') and st['topics']):
+                rm_sorun.append('%s: a stage lacks a title or topics' % ad)
+            for t in st['topics']:
+                w = '%s/%s' % (ad, t['id'])
+                if t['kind'] not in KINDS:
+                    rm_sorun.append('%s: unknown kind %s' % (w, t['kind']))
+                if not (t.get('tr') and t.get('en') and all(t['desc']) and all(t['keys'])
+                        and t['desc'][0] != t['desc'][1]):
+                    rm_sorun.append('%s: title, description or key ideas missing in a language' % w)
+                if len(t['res']) < 5:
+                    rm_sorun.append('%s: only %d resources' % (w, len(t['res'])))
+                anah = [notes_key(x if isinstance(x, str) else x[2]) for x in t['res']]
+                if len(set(anah)) != len(anah):
+                    rm_sorun.append('%s: a resource repeats' % w)
+                for x in t['res']:
+                    if isinstance(x, str):
+                        d = bykey.get(notes_key(x))
+                        if not d:
+                            rm_sorun.append('%s: %s is not a record' % (w, x))
+                        elif 'arşivlenmiş' in d['tags'] or d.get('hs') == 'arşiv' or d.get('dead'):
+                            rm_sorun.append('%s: %s is archived or dead' % (w, x))
+                    elif (len(x) not in (3, 4) or x[0] not in TYPES or not x[1].strip()
+                          or not re.match(r'^https://[^\s<>"]+$', x[2]) or (len(x) == 4 and x[3] != 'tr')):
+                        rm_sorun.append('%s: malformed outside resource %r' % (w, x))
+                    elif notes_key(x[2]) in bykey:
+                        rm_sorun.append('%s: %s is a record; list it by its key' % (w, x[2]))
+    check(len(ROADMAPS) >= 6, 'roadmaps: %d (floor 6)' % len(ROADMAPS))
+    check(not rm_sorun, 'every roadmap topic has 5+ resources, live records and well-formed outside links'
+          + (' -- %s' % rm_sorun[:3] if rm_sorun else ''))
+    tr_s, en_s = [r['tr_slug'] for r in ROADMAPS], [r['en_slug'] for r in ROADMAPS]
+    check(len(set(tr_s)) == len(tr_s) and len(set(en_s)) == len(en_s)
+          and all(re.match(r'^[a-z0-9-]+$', s) for s in tr_s + en_s),
+          'roadmap slugs are unique in each language and ASCII')
+    yok = [s for s in ['k/harita/index.html', 'k/en/roadmap/index.html', 'harita.js']
+           + ['k/harita/%s.html' % r['tr_slug'] for r in ROADMAPS]
+           + ['k/en/roadmap/%s.html' % r['en_slug'] for r in ROADMAPS]
+           if not os.path.exists(os.path.join(ROOT, *s.split('/')))]
+    check(not yok, 'every roadmap page exists in both languages, with its index and harita.js'
+          + (' -- %s' % yok[:3] if yok else ''))
+    if not yok:
+        js_v = hashlib.sha1(io.open(os.path.join(ROOT, 'harita.js'), 'rb').read()).hexdigest()[:8]
+        kotu = []
+        for r in ROADMAPS:
+            for s_ in ('k/harita/%s.html' % r['tr_slug'], 'k/en/roadmap/%s.html' % r['en_slug']):
+                t = io.open(os.path.join(ROOT, *s_.split('/')), encoding='utf-8').read()
+                if ("script-src 'self';" not in t or 'harita.js?v=%s"' % js_v not in t
+                        or t.count('<details class="rm-t') != sum(len(st['topics']) for st in r['stages'])):
+                    kotu.append(s_)
+        check(not kotu, 'roadmap pages load the current harita.js under a self-only script policy and '
+              'carry every topic' + (' -- %s' % kotu[:3] if kotu else ''))
+        kirik = []
+        for s_ in (['k/harita/%s.html' % r['tr_slug'] for r in ROADMAPS]
+                   + ['k/en/roadmap/%s.html' % r['en_slug'] for r in ROADMAPS]):
+            t = io.open(os.path.join(ROOT, *s_.split('/')), encoding='utf-8').read()
+            for href, frag in re.findall(r'href="(\.\./[^"#]+)#([^"]+)"', t):
+                hedef = os.path.normpath(os.path.join(ROOT, os.path.dirname(s_), href))
+                if (not os.path.exists(hedef)
+                        or 'id="%s"' % frag not in io.open(hedef, encoding='utf-8').read()):
+                    kirik.append('%s -> %s#%s' % (s_, href, frag))
+        check(not kirik, 'every directory link on a roadmap page lands on an entry that exists'
+              + (' -- %s' % kirik[:3] if kirik else ''))
 
     print('tag pages')
     _tn = collections.Counter(t for d in rows for t in d['tags'])

@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Arka Uç Geliştirici — Yol haritaları</title>
+<meta name="description" content="Sunucuda çalışan kodu yazan birinin haritası: HTTP ve Linux, bir dil, veritabanı, API tasarımı, sonra ölçek, güvenlik ve yayına alma.">
+<link rel="canonical" href="https://latifkedi.github.io/useful-sites/k/harita/arka-uc.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kullanışlı Siteler">
+<meta property="og:title" content="Arka Uç Geliştirici — Yol haritaları">
+<meta property="og:description" content="Sunucuda çalışan kodu yazan birinin haritası: HTTP ve Linux, bir dil, veritabanı, API tasarımı, sonra ölçek, güvenlik ve yayına alma.">
+<meta property="og:url" content="https://latifkedi.github.io/useful-sites/k/harita/arka-uc.html">
+<meta property="og:image" content="https://latifkedi.github.io/useful-sites/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Arka Uç Geliştirici — Yol haritaları">
+<meta name="twitter:description" content="Sunucuda çalışan kodu yazan birinin haritası: HTTP ve Linux, bir dil, veritabanı, API tasarımı, sonra ölçek, güvenlik ve yayına alma.">
+<meta name="twitter:image" content="https://latifkedi.github.io/useful-sites/og.png">
+<link rel="alternate" type="application/atom+xml" title="Kullanışlı Siteler — yeni kayıtlar" href="https://latifkedi.github.io/useful-sites/feed.xml">
+<link rel="alternate" hreflang="tr" href="https://latifkedi.github.io/useful-sites/k/harita/arka-uc.html">
+<link rel="alternate" hreflang="en" href="https://latifkedi.github.io/useful-sites/k/en/roadmap/backend.html">
+<link rel="alternate" hreflang="x-default" href="https://latifkedi.github.io/useful-sites/k/en/roadmap/backend.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Arka Uç Geliştirici", "url": "https://latifkedi.github.io/useful-sites/k/harita/arka-uc.html", "inLanguage": "tr", "description": "Sunucuda çalışan kodu yazan birinin haritası: HTTP ve Linux, bir dil, veritabanı, API tasarımı, sonra ölçek, güvenlik ve yayına alma.", "learningResourceType": "roadmap", "hasPart": [{"@type": "LearningResource", "name": "İnternet ve HTTP"}, {"@type": "LearningResource", "name": "Linux ve komut satırı"}, {"@type": "LearningResource", "name": "Git"}, {"@type": "LearningResource", "name": "Python"}, {"@type": "LearningResource", "name": "Node.js"}, {"@type": "LearningResource", "name": "Go ya da Java"}, {"@type": "LearningResource", "name": "İlişkisel veritabanları ve SQL"}, {"@type": "LearningResource", "name": "NoSQL ve önbellek"}, {"@type": "LearningResource", "name": "REST API tasarımı"}, {"@type": "LearningResource", "name": "GraphQL ve gerçek zaman"}, {"@type": "LearningResource", "name": "Kimlik doğrulama ve yetkilendirme"}, {"@type": "LearningResource", "name": "Bir web çatısı"}, {"@type": "LearningResource", "name": "Test"}, {"@type": "LearningResource", "name": "Kuyruklar ve arka plan işleri"}, {"@type": "LearningResource", "name": "Tasarım kalıpları ve temiz kod"}, {"@type": "LearningResource", "name": "Docker ve konteynerler"}, {"@type": "LearningResource", "name": "Web sunucusu ve barındırma"}, {"@type": "LearningResource", "name": "Güvenlik"}, {"@type": "LearningResource", "name": "Sistem tasarımı"}]}</script>
+<link rel="stylesheet" href="../../style.css?v=0a4d89d5">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'><path d='M43 12A22 22 0 1 0 51 30' fill='none' stroke='%23a8321f' stroke-width='6' stroke-linecap='round'/></svg>">
+</head>
+<body class="static">
+<div class="wrap">
+<header class="top">
+<a class="logo" href="https://latifkedi.github.io/useful-sites/?lang=tr"><svg class="enso" viewBox="0 0 60 60" aria-hidden="true"><path d="M43 12A22 22 0 1 0 51 30"/></svg><span>Kullanışlı Siteler</span></a>
+<nav class="acts"><a class="lnk" href="https://latifkedi.github.io/useful-sites/?lang=tr">← Aranabilir sürüme dön</a><a class="lnk" href="https://latifkedi.github.io/useful-sites/k/en/roadmap/backend.html">English</a></nav>
+</header>
+<main class="catpage rmpage" data-rm="backend">
+<p class="crumb"><a href="../index.html">Fihrist</a><b>/</b><a href="index.html">Yol haritaları</a></p>
+<h1 class="ph">Arka Uç Geliştirici</h1>
+<p class="lede">Sunucuda çalışan kodu yazan birinin haritası: HTTP ve Linux, bir dil, veritabanı, API tasarımı, sonra ölçek, güvenlik ve yayına alma.</p>
+<p class="count">6 aşama · 19 konu · 148 kaynak (112 dizinden, 36 dışarıdan)</p>
+<p class="rm-short"><b>Kısa yol:</b> <a href="../yol/arka-uc-gelistirici.html">Arka Uç Geliştirici</a> öğrenme yolu, aynı alanın 14 adımlık düz hâli.</p>
+<div class="rm-key" aria-label="Gösterim"><span class="rm-kd rm-ana">Ana yol</span><span class="rm-kd rm-oneri">Önerilen</span><span class="rm-kd rm-alt">Alternatif</span><span class="rm-kd rm-serbest">Sıra serbest</span></div>
+<p class="rm-prog" hidden></p>
+<section class="rm-s" id="asama-1">
+<h2 class="rm-sh"><span class="rn">I</span>Zemin</h2>
+<details class="rm-t rm-ana" id="http">
+<summary><span class="rm-tt">İnternet ve HTTP</span><span class="rm-k">Ana yol</span><span class="n">9 kaynak</span></summary>
+<div class="rm-b">
+<p class="rm-d">Arka uç, gelen bir HTTP isteğine yanıt vermekten ibaret. Yöntemler, durum kodları ve başlıklar her hatanın dilidir.</p>
+<p class="rm-c"><b>Kapsadığı:</b> Yöntemler, durum kodları, başlıklar, çerezler, DNS, HTTPS ve TLS</p>
+<h3 class="rm-h">Dizinden</h3>
+<ul class="rm-r">
+<li><a class="name" href="https://howdns.works/" rel="noopener noreferrer nofollow">How DNS Works</a><span class="host">howdns.works</span>
+<p class="desc">DNS sorgusunun çözücüler, kök ve TLD sunucuları üzerinden nasıl çözüldüğünü renkli bir çizgi roman olarak anlatır. <a href="../ogrenme.html#howdns-works">Öğrenme &amp; Yol Haritaları başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://howhttps.works/" rel="noopener noreferrer nofollow">How HTTPS Works</a><span class="host">howhttps.works</span>
+<p class="desc">HTTPS, sertifikalar ve anahtar değişimini bir çizgi roman olarak anlatan tek sayfalık site. <a href="../ogrenme.html#howhttps-works">Öğrenme &amp; Yol Haritaları başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://github.com/alex/what-happens-when" rel="noopener noreferrer nofollow">What happens when...</a><span class="host">github.com</span>
+<p class="desc">Tarayıcıya bir adres yazıp Enter'a bastığınızda olanları (DNS, TCP, TLS, HTTP, render) madde madde ve ayrıntılı anlatan yazı. <a href="../ogrenme.html#github-com-alex-what-happens-when">Öğrenme &amp; Yol Haritaları başlığında →</a></p><div class="mt"><span class="badge repo warn">Depo Durgun</span><span class="age">doğrulandı 2026-11-30</span><a class="arch" href="https://web.archive.org/web/https://github.com/alex/what-happens-when" rel="nofollow noopener">arşiv</a></div></li>
+<li><a class="name" href="https://github.com/bagder/http2-explained" rel="noopener noreferrer nofollow">HTTP/2 Explained</a><span class="host">github.com</span>
+<p class="desc">curl'ün yazarı Daniel Stenberg'in HTTP/2 protokolünü başlıklar, akışlar ve sunucu itme dahil anlatan kısa kitabı. <a href="../ogrenme.html#github-com-bagder-http2-explained">Öğrenme &amp; Yol Haritaları başlığında →</a></p><div class="mt"><span class="badge repo warn">Depo Durgun</span><span class="age">doğrulandı 2026-11-30</span><a class="arch" href="https://web.archive.org/web/https://github.com/bagder/http2-explained" rel="nofollow noopener">arşiv</a></div></li>
+<li><a class="name" href="https://httpbin.org" rel="noopener noreferrer nofollow">httpbin</a><span class="host">httpbin.org</span>
+<p class="desc">İstek başlıklarını, gövdeyi ve yanıtı aynen geri döndüren HTTP test servisi. <a href="../test.html#httpbin-org">Test &amp; Kalite başlığında →</a></p><div class="mt"><span class="badge repo warn">Depo Durgun</span><span class="age">doğrulandı 2026-11-30</span><a class="arch" href="https://web.archive.org/web/https://httpbin.org" rel="nofollow noopener">arşiv</a></div></li>
+<li><a class="name" href="https://curl.se/" rel="noopener noreferrer nofollow">curl</a><span class="host">curl.se</span>
+<p class="desc">URL ile veri aktarımının standart komut satırı aracı ve libcurl kütüphanesinin sitesi; kılavuzu, protokol listesi ve… <a href="../ag.html#curl-se">Ağ &amp; Sistem Yönetimi başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://httpie.io/" rel="noopener noreferrer nofollow">HTTPie</a><span class="host">httpie.io</span>
+<p class="desc">curl'e okunaklı bir alternatif: renkli JSON çıktısı ve basit söz dizimiyle HTTP istekleri gönderir. <a href="../backend.html#httpie-io">Backend, API &amp; Sistem Tasarımı başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+</ul>
+<h3 class="rm-h">Dışarıdan</h3>
+<ul class="rm-r rm-x">
+<li><span class="rm-ty">Resmî belge</span><a class="name" href="https://developer.mozilla.org/en-US/docs/Web/HTTP" rel="noopener noreferrer nofollow">MDN: HTTP</a><span class="host">developer.mozilla.org</span></li>
+<li><span class="rm-ty">Makale</span><a class="name" href="https://www.cloudflare.com/learning/" rel="noopener noreferrer nofollow">Cloudflare Learning Center</a><span class="host">cloudflare.com</span></li>
+</ul>
+</div>
+</details>
+<details class="rm-t rm-ana" id="linux">
+<summary><span class="rm-tt">Linux ve komut satırı</span><span class="rm-k">Ana yol</span><span class="n">9 kaynak</span></summary>
+<div class="rm-b">
+<p class="rm-d">Sunucuların neredeyse hepsi Linux. Dosyalar, izinler, süreçler ve günlükler arasında rahatça dolaşabilmek, yayına almanın ön koşulu.</p>
+<p class="rm-c"><b>Kapsadığı:</b> Dosya sistemi, izinler, süreçler, paket yönetimi, SSH, systemd, günlükler</p>
+<h3 class="rm-h">Dizinden</h3>
+<ul class="rm-r">
+<li><a class="name" href="https://labex.io/linuxjourney" rel="noopener noreferrer nofollow">Linux Journey</a><span class="host">labex.io</span>
+<p class="desc">Linux’u küçük modüllere bölerek öğretiyor: dosya sistemi, izinler, süreçler, paket yönetimi. <a href="../ag.html#labex-io-linuxjourney">Ağ &amp; Sistem Yönetimi başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://linuxcommand.org" rel="noopener noreferrer nofollow">LinuxCommand.org</a><span class="host">linuxcommand.org</span>
+<p class="desc">Komut satırını sıfırdan öğretip kabuk betiği yazmaya götüren site; &quot;The Linux Command Line&quot; kitabının kaynağı. <a href="../ag.html#linuxcommand-org">Ağ &amp; Sistem Yönetimi başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://missing.csail.mit.edu/" rel="noopener noreferrer nofollow">The Missing Semester</a><span class="host">missing.csail.mit.edu</span>
+<p class="desc">MIT’nin müfredatta yeri olmayan konuları topladığı ders: kabuk, betik yazımı, düzenleyici, sürüm denetimi, hata ayıklama. <a href="../ogrenme.html#missing-csail-mit-edu">Öğrenme &amp; Yol Haritaları başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://github.com/jlevy/the-art-of-command-line" rel="noopener noreferrer nofollow">The Art of Command Line</a><span class="host">github.com</span>
+<p class="desc">Komut satırını verimli kullanmak için günlük, ileri ve 'sadece belirli durumlar' bölümlerine ayrılmış kısa ipucu derlemesi; onlarca dile çevrilmiş. <a href="../referans.html#github-com-jlevy-the-art-of-command-line">Kopya Kâğıtları &amp; Başvuru başlığında →</a></p><div class="mt"><span class="badge repo warn">Depo Durgun</span><span class="age">doğrulandı 2026-11-30</span><a class="arch" href="https://web.archive.org/web/https://github.com/jlevy/the-art-of-command-line" rel="nofollow noopener">arşiv</a></div></li>
+<li><a class="name" href="https://tldr.sh" rel="noopener noreferrer nofollow">tldr pages</a><span class="host">tldr.sh</span>
+<p class="desc">Komut satırı araçları için topluluk tarafından sadeleştirilmiş man sayfaları. <a href="../referans.html#tldr-sh">Kopya Kâğıtları &amp; Başvuru başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://explainshell.com/" rel="noopener noreferrer nofollow">explainshell</a><span class="host">explainshell.com</span>
+<p class="desc">Bir kabuk komutunu yapıştırınca her parçasının man sayfasındaki karşılığını gösteriyor. <a href="../donusturucu.html#explainshell-com">Dönüştürücü, Biçimlendirici &amp; Denetleyici başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://mywiki.wooledge.org/BashGuide" rel="noopener noreferrer nofollow">BashGuide (Wooledge)</a><span class="host">mywiki.wooledge.org</span>
+<p class="desc">Tırnaklama ve sözcük bölme gibi en sık yapılan hataları merkeze alan Bash rehberi. <a href="../ag.html#mywiki-wooledge-org-bashguide">Ağ &amp; Sistem Yönetimi başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://www.shellcheck.net/" rel="noopener noreferrer nofollow">ShellCheck</a><span class="host">shellcheck.net</span>
+<p class="desc">Kabuk betiklerindeki hataları bulan statik çözümleyici; tırnaklanmamış değişken, yanlış test söz dizimi, taşınabilirlik sorunları. <a href="../devops.html#shellcheck-net">DevOps &amp; Altyapı başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+</ul>
+<h3 class="rm-h">Dışarıdan</h3>
+<ul class="rm-r rm-x">
+<li><span class="rm-ty">Alıştırma</span><a class="name" href="https://overthewire.org/wargames/bandit/" rel="noopener noreferrer nofollow">OverTheWire: Bandit</a><span class="host">overthewire.org</span></li>
+</ul>
+</div>
+</details>
+<details class="rm-t rm-ana" id="git">
+<summary><span class="rm-tt">Git</span><span class="rm-k">Ana yol</span><span class="n">6 kaynak</span></summary>
+<div class="rm-b">
+<p class="rm-d">Kodun geçmişi ve ekip çalışmasının temeli. Dallanma ve pull request akışı, her işyerinin ortak dili.</p>
+<p class="rm-c"><b>Kapsadığı:</b> commit, dal, birleştirme, rebase, uzak depo, pull request</p>
+<h3 class="rm-h">Dizinden</h3>
+<ul class="rm-r">
+<li><a class="name" href="https://git-scm.com/book/tr/v2" rel="noopener noreferrer nofollow">Pro Git (Türkçe)</a><span class="host">git-scm.com</span>
+<p class="desc">Git’in resmî kitabının Türkçe çevirisi. Komut listelerinden farkı iç mekanizma bölümü (nesne modeli, referanslar)… <a href="../devops.html#git-scm-com-book-tr-v2">DevOps &amp; Altyapı başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://learngitbranching.js.org/" rel="noopener noreferrer nofollow">Learn Git Branching</a><span class="host">learngitbranching.js.org</span>
+<p class="desc">Commit grafiğini canlı çizerek rebase, cherry-pick ve merge’ün ne yaptığını gösteriyor. <a href="../pratik.html#learngitbranching-js-org">Pratik &amp; Alıştırma başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://ohshitgit.com/" rel="noopener noreferrer nofollow">Oh Shit, Git!?!</a><span class="host">ohshitgit.com</span>
+<p class="desc">Git’te bir şeyi bozduğunda nasıl geri alacağını anlatan kısa rehber; her başlık gerçek bir panik anıyla açılıyor. <a href="../referans.html#ohshitgit-com">Kopya Kâğıtları &amp; Başvuru başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://gitexplorer.com/" rel="noopener noreferrer nofollow">Git Explorer</a><span class="host">gitexplorer.com</span>
+<p class="desc">Ne yapmak istediğini menüden seçince doğru Git komutunu üreten araç. <a href="../referans.html#gitexplorer-com">Kopya Kâğıtları &amp; Başvuru başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+</ul>
+<h3 class="rm-h">Dışarıdan</h3>
+<ul class="rm-r rm-x">
+<li><span class="rm-ty">Makale</span><a class="name" href="https://www.atlassian.com/git/tutorials" rel="noopener noreferrer nofollow">Atlassian: Git tutorials</a><span class="host">atlassian.com</span></li>
+<li><span class="rm-ty">Kurs</span><a class="name" href="https://skills.github.com/" rel="noopener noreferrer nofollow">GitHub Skills</a><span class="host">skills.github.com</span></li>
+</ul>
+</div>
+</details>
+</section>
+<section class="rm-s" id="asama-2">
+<h2 class="rm-sh"><span class="rn">II</span>Bir dil seç</h2>
+<details class="rm-t rm-oneri" id="python">
+<summary><span class="rm-tt">Python</span><span class="rm-k">Önerilen</span><span class="n">9 kaynak</span></summary>
+<div class="rm-b">
+<p class="rm-d">Okunması kolay, kütüphanesi bol ve Türkçe kaynağı en çok olan seçim. Django ve FastAPI ile web’e, aynı dille veri ve yapay zekâya geçiş kolay.</p>
+<p class="rm-c"><b>Kapsadığı:</b> Veri türleri, işlevler, sınıflar, modüller, sanal ortam (venv, uv), tür ipuçları</p>
+<h3 class="rm-h">Dizinden</h3>
+<ul class="rm-r">
+<li><a class="name" href="https://python.yazbel.com/" rel="noopener noreferrer nofollow">Yazbel Python Belgeleri</a><span class="host">python.yazbel.com</span>
+<p class="desc">Python’un en kapsamlı Türkçe kaynağı ve çeviri değil; baştan Türkçe yazılmış olduğu için terimler zorlama durmuyor. <a href="../diller.html#python-yazbel-com">Programlama Dilleri başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://docs.python-guide.org/writing/style/" rel="noopener noreferrer nofollow">Hitchhiker’s Guide to Python</a><span class="host">docs.python-guide.org</span>
+<p class="desc">Python’da üslup, proje düzeni ve araç seçimi üzerine topluluk rehberi. <a href="../diller.html#docs-python-guide-org-writing-style">Programlama Dilleri başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://greenteapress.com/wp/think-python-2e/" rel="noopener noreferrer nofollow">Think Python</a><span class="host">greenteapress.com</span>
+<p class="desc">Allen Downey’in programlamayı Python ile sıfırdan anlatan ücretsiz kitabı. <a href="../kitaplik.html#greenteapress-com-wp-think-python-2e">Ücretsiz Kitaplar &amp; Uzun Okumalar başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://snakify.org/en/" rel="noopener noreferrer nofollow">Snakify</a><span class="host">snakify.org</span>
+<p class="desc">Yüzü aşkın alıştırmalı, tarayıcıda kod yazılan Python 3 kursu. <a href="../pratik.html#snakify-org-en">Pratik &amp; Alıştırma başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://pythontutor.com/" rel="noopener noreferrer nofollow">Python Tutor</a><span class="host">pythontutor.com</span>
+<p class="desc">Kodu satır satır çalıştırıp yığın çerçevelerini ve heap’teki nesneleri çiziyor. <a href="../pratik.html#pythontutor-com">Pratik &amp; Alıştırma başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://docs.astral.sh/uv/" rel="noopener noreferrer nofollow">uv</a><span class="host">docs.astral.sh</span>
+<p class="desc">Rust ile yazılmış paket ve proje yöneticisi; pip’ten onlarca kat hızlı. <a href="../diller.html#docs-astral-sh-uv">Programlama Dilleri başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://github.com/gto76/python-cheatsheet" rel="noopener noreferrer nofollow">Comprehensive Python Cheatsheet</a><span class="host">github.com</span>
+<p class="desc">Python'un sözdizimi, koleksiyonlar, standart kütüphane ve yaygın modüllerini tek sayfalık yoğun bir özet olarak veren kopya kâğıdı. <a href="../referans.html#github-com-gto76-python-cheatsheet">Kopya Kâğıtları &amp; Başvuru başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+</ul>
+<h3 class="rm-h">Dışarıdan</h3>
+<ul class="rm-r rm-x">
+<li><span class="rm-ty">Resmî belge</span><a class="name" href="https://docs.python.org/3/tutorial/" rel="noopener noreferrer nofollow">The Python Tutorial</a><span class="host">docs.python.org</span></li>
+<li><span class="rm-ty">Resmî belge</span><a class="name" href="https://docs.python.org/tr/3/tutorial/" rel="noopener noreferrer nofollow">Python Eğitimi (Türkçe)</a><span class="host">docs.python.org</span><span class="badge rm-tr">Türkçe</span></li>
+</ul>
+</div>
+</details>
+<details class="rm-t rm-alt" id="node">
+<summary><span class="rm-tt">Node.js</span><span class="rm-k">Alternatif</span><span class="n">6 kaynak</span></summary>
+<div class="rm-b">
+<p class="rm-d">Ön yüzde JavaScript bilen biri için en kısa yol: aynı dil, sunucuda. Olay döngüsü ve asenkron akış iyi anlaşılmalı.</p>
+<p class="rm-c"><b>Kapsadığı:</b> Olay döngüsü, modüller, npm, akışlar, Express ya da Fastify</p>
+<h3 class="rm-h">Dizinden</h3>
+<ul class="rm-r">
+<li><a class="name" href="https://nodejs.org/learn" rel="noopener noreferrer nofollow">Node.js Learn</a><span class="host">nodejs.org</span>
+<p class="desc">Çatı öğretmeden önce çalışma zamanının kendisini anlatıyor: olay döngüsü, akışlar, işçi iş parçacıkları. <a href="../backend.html#nodejs-org-learn">Backend, API &amp; Sistem Tasarımı başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://expressjs.com/" rel="noopener noreferrer nofollow">Express</a><span class="host">expressjs.com</span>
+<p class="desc">Node.js’in minimal çatısı; ara katman (middleware) modelini standartlaştırdığı için ekosistemin ortak dili hâline geldi. <a href="../backend.html#expressjs-com">Backend, API &amp; Sistem Tasarımı başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://github.com/sindresorhus/awesome-nodejs" rel="noopener noreferrer nofollow">Awesome Node.js</a><span class="host">github.com</span>
+<p class="desc">Node.js paket ve kaynaklarını konuya göre düzenleyen liste. <a href="../backend.html#github-com-sindresorhus-awesome-nodejs">Backend, API &amp; Sistem Tasarımı başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://pm2.keymetrics.io/" rel="noopener noreferrer nofollow">PM2</a><span class="host">pm2.keymetrics.io</span>
+<p class="desc">Node.js ve diğer betik uygulamalarını üretim sunucusunda arka planda canlı tutan, çöktüğünde yeniden başlatan ve çok… <a href="../devops.html#pm2-keymetrics-io">DevOps &amp; Altyapı başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+</ul>
+<h3 class="rm-h">Dışarıdan</h3>
+<ul class="rm-r rm-x">
+<li><span class="rm-ty">Resmî belge</span><a class="name" href="https://fastify.dev/docs/latest/" rel="noopener noreferrer nofollow">Fastify</a><span class="host">fastify.dev</span></li>
+<li><span class="rm-ty">Açık kaynak</span><a class="name" href="https://github.com/goldbergyoni/nodebestpractices" rel="noopener noreferrer nofollow">Node.js Best Practices</a><span class="host">github.com</span></li>
+</ul>
+</div>
+</details>
+<details class="rm-t rm-alt" id="go-java">
+<summary><span class="rm-tt">Go ya da Java</span><span class="rm-k">Alternatif</span><span class="n">9 kaynak</span></summary>
+<div class="rm-b">
+<p class="rm-d">Go küçük, hızlı ve eşzamanlılıkta güçlü; bulut araçlarının çoğu onunla yazılı. Java ve Spring ise büyük kurumların ve bankaların omurgası.</p>
+<p class="rm-c"><b>Kapsadığı:</b> Go: goroutine, kanal, modüller. Java: JVM, Maven/Gradle, Spring Boot</p>
+<h3 class="rm-h">Dizinden</h3>
+<ul class="rm-r">
+<li><a class="name" href="https://go.dev/tour/welcome/1" rel="noopener noreferrer nofollow">A Tour of Go</a><span class="host">go.dev</span>
+<p class="desc">Go’nun resmî turu; her örnek tarayıcıda çalıştırılıp değiştirilebiliyor. <a href="../diller.html#go-dev-tour-welcome-1">Programlama Dilleri başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://gobyexample.com/" rel="noopener noreferrer nofollow">Go by Example</a><span class="host">gobyexample.com</span>
+<p class="desc">Her kavramı yorumlu tek bir programla anlatıyor. <a href="../diller.html#gobyexample-com">Programlama Dilleri başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://golang.org/" rel="noopener noreferrer nofollow">Go</a><span class="host">golang.org</span>
+<p class="desc">Google’ın sade, hızlı derlenen, eşzamanlılıkta güçlü dilinin resmî sitesi. <a href="../diller.html#golang-org">Programlama Dilleri başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://dev.java/learn/" rel="noopener noreferrer nofollow">Dev.java · Learn</a><span class="host">dev.java</span>
+<p class="desc">Oracle’ın güncel, resmî Java öğrenme portalı. <a href="../jvm.html#dev-java-learn">Java &amp; JVM başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://spring.io/projects/spring-boot" rel="noopener noreferrer nofollow">Spring Boot</a><span class="host">spring.io</span>
+<p class="desc">Spring uygulamalarını yapılandırma yükü olmadan, çalışır hâlde başlatan çatı. <a href="../jvm.html#spring-io-projects-spring-boot">Java &amp; JVM başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://docs.oracle.com/javase/tutorial/" rel="noopener noreferrer nofollow">The Java Tutorials</a><span class="host">docs.oracle.com</span>
+<p class="desc">Oracle’ın resmî Java öğreticisi; dil temellerinden koleksiyonlara ve eşzamanlılığa. <a href="../jvm.html#docs-oracle-com-javase-tutorial">Java &amp; JVM başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://exercism.org/" rel="noopener noreferrer nofollow">Exercism</a><span class="host">exercism.org</span>
+<p class="desc">70’ten fazla dilde alıştırma temelli programlama pratiği; çözümüne gönüllü mentorlar yorum yazıyor. <a href="../pratik.html#exercism-org">Pratik &amp; Alıştırma başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+</ul>
+<h3 class="rm-h">Dışarıdan</h3>
+<ul class="rm-r rm-x">
+<li><span class="rm-ty">Resmî belge</span><a class="name" href="https://go.dev/doc/effective_go" rel="noopener noreferrer nofollow">Effective Go</a><span class="host">go.dev</span></li>
+<li><span class="rm-ty">Resmî belge</span><a class="name" href="https://spring.io/guides" rel="noopener noreferrer nofollow">Spring Guides</a><span class="host">spring.io</span></li>
+</ul>
+</div>
+</details>
+</section>
+<section class="rm-s" id="asama-3">
+<h2 class="rm-sh"><span class="rn">III</span>Veri</h2>
+<details class="rm-t rm-ana" id="sql">
+<summary><span class="rm-tt">İlişkisel veritabanları ve SQL</span><span class="rm-k">Ana yol</span><span class="n">11 kaynak</span></summary>
+<div class="rm-b">
+<p class="rm-d">Çoğu uygulamanın verisi tablolarda durur. SQL’i yazabilmek, şemayı tasarlayabilmek ve bir sorgunun neden yavaş olduğunu anlayabilmek temel beceri.</p>
+<p class="rm-c"><b>Kapsadığı:</b> SELECT ve JOIN, normalizasyon, indeksler, işlemler (ACID), göç (migration), ORM</p>
+<h3 class="rm-h">Dizinden</h3>
+<ul class="rm-r">
+<li><a class="name" href="https://sqlbolt.com" rel="noopener noreferrer nofollow">SQLBolt</a><span class="host">sqlbolt.com</span>
+<p class="desc">Tarayıcıda yaparak öğreten etkileşimli SQL dersleri; her ders sorgu yazdığın bir alıştırmayla bitiyor. <a href="../veritabani.html#sqlbolt-com">Veritabanı başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://sqlzoo.net/wiki/SQL_Tutorial" rel="noopener noreferrer nofollow">SQLZoo</a><span class="host">sqlzoo.net</span>
+<p class="desc">SQL’i doğrudan tarayıcıda sorgu yazdırarak öğreten alıştırma seti; her bölüm bir veri kümesi üzerinde. <a href="../veritabani.html#sqlzoo-net-wiki-sql-tutorial">Veritabanı başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://selectstarsql.com/" rel="noopener noreferrer nofollow">Select Star SQL</a><span class="host">selectstarsql.com</span>
+<p class="desc">Gerçek bir veri seti üzerinde tarayıcıda çalıştırılan alıştırmalarla SQL'i anlatan etkileşimli çevrimiçi kitap. <a href="../veritabani.html#selectstarsql-com">Veritabanı başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://pgexercises.com" rel="noopener noreferrer nofollow">PostgreSQL Exercises</a><span class="host">pgexercises.com</span>
+<p class="desc">Tarayıcıda notlandırılan PostgreSQL alıştırmalarıyla SQL pratiği. <a href="../veritabani.html#pgexercises-com">Veritabanı başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://neon.com/postgresql/tutorial" rel="noopener noreferrer nofollow">PostgreSQL Tutorial</a><span class="host">neon.com</span>
+<p class="desc">Her konuyu çalıştırılabilir sorguyla gösteren PostgreSQL öğreticisi. <a href="../veritabani.html#neon-com-postgresql-tutorial">Veritabanı başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://use-the-index-luke.com" rel="noopener noreferrer nofollow">Use The Index, Luke!</a><span class="host">use-the-index-luke.com</span>
+<p class="desc">Markus Winand’ın geliştiriciye yönelik SQL indeksleme ve performans rehberi. <a href="../veritabani.html#use-the-index-luke-com">Veritabanı başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://modern-sql.com" rel="noopener noreferrer nofollow">Modern SQL</a><span class="host">modern-sql.com</span>
+<p class="desc">Markus Winand’ın pencere fonksiyonları gibi modern SQL özelliklerini lehçeler arası öğreten sitesi. <a href="../veritabani.html#modern-sql-com">Veritabanı başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://sqlite.org/" rel="noopener noreferrer nofollow">SQLite</a><span class="host">sqlite.org</span>
+<p class="desc">Sunucusu olmayan, tek dosyada duran gömülü veritabanı; dünyada en çok dağıtılmış veritabanı motoru. <a href="../veritabani.html#sqlite-org">Veritabanı başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://www.youtube.com/watch?v=OT1RErkfLNQ" rel="noopener noreferrer nofollow">SQL Sıfırdan İleri Seviye</a><span class="host">youtube.com</span>
+<p class="desc">Dört saatte temelden ileri seviyeye SQL; tek oturumda bütünü görmek isteyenler için. <a href="../veritabani.html#youtube-com-watch-v-ot1rerkflnq">Veritabanı başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://dbdiagram.io" rel="noopener noreferrer nofollow">dbdiagram.io</a><span class="host">dbdiagram.io</span>
+<p class="desc">Basit bir metin dilinden (DBML) hızlıca ER diyagramı üretip paylaştıran araç. <a href="../veritabani.html#dbdiagram-io">Veritabanı başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+</ul>
+<h3 class="rm-h">Dışarıdan</h3>
+<ul class="rm-r rm-x">
+<li><span class="rm-ty">Resmî belge</span><a class="name" href="https://www.postgresql.org/docs/current/tutorial.html" rel="noopener noreferrer nofollow">PostgreSQL Tutorial (official)</a><span class="host">postgresql.org</span></li>
+</ul>
+</div>
+</details>
+<details class="rm-t rm-serbest" id="nosql">
+<summary><span class="rm-tt">NoSQL ve önbellek</span><span class="rm-k">Sıra serbest</span><span class="n">7 kaynak</span></summary>
+<div class="rm-b">
+<p class="rm-d">Her veri tabloya uymaz: belge, anahtar-değer ve grafik veritabanları farklı işleri iyi yapar. Redis ise hemen her sistemde önbellek ve kuyruk olarak durur.</p>
+<p class="rm-c"><b>Kapsadığı:</b> Belge (MongoDB), anahtar-değer (Redis), önbellek stratejileri, TTL, CAP teoremi</p>
+<h3 class="rm-h">Dizinden</h3>
+<ul class="rm-r">
+<li><a class="name" href="https://redis.io/docs/latest/" rel="noopener noreferrer nofollow">Redis Dokümantasyonu</a><span class="host">redis.io</span>
+<p class="desc">Liste, küme, sıralı küme ve akış gibi veri yapılarının referansı. <a href="../devops.html#redis-io-docs-latest">DevOps &amp; Altyapı başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://learn.mongodb.com/" rel="noopener noreferrer nofollow">MongoDB University</a><span class="host">learn.mongodb.com</span>
+<p class="desc">MongoDB’nin resmî ücretsiz kursları. Üçüncü taraf kurslardan farkı veri modelleme dersinin ağırlığı: ilişkisel… <a href="../veritabani.html#learn-mongodb-com">Veritabanı başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://github.com/ramnes/awesome-mongodb" rel="noopener noreferrer nofollow">Awesome MongoDB</a><span class="host">github.com</span>
+<p class="desc">Belge tabanlı NoSQL veritabanı MongoDB için kütüphane ve araç listesi. <a href="../veritabani.html#github-com-ramnes-awesome-mongodb">Veritabanı başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://redis.io/insight/" rel="noopener noreferrer nofollow">Redis Insight</a><span class="host">redis.io</span>
+<p class="desc">Redis’in resmî görsel arayüzü; veriyi görüntüleme, düzenleme, sorgu ve profil çıkarma. <a href="../veritabani.html#redis-io-insight">Veritabanı başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://www.youtube.com/watch?v=pPqazMTzNOM" rel="noopener noreferrer nofollow">Veritabanları Derinlemesine</a><span class="host">youtube.com</span>
+<p class="desc">İndeks yapıları, işlem yalıtım seviyeleri ve kilitlenme gibi iç mekanizmaları anlatan kurs. <a href="../veritabani.html#youtube-com-watch-v-ppqazmtznom">Veritabanı başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+</ul>
+<h3 class="rm-h">Dışarıdan</h3>
+<ul class="rm-r rm-x">
+<li><span class="rm-ty">Resmî belge</span><a class="name" href="https://university.redis.io/" rel="noopener noreferrer nofollow">Redis University</a><span class="host">university.redis.io</span></li>
+<li><span class="rm-ty">Makale</span><a class="name" href="https://aws.amazon.com/caching/best-practices/" rel="noopener noreferrer nofollow">AWS: Caching best practices</a><span class="host">aws.amazon.com</span></li>
+</ul>
+</div>
+</details>
+</section>
+<section class="rm-s" id="asama-4">
+<h2 class="rm-sh"><span class="rn">IV</span>API</h2>
+<details class="rm-t rm-ana" id="rest">
+<summary><span class="rm-tt">REST API tasarımı</span><span class="rm-k">Ana yol</span><span class="n">10 kaynak</span></summary>
+<div class="rm-b">
+<p class="rm-d">Uygulamanın dışa açılan yüzü. Kaynak adları, doğru durum kodları, sayfalama ve sürümleme, kullananın işini kolaylaştırır; OpenAPI ile belgelenir.</p>
+<p class="rm-c"><b>Kapsadığı:</b> Kaynaklar ve yöntemler, durum kodları, sayfalama, sürümleme, OpenAPI, idempotency</p>
+<h3 class="rm-h">Dizinden</h3>
+<ul class="rm-r">
+<li><a class="name" href="https://fastapi.tiangolo.com/" rel="noopener noreferrer nofollow">FastAPI</a><span class="host">fastapi.tiangolo.com</span>
+<p class="desc">Tip ipuçlarından hem doğrulama hem OpenAPI şeması üretiyor; <code>/docs</code> adresinde çalışan bir test arayüzü kendiliğinden geliyor. <a href="../backend.html#fastapi-tiangolo-com">Backend, API &amp; Sistem Tasarımı başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://swagger.io/" rel="noopener noreferrer nofollow">Swagger</a><span class="host">swagger.io</span>
+<p class="desc">RESTful API’leri tasarlamak, belgelemek ve denemek için OpenAPI araç seti. <a href="../backend.html#swagger-io">Backend, API &amp; Sistem Tasarımı başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://petstore.swagger.io/" rel="noopener noreferrer nofollow">Swagger Petstore</a><span class="host">petstore.swagger.io</span>
+<p class="desc">Swagger UI önyüzüyle gelen kanonik örnek API — OpenAPI öğrenmenin standart yeri. <a href="../test.html#petstore-swagger-io">Test &amp; Kalite başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://www.postman.com/" rel="noopener noreferrer nofollow">Postman</a><span class="host">postman.com</span>
+<p class="desc">API isteklerini oluşturup koleksiyon hâlinde saklayan ve test eden masaüstü/bulut aracı. <a href="../test.html#postman-com">Test &amp; Kalite başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://insomnia.rest/" rel="noopener noreferrer nofollow">Insomnia</a><span class="host">insomnia.rest</span>
+<p class="desc">REST, GraphQL ve gRPC istekleri için sade bir API istemcisi. <a href="../test.html#insomnia-rest">Test &amp; Kalite başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://jsonplaceholder.typicode.com/" rel="noopener noreferrer nofollow">JSONPlaceholder</a><span class="host">jsonplaceholder.typicode.com</span>
+<p class="desc">İstek atınca gerçekçi sahte JSON döndüren, kurulum istemeyen test API’si. <a href="../test.html#jsonplaceholder-typicode-com">Test &amp; Kalite başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://www.youtube.com/watch?v=XvFmUE-36Kc" rel="noopener noreferrer nofollow">API Tasarımı ve Mimarisi</a><span class="host">youtube.com</span>
+<p class="desc">Bir saatlik backend giriş anlatımı; kaynak adlandırma, sürümleme ve hata biçimi kararlarını gerekçeleriyle işliyor. <a href="../backend.html#youtube-com-watch-v-xvfmue-36kc">Backend, API &amp; Sistem Tasarımı başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://github.com/public-apis/public-apis" rel="noopener noreferrer nofollow">Public APIs</a><span class="host">github.com</span>
+<p class="desc">Kategorili ücretsiz API listesi; kimlik doğrulama türü, HTTPS ve CORS desteği tabloda işaretli. <a href="../backend.html#github-com-public-apis-public-apis">Backend, API &amp; Sistem Tasarımı başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+</ul>
+<h3 class="rm-h">Dışarıdan</h3>
+<ul class="rm-r rm-x">
+<li><span class="rm-ty">Resmî belge</span><a class="name" href="https://spec.openapis.org/oas/latest.html" rel="noopener noreferrer nofollow">OpenAPI Specification</a><span class="host">spec.openapis.org</span></li>
+<li><span class="rm-ty">Makale</span><a class="name" href="https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design" rel="noopener noreferrer nofollow">Microsoft: Web API design best practices</a><span class="host">learn.microsoft.com</span></li>
+</ul>
+</div>
+</details>
+<details class="rm-t rm-alt" id="graphql">
+<summary><span class="rm-tt">GraphQL ve gerçek zaman</span><span class="rm-k">Alternatif</span><span class="n">6 kaynak</span></summary>
+<div class="rm-b">
+<p class="rm-d">İstemcinin ne istediğini kendisinin söylediği sorgu dili; bir de sohbet ve bildirim gibi anlık işler için WebSocket.</p>
+<p class="rm-c"><b>Kapsadığı:</b> Şema, sorgu ve mutasyon, çözücüler, WebSocket, sunucu olayları (SSE)</p>
+<h3 class="rm-h">Dizinden</h3>
+<ul class="rm-r">
+<li><a class="name" href="https://graphql.org/" rel="noopener noreferrer nofollow">GraphQL</a><span class="host">graphql.org</span>
+<p class="desc">İstemci hangi alanları istediğini kendi belirtiyor; fazla veri çekme ve az veri çekme sorunu şema düzeyinde çözülüyor. <a href="../backend.html#graphql-org">Backend, API &amp; Sistem Tasarımı başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://graphql.guide" rel="noopener noreferrer nofollow">The GraphQL Guide</a><span class="host">graphql.guide</span>
+<p class="desc">GraphQL’i istemci ve sunucu tarafıyla birlikte anlatan kitap. <a href="../kitaplik.html#graphql-guide">Ücretsiz Kitaplar &amp; Uzun Okumalar başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://countries.trevorblades.com/" rel="noopener noreferrer nofollow">Countries GraphQL API</a><span class="host">countries.trevorblades.com</span>
+<p class="desc">Ülke, kıta ve dil verisi sunan sade, herkese açık bir GraphQL API’si; anahtar istemiyor. <a href="../test.html#countries-trevorblades-com">Test &amp; Kalite başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://socket.io/" rel="noopener noreferrer nofollow">Socket.IO</a><span class="host">socket.io</span>
+<p class="desc">Tarayıcı ve sunucu arasında olay tabanlı, çift yönlü gerçek zamanlı iletişim kuran kütüphane; ham WebSocket… <a href="../backend.html#socket-io">Backend, API &amp; Sistem Tasarımı başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+</ul>
+<h3 class="rm-h">Dışarıdan</h3>
+<ul class="rm-r rm-x">
+<li><span class="rm-ty">Resmî belge</span><a class="name" href="https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API" rel="noopener noreferrer nofollow">MDN: WebSockets API</a><span class="host">developer.mozilla.org</span></li>
+<li><span class="rm-ty">Kurs</span><a class="name" href="https://www.howtographql.com/" rel="noopener noreferrer nofollow">How to GraphQL</a><span class="host">howtographql.com</span></li>
+</ul>
+</div>
+</details>
+<details class="rm-t rm-ana" id="kimlik">
+<summary><span class="rm-tt">Kimlik doğrulama ve yetkilendirme</span><span class="rm-k">Ana yol</span><span class="n">6 kaynak</span></summary>
+<div class="rm-b">
+<p class="rm-d">Kimin geldiğini ve neye dokunabileceğini bilmek. Parolayı doğru saklamak, oturum ya da token seçmek ve OAuth akışını anlamak burada.</p>
+<p class="rm-c"><b>Kapsadığı:</b> Parola özetleme, oturum ve çerez, JWT, OAuth 2.0 ve OpenID Connect, rol tabanlı erişim</p>
+<h3 class="rm-h">Dizinden</h3>
+<ul class="rm-r">
+<li><a class="name" href="https://cheatsheetseries.owasp.org/" rel="noopener noreferrer nofollow">OWASP Cheat Sheet Series</a><span class="host">cheatsheetseries.owasp.org</span>
+<p class="desc">Kimlik doğrulama, enjeksiyon önleme, oturum yönetimi gibi uygulama güvenliği konularında kısa, uygulama odaklı kılavuzlar. <a href="../referans.html#cheatsheetseries-owasp-org">Kopya Kâğıtları &amp; Başvuru başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://gorest.co.in/" rel="noopener noreferrer nofollow">GoREST</a><span class="host">gorest.co.in</span>
+<p class="desc">OAuth2 kimlik doğrulamalı, yazma destekli, REST ve GraphQL sunan test API’si. <a href="../test.html#gorest-co-in">Test &amp; Kalite başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+</ul>
+<h3 class="rm-h">Dışarıdan</h3>
+<ul class="rm-r rm-x">
+<li><span class="rm-ty">Resmî belge</span><a class="name" href="https://jwt.io/introduction" rel="noopener noreferrer nofollow">jwt.io: Introduction</a><span class="host">jwt.io</span></li>
+<li><span class="rm-ty">Resmî belge</span><a class="name" href="https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html" rel="noopener noreferrer nofollow">OWASP: Authentication Cheat Sheet</a><span class="host">cheatsheetseries.owasp.org</span></li>
+<li><span class="rm-ty">Resmî belge</span><a class="name" href="https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html" rel="noopener noreferrer nofollow">OWASP: Password Storage Cheat Sheet</a><span class="host">cheatsheetseries.owasp.org</span></li>
+<li><span class="rm-ty">Makale</span><a class="name" href="https://www.oauth.com/" rel="noopener noreferrer nofollow">OAuth 2.0 Simplified</a><span class="host">oauth.com</span></li>
+</ul>
+</div>
+</details>
+<details class="rm-t rm-ana" id="cati">
+<summary><span class="rm-tt">Bir web çatısı</span><span class="rm-k">Ana yol</span><span class="n">8 kaynak</span></summary>
+<div class="rm-b">
+<p class="rm-d">Yönlendirme, doğrulama, ORM ve yönetim paneli gibi tekrar eden işleri hazır getirir. Seçtiğin dilin en yaygın çatısıyla başla.</p>
+<p class="rm-c"><b>Kapsadığı:</b> Django ya da FastAPI (Python), Express (Node), Spring Boot (Java), ara katmanlar</p>
+<h3 class="rm-h">Dizinden</h3>
+<ul class="rm-r">
+<li><a class="name" href="https://docs.djangoproject.com/en/6.0/" rel="noopener noreferrer nofollow">Django</a><span class="host">docs.djangoproject.com</span>
+<p class="desc">ORM, göç sistemi, yönetim paneli ve kimlik doğrulama kutudan çıkıyor. <a href="../backend.html#docs-djangoproject-com-en-6-0">Backend, API &amp; Sistem Tasarımı başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://tutorial.djangogirls.org/en/" rel="noopener noreferrer nofollow">Django Girls Tutorial</a><span class="host">tutorial.djangogirls.org</span>
+<p class="desc">Django ile bir blog kurdurarak anlatan, atölyeler için yazılmış ama tek başına da izlenebilen adım adım öğretici. <a href="../backend.html#tutorial-djangogirls-org-en">Backend, API &amp; Sistem Tasarımı başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://fastapi.tiangolo.com/" rel="noopener noreferrer nofollow">FastAPI</a><span class="host">fastapi.tiangolo.com</span>
+<p class="desc">Tip ipuçlarından hem doğrulama hem OpenAPI şeması üretiyor; <code>/docs</code> adresinde çalışan bir test arayüzü kendiliğinden geliyor. <a href="../backend.html#fastapi-tiangolo-com">Backend, API &amp; Sistem Tasarımı başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://flask.palletsprojects.com/en/stable/" rel="noopener noreferrer nofollow">Flask</a><span class="host">flask.palletsprojects.com</span>
+<p class="desc">Çekirdek kasten küçük: yönlendirme ve şablon var, ORM ve kimlik doğrulama yok. <a href="../backend.html#flask-palletsprojects-com-en-stable">Backend, API &amp; Sistem Tasarımı başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://blog.miguelgrinberg.com/post/the-flask-mega-tutorial-part-i-hello-world" rel="noopener noreferrer nofollow">The Flask Mega-Tutorial</a><span class="host">blog.miguelgrinberg.com</span>
+<p class="desc">Miguel Grinberg’in uzun, proje tabanlı Flask öğreticisi: kimlik doğrulama, veritabanı ve yayına alma dahil. <a href="../backend.html#blog-miguelgrinberg-com-post-the-flask-mega-tutorial-part-i-hello-world">Backend, API &amp; Sistem Tasarımı başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://www.tangowithdjango.com/" rel="noopener noreferrer nofollow">Tango with Django</a><span class="host">tangowithdjango.com</span>
+<p class="desc">Tek bir uygulama kurdurarak Django’yu anlatan ücretsiz başlangıç kitabı. <a href="../kitaplik.html#tangowithdjango-com">Ücretsiz Kitaplar &amp; Uzun Okumalar başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://ccbv.co.uk/" rel="noopener noreferrer nofollow">Classy Class-Based Views</a><span class="host">ccbv.co.uk</span>
+<p class="desc">Django’nun her sınıf tabanlı görünümünü yöntemleri, kalıtım zinciri ve kaynak koduyla gösteren site. <a href="../backend.html#ccbv-co-uk">Backend, API &amp; Sistem Tasarımı başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://github.com/mjhea0/awesome-fastapi" rel="noopener noreferrer nofollow">Awesome FastAPI</a><span class="host">github.com</span>
+<p class="desc">Python’un hızlı web çatısı FastAPI için eklenti, örnek ve öğretici listesi. <a href="../backend.html#github-com-mjhea0-awesome-fastapi">Backend, API &amp; Sistem Tasarımı başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+</ul>
+</div>
+</details>
+</section>
+<section class="rm-s" id="asama-5">
+<h2 class="rm-sh"><span class="rn">V</span>Sağlam yazılım</h2>
+<details class="rm-t rm-ana" id="test-be">
+<summary><span class="rm-tt">Test</span><span class="rm-k">Ana yol</span><span class="n">8 kaynak</span></summary>
+<div class="rm-b">
+<p class="rm-d">Birim testleri mantığı, entegrasyon testleri veritabanı ve API ile birlikte çalışmayı sınar. Test olmadan yapılan her değişiklik bir kumar.</p>
+<p class="rm-c"><b>Kapsadığı:</b> Birim ve entegrasyon testi, pytest, sahte nesneler (mock), test veritabanı, kapsam</p>
+<h3 class="rm-h">Dizinden</h3>
+<ul class="rm-r">
+<li><a class="name" href="https://apichallenges.eviltester.com/" rel="noopener noreferrer nofollow">API Challenges</a><span class="host">apichallenges.eviltester.com</span>
+<p class="desc">API testi pratiği için meydan okuma, öğretici ve referanslar dizisi; Alan Richardson (EvilTester) hazırladı. <a href="../test.html#apichallenges-eviltester-com">Test &amp; Kalite başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://restful-booker.herokuapp.com/" rel="noopener noreferrer nofollow">Restful-Booker</a><span class="host">restful-booker.herokuapp.com</span>
+<p class="desc">Oda rezervasyonunu taklit eden, kimlik doğrulamalı ve iyi belgelenmiş bir test API’si. <a href="../test.html#restful-booker-herokuapp-com">Test &amp; Kalite başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://serverest.dev/" rel="noopener noreferrer nofollow">ServeRest</a><span class="host">serverest.dev</span>
+<p class="desc">Sanal bir mağazayı taklit eden, API testi öğretimi için REST API. <a href="../test.html#serverest-dev">Test &amp; Kalite başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://beeceptor.com" rel="noopener noreferrer nofollow">Beeceptor</a><span class="host">beeceptor.com</span>
+<p class="desc">Saniyeler içinde sahte REST uç noktası kurup HTTP isteklerini yakalayan ve taklit eden araç. <a href="../test.html#beeceptor-com">Test &amp; Kalite başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://www.generatedata.com/" rel="noopener noreferrer nofollow">generatedata</a><span class="host">generatedata.com</span>
+<p class="desc">İstenen şemaya göre gerçekçi sahte test verisi üreten araç (CSV, JSON, SQL). <a href="../donusturucu.html#generatedata-com">Dönüştürücü, Biçimlendirici &amp; Denetleyici başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://mailtrap.io" rel="noopener noreferrer nofollow">Mailtrap</a><span class="host">mailtrap.io</span>
+<p class="desc">Giden e-postaları gerçek alıcılara ulaşmadan yakalayan e-posta test kum havuzu. <a href="../test.html#mailtrap-io">Test &amp; Kalite başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+</ul>
+<h3 class="rm-h">Dışarıdan</h3>
+<ul class="rm-r rm-x">
+<li><span class="rm-ty">Resmî belge</span><a class="name" href="https://docs.pytest.org/en/stable/getting-started.html" rel="noopener noreferrer nofollow">pytest: Get started</a><span class="host">docs.pytest.org</span></li>
+<li><span class="rm-ty">Makale</span><a class="name" href="https://martinfowler.com/articles/practical-test-pyramid.html" rel="noopener noreferrer nofollow">Martin Fowler: The Practical Test Pyramid</a><span class="host">martinfowler.com</span></li>
+</ul>
+</div>
+</details>
+<details class="rm-t rm-serbest" id="kuyruk">
+<summary><span class="rm-tt">Kuyruklar ve arka plan işleri</span><span class="rm-k">Sıra serbest</span><span class="n">6 kaynak</span></summary>
+<div class="rm-b">
+<p class="rm-d">E-posta göndermek ya da rapor üretmek gibi yavaş işleri isteğin dışına almak. Mesaj kuyrukları, servisleri birbirinden de ayırır.</p>
+<p class="rm-c"><b>Kapsadığı:</b> İş kuyruğu, yayınla-abone ol, yeniden deneme, ölü mektup kuyruğu, zamanlanmış işler</p>
+<h3 class="rm-h">Dizinden</h3>
+<ul class="rm-r">
+<li><a class="name" href="https://www.rabbitmq.com/tutorials" rel="noopener noreferrer nofollow">RabbitMQ Öğreticileri</a><span class="host">rabbitmq.com</span>
+<p class="desc">Altı adımda mesaj kuyruğu desenlerini öğreten resmî seri: iş kuyruğu, yayın-abone, yönlendirme, RPC. <a href="../devops.html#rabbitmq-com-tutorials">DevOps &amp; Altyapı başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://docs.celeryq.dev/en/stable/" rel="noopener noreferrer nofollow">Celery</a><span class="host">docs.celeryq.dev</span>
+<p class="desc">Python’da arka plan görevlerinin standardı; Redis ya da RabbitMQ’yu aracı olarak kullanıyor. <a href="../devops.html#docs-celeryq-dev-en-stable">DevOps &amp; Altyapı başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://temporal.io/" rel="noopener noreferrer nofollow">Temporal</a><span class="host">temporal.io</span>
+<p class="desc">İş akışı durumunu olay geçmişi olarak kaydediyor; süreç çökerse aynı noktadan devam ediyor. <a href="../devops.html#temporal-io">DevOps &amp; Altyapı başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://crontab-generator.org/" rel="noopener noreferrer nofollow">Crontab Generator</a><span class="host">crontab-generator.org</span>
+<p class="desc">Cron ifadesini form üzerinden üreten ve ne zaman çalışacağını yazıyla söyleyen araç. <a href="../devops.html#crontab-generator-org">DevOps &amp; Altyapı başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+</ul>
+<h3 class="rm-h">Dışarıdan</h3>
+<ul class="rm-r rm-x">
+<li><span class="rm-ty">Resmî belge</span><a class="name" href="https://kafka.apache.org/intro" rel="noopener noreferrer nofollow">Apache Kafka: Introduction</a><span class="host">kafka.apache.org</span></li>
+<li><span class="rm-ty">Makale</span><a class="name" href="https://aws.amazon.com/message-queue/" rel="noopener noreferrer nofollow">AWS: What is a message queue?</a><span class="host">aws.amazon.com</span></li>
+</ul>
+</div>
+</details>
+<details class="rm-t rm-serbest" id="tasarim">
+<summary><span class="rm-tt">Tasarım kalıpları ve temiz kod</span><span class="rm-k">Sıra serbest</span><span class="n">6 kaynak</span></summary>
+<div class="rm-b">
+<p class="rm-d">Kod büyüdükçe düzen önem kazanır. Kalıpları ezberlemek değil, hangi sorunu çözdüklerini tanımak işe yarar.</p>
+<p class="rm-c"><b>Kapsadığı:</b> SOLID, yeniden düzenleme, katmanlı mimari, bağımlılık enjeksiyonu</p>
+<h3 class="rm-h">Dizinden</h3>
+<ul class="rm-r">
+<li><a class="name" href="https://refactoring.guru/" rel="noopener noreferrer nofollow">Refactoring Guru</a><span class="host">refactoring.guru</span>
+<p class="desc">Her tasarım desenini şema, gerçekçi örnek ve kod olarak veriyor — üstelik altı ayrı dilde. <a href="../backend.html#refactoring-guru">Backend, API &amp; Sistem Tasarımı başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://docs.quantifiedcode.com/python-anti-patterns/" rel="noopener noreferrer nofollow">The Little Book of Python Anti-Patterns</a><span class="host">docs.quantifiedcode.com</span>
+<p class="desc">Sık yapılan Python hatalarını yanlış ve doğru örneğiyle gösteren kısa kitap. <a href="../diller.html#docs-quantifiedcode-com-python-anti-patterns">Programlama Dilleri başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://addyosmani.com/resources/essentialjsdesignpatterns/book/" rel="noopener noreferrer nofollow">Learning JavaScript Design Patterns</a><span class="host">addyosmani.com</span>
+<p class="desc">Addy Osmani’nin JavaScript tasarım kalıplarını anlatan ücretsiz çevrimiçi kitabı. <a href="../web.html#addyosmani-com-resources-essentialjsdesignpatterns-book">Web &amp; Frontend başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+</ul>
+<h3 class="rm-h">Dışarıdan</h3>
+<ul class="rm-r rm-x">
+<li><span class="rm-ty">Makale</span><a class="name" href="https://refactoring.com/catalog/" rel="noopener noreferrer nofollow">Martin Fowler: Refactoring catalog</a><span class="host">refactoring.com</span></li>
+<li><span class="rm-ty">Makale</span><a class="name" href="https://martinfowler.com/articles/microservices.html" rel="noopener noreferrer nofollow">Martin Fowler: Microservices</a><span class="host">martinfowler.com</span></li>
+<li><span class="rm-ty">Kitap</span><a class="name" href="https://12factor.net/" rel="noopener noreferrer nofollow">The Twelve-Factor App</a><span class="host">12factor.net</span></li>
+</ul>
+</div>
+</details>
+</section>
+<section class="rm-s" id="asama-6">
+<h2 class="rm-sh"><span class="rn">VI</span>Yayına al</h2>
+<details class="rm-t rm-ana" id="docker-be">
+<summary><span class="rm-tt">Docker ve konteynerler</span><span class="rm-k">Ana yol</span><span class="n">7 kaynak</span></summary>
+<div class="rm-b">
+<p class="rm-d">“Bende çalışıyor” sorununun çaresi: uygulamayı bağımlılıklarıyla birlikte paketlemek. Bugün neredeyse her yayına alma bir konteynerle başlar.</p>
+<p class="rm-c"><b>Kapsadığı:</b> Dockerfile, imaj ve katmanlar, docker compose, ortam değişkenleri, hacimler</p>
+<h3 class="rm-h">Dizinden</h3>
+<ul class="rm-r">
+<li><a class="name" href="https://www.fromlatest.io/" rel="noopener noreferrer nofollow">FromLatest</a><span class="host">fromlatest.io</span>
+<p class="desc">Dockerfile’ı çözümleyip katman katman ne olduğunu açıklayan ve iyileştirme öneren araç. <a href="../devops.html#fromlatest-io">DevOps &amp; Altyapı başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://labs.iximiuz.com/" rel="noopener noreferrer nofollow">iximiuz Labs</a><span class="host">labs.iximiuz.com</span>
+<p class="desc">Linux, konteyner, Kubernetes ve ağ konularını tarayıcıdaki gerçek sanal makinelerde uygulamalı öğreten laboratuvarlar ve meydan okumalar. <a href="../devops.html#labs-iximiuz-com">DevOps &amp; Altyapı başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://killercoda.com/" rel="noopener noreferrer nofollow">Killercoda</a><span class="host">killercoda.com</span>
+<p class="desc">Tarayıcıda gerçek Linux ve Kubernetes makinesi açıyor; simülasyon değil. <a href="../pratik.html#killercoda-com">Pratik &amp; Alıştırma başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://www.portainer.io" rel="noopener noreferrer nofollow">Portainer</a><span class="host">portainer.io</span>
+<p class="desc">Docker ve Kubernetes ortamlarını görsel arayüzle yöneten self-hosted araç. <a href="../devops.html#portainer-io">DevOps &amp; Altyapı başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://www.youtube.com/@TechWorldwithNana" rel="noopener noreferrer nofollow">TechWorld with Nana</a><span class="host">youtube.com</span>
+<p class="desc">DevOps, Kubernetes, Docker, ağ ve bulut konularını görsel anlatımla, başlangıç seviyesinden işleyen eğitim kanalı. <a href="../devops.html#youtube-com-techworldwithnana">DevOps &amp; Altyapı başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+</ul>
+<h3 class="rm-h">Dışarıdan</h3>
+<ul class="rm-r rm-x">
+<li><span class="rm-ty">Resmî belge</span><a class="name" href="https://docs.docker.com/get-started/" rel="noopener noreferrer nofollow">Docker: Get started</a><span class="host">docs.docker.com</span></li>
+<li><span class="rm-ty">Resmî belge</span><a class="name" href="https://docs.docker.com/compose/" rel="noopener noreferrer nofollow">Docker Compose</a><span class="host">docs.docker.com</span></li>
+</ul>
+</div>
+</details>
+<details class="rm-t rm-ana" id="sunucu">
+<summary><span class="rm-tt">Web sunucusu ve barındırma</span><span class="rm-k">Ana yol</span><span class="n">10 kaynak</span></summary>
+<div class="rm-b">
+<p class="rm-d">Uygulamanın önünde bir ters vekil sunucu (nginx), HTTPS sertifikası ve bir yer: bir VPS ya da kodu kendisi çalıştıran bir platform.</p>
+<p class="rm-c"><b>Kapsadığı:</b> Ters vekil, yük dengeleme, TLS sertifikası, VPS, PaaS, alan adı ve DNS kaydı</p>
+<h3 class="rm-h">Dizinden</h3>
+<ul class="rm-r">
+<li><a class="name" href="https://nginx.org/en/docs/" rel="noopener noreferrer nofollow">nginx</a><span class="host">nginx.org</span>
+<p class="desc">Olay güdümlü mimarisi sayesinde on binlerce eşzamanlı bağlantıyı düşük bellekle taşıyor. <a href="../devops.html#nginx-org-en-docs">DevOps &amp; Altyapı başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://certbot.eff.org/" rel="noopener noreferrer nofollow">Certbot</a><span class="host">certbot.eff.org</span>
+<p class="desc">Let's Encrypt sertifikalarını alıp yenileyen EFF aracı; sitede web sunucusu ve işletim sistemini seçince kuruluma özel komutlar çıkıyor. <a href="../devops.html#certbot-eff-org">DevOps &amp; Altyapı başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://render.com" rel="noopener noreferrer nofollow">Render</a><span class="host">render.com</span>
+<p class="desc">Web servisleri, statik siteler ve veritabanlarını tek yerde toplayan bulut. <a href="../barindirma.html#render-com">Öz-Barındırma &amp; Kişisel Bulut başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://railway.app" rel="noopener noreferrer nofollow">Railway</a><span class="host">railway.app</span>
+<p class="desc">Uygulama ve veritabanlarını git’ten en az yapılandırmayla anında dağıtan altyapı. <a href="../barindirma.html#railway-app">Öz-Barındırma &amp; Kişisel Bulut başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://fly.io" rel="noopener noreferrer nofollow">Fly.io</a><span class="host">fly.io</span>
+<p class="desc">Uygulama konteynerlerini kullanıcıya yakın kenar konumlarda çalıştırıyor; küresel dağıtım, Postgres ve disk dahil. <a href="../barindirma.html#fly-io">Öz-Barındırma &amp; Kişisel Bulut başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://coolify.io" rel="noopener noreferrer nofollow">Coolify</a><span class="host">coolify.io</span>
+<p class="desc">Kendi sunucunda çalıştırdığın açık kaynak PaaS; Heroku/Netlify'a self-hosted alternatif. <a href="../barindirma.html#coolify-io">Öz-Barındırma &amp; Kişisel Bulut başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://dokku.com" rel="noopener noreferrer nofollow">Dokku</a><span class="host">dokku.com</span>
+<p class="desc">Tek sunucuda git-push ile çalışan, en küçük açık kaynak Heroku benzeri PaaS. <a href="../barindirma.html#dokku-com">Öz-Barındırma &amp; Kişisel Bulut başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://www.hetzner.com/" rel="noopener noreferrer nofollow">Hetzner</a><span class="host">hetzner.com</span>
+<p class="desc">Almanya ve Finlandiya’da fiziksel sunucu ve VPS. <a href="../devops.html#hetzner-com">DevOps &amp; Altyapı başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://www.oracle.com/cloud/free/" rel="noopener noreferrer nofollow">Oracle Cloud Free Tier</a><span class="host">oracle.com</span>
+<p class="desc">4 ARM Ampere çekirdeği, 24 GB RAM ve 200 GB depolama kapasiteli sanal makineleri süresiz (&quot;Always Free&quot;) olarak sunan… <a href="../barindirma.html#oracle-com-cloud-free">Öz-Barındırma &amp; Kişisel Bulut başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+</ul>
+<h3 class="rm-h">Dışarıdan</h3>
+<ul class="rm-r rm-x">
+<li><span class="rm-ty">Resmî belge</span><a class="name" href="https://letsencrypt.org/how-it-works/" rel="noopener noreferrer nofollow">Let's Encrypt: How it works</a><span class="host">letsencrypt.org</span></li>
+</ul>
+</div>
+</details>
+<details class="rm-t rm-ana" id="guvenlik-be">
+<summary><span class="rm-tt">Güvenlik</span><span class="rm-k">Ana yol</span><span class="n">8 kaynak</span></summary>
+<div class="rm-b">
+<p class="rm-d">Arka uç saldırıların asıl hedefi. Enjeksiyon, kırık erişim kontrolü ve sızan gizli anahtarlar en sık görülen hatalar.</p>
+<p class="rm-c"><b>Kapsadığı:</b> OWASP Top 10, SQL enjeksiyonu, girdi doğrulama, gizli anahtar yönetimi, hız sınırlama</p>
+<h3 class="rm-h">Dizinden</h3>
+<ul class="rm-r">
+<li><a class="name" href="https://cheatsheetseries.owasp.org/" rel="noopener noreferrer nofollow">OWASP Cheat Sheet Series</a><span class="host">cheatsheetseries.owasp.org</span>
+<p class="desc">Kimlik doğrulama, enjeksiyon önleme, oturum yönetimi gibi uygulama güvenliği konularında kısa, uygulama odaklı kılavuzlar. <a href="../referans.html#cheatsheetseries-owasp-org">Kopya Kâğıtları &amp; Başvuru başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://portswigger.net/web-security" rel="noopener noreferrer nofollow">Web Security Academy</a><span class="host">portswigger.net</span>
+<p class="desc">PortSwigger’ın ücretsiz, uygulamalı web güvenliği kursu — her zafiyet için canlı laboratuvar. <a href="../guv_lab.html#portswigger-net-web-security">CTF &amp; Uygulamalı Lab başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://www.hacksplaining.com/" rel="noopener noreferrer nofollow">Hacksplaining</a><span class="host">hacksplaining.com</span>
+<p class="desc">Yaygın web güvenlik açıklarını (XSS, SQL enjeksiyonu, CSRF) kısa etkileşimli derslerle anlatan, geliştiricilere yönelik site. <a href="../guv_lab.html#hacksplaining-com">CTF &amp; Uygulamalı Lab başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://owasp.org/www-project-juice-shop/" rel="noopener noreferrer nofollow">OWASP Juice Shop</a><span class="host">owasp.org</span>
+<p class="desc">Kasıtlı olarak zafiyetlerle dolu, modern bir web uygulaması — güvenlik öğrenmek için hedef. <a href="../guv_lab.html#owasp-org-www-project-juice-shop">CTF &amp; Uygulamalı Lab başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://github.com/OWASP/ASVS" rel="noopener noreferrer nofollow">OWASP ASVS</a><span class="host">github.com</span>
+<p class="desc">Uygulama güvenliği doğrulama standardı: doğrulama, oturum, kriptografi ve API gibi başlıklarda ölçülebilir güvenlik gereksinimleri üç seviyede. <a href="../guv_kariyer.html#github-com-owasp-asvs">Sertifika &amp; Kariyer başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://securityheaders.com/" rel="noopener noreferrer nofollow">Security Headers</a><span class="host">securityheaders.com</span>
+<p class="desc">Bir sitenin HTTP yanıt başlıklarını (CSP, HSTS, X-Frame-Options, Permissions-Policy vb.) tarayıp A–F arası not veren ve… <a href="../test.html#securityheaders-com">Test &amp; Kalite başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+</ul>
+<h3 class="rm-h">Dışarıdan</h3>
+<ul class="rm-r rm-x">
+<li><span class="rm-ty">Resmî belge</span><a class="name" href="https://owasp.org/www-project-top-ten/" rel="noopener noreferrer nofollow">OWASP Top 10</a><span class="host">owasp.org</span></li>
+<li><span class="rm-ty">Resmî belge</span><a class="name" href="https://owasp.org/API-Security/" rel="noopener noreferrer nofollow">OWASP API Security Top 10</a><span class="host">owasp.org</span></li>
+</ul>
+</div>
+</details>
+<details class="rm-t rm-serbest" id="sistem">
+<summary><span class="rm-tt">Sistem tasarımı</span><span class="rm-k">Sıra serbest</span><span class="n">7 kaynak</span></summary>
+<div class="rm-b">
+<p class="rm-d">Bir uygulama milyonlarca kullanıcıya nasıl büyür: önbellek, çoğaltma, parçalama, kuyruk. Kıdemli mülakatların da ana konusu.</p>
+<p class="rm-c"><b>Kapsadığı:</b> Yatay ölçekleme, yük dengeleme, çoğaltma ve parçalama, CDN, tutarlılık, mikroservisler</p>
+<h3 class="rm-h">Dizinden</h3>
+<ul class="rm-r">
+<li><a class="name" href="https://github.com/donnemartin/system-design-primer" rel="noopener noreferrer nofollow">System Design Primer</a><span class="host">github.com</span>
+<p class="desc">Ölçekleme kavramlarını (önbellek, parçalama, kuyruk, CAP) örnek mimarilerle birlikte veriyor. <a href="../backend.html#github-com-donnemartin-system-design-primer">Backend, API &amp; Sistem Tasarımı başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://systemdesign.one/" rel="noopener noreferrer nofollow">System Design One</a><span class="host">systemdesign.one</span>
+<p class="desc">Gerçek şirketlerin mimarisini vaka çalışması olarak çözümlüyor; sayısal büyüklükleri ve yapılan takasları veriyor. <a href="../backend.html#systemdesign-one">Backend, API &amp; Sistem Tasarımı başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://github.com/danluu/post-mortems" rel="noopener noreferrer nofollow">post-mortems</a><span class="host">github.com</span>
+<p class="desc">Gerçek şirketlerin yayımladığı sistem arızası ve kesinti post-mortem'lerinin derlemesi. <a href="../devops.html#github-com-danluu-post-mortems">DevOps &amp; Altyapı başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://cstack.github.io/db_tutorial/" rel="noopener noreferrer nofollow">Let's Build a Simple Database</a><span class="host">cstack.github.io</span>
+<p class="desc">C ile sıfırdan bir SQLite benzeri veritabanı yazdıran adım adım öğretici: REPL, B-tree, sayfalama, imleçler. <a href="../ogrenme.html#cstack-github-io-db-tutorial">Öğrenme &amp; Yol Haritaları başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+<li><a class="name" href="https://highscalability.com/" rel="noopener noreferrer nofollow">High Scalability</a><span class="host">highscalability.com</span>
+<p class="desc">On beş yılı aşkın mimari yazısı arşivi. Güncel teknoloji bloglarının aksine yazılar teknoloji olarak eskimiş olabilir… <a href="../backend.html#highscalability-com">Backend, API &amp; Sistem Tasarımı başlığında →</a></p><div class="mt"><span class="age">doğrulandı 2026-11-30</span></div></li>
+</ul>
+<h3 class="rm-h">Dışarıdan</h3>
+<ul class="rm-r rm-x">
+<li><span class="rm-ty">Makale</span><a class="name" href="https://github.com/ByteByteGoHq/system-design-101" rel="noopener noreferrer nofollow">ByteByteGo: System Design 101</a><span class="host">github.com</span></li>
+<li><span class="rm-ty">Kitap</span><a class="name" href="https://github.com/keyvanakbary/learning-notes/blob/master/books/designing-data-intensive-applications.md" rel="noopener noreferrer nofollow">Designing Data-Intensive Applications (özet notları)</a><span class="host">github.com</span></li>
+</ul>
+</div>
+</details>
+</section>
+<nav class="other"><h2 class="sh">Diğer yol haritaları</h2><p><a href="on-yuz.html">Ön Yüz Geliştirici</a> <a href="devops.html">DevOps Mühendisi</a> <a href="siber-guvenlik.html">Siber Güvenlik</a> <a href="sistem-ve-ag.html">Sistem ve Ağ Yöneticisi</a> <a href="yapay-zeka-muhendisi.html">Yapay Zekâ Mühendisi</a></p></nav>
+</main>
+<footer>
+<p>Dizinden gelen her kaynak başlık sayfasındaki kaydına bağlı; dışarıdan gelenler haftalık olarak taranıyor. Konuları işaretlediğin bilgi yalnız bu tarayıcıda durur.</p>
+<p class="sf"><a href="../about.html">Yöntem ve hakkında</a> · <a href="../changes.html">Değişiklikler</a> · <a href="../t/index.html">Etiketler</a> · <a href="https://github.com/latifkedi/useful-sites" rel="noopener">GitHub deposu</a> · <a href="https://github.com/latifkedi/useful-sites/blob/main/LICENSE-CONTENT" rel="noopener license">Açıklamalar CC BY 4.0</a></p>
+</footer>
+</div>
+<script src="../../harita.js?v=7cc640a9" defer></script>
+</body>
+</html>
