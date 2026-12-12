@@ -309,6 +309,13 @@ def main():
     print('goal paths')
     bykey = {notes_key(d['url']): d for d in rows}
     yol_sorun = []
+    # A step whose record the weekly scan has just marked dead or archived is rot,
+    # not a broken build. On 7 Dec 2026 such a step (patterns.dev) failed this
+    # check inside the scan's own push step, so the scan's data was never pushed
+    # and the Dead badge never reached the site. During that push
+    # (LINK_CHECK_SCAN=1) rot is a warning, written to rapor-yol.md for the
+    # weekly comment; for everyone else it still fails, so a person replaces it.
+    yol_curuk = []
     for p in PATHS:
         ad = p.get('en_slug', '?')
         if not (8 <= len(p['steps']) <= 15):
@@ -320,11 +327,22 @@ def main():
             if not d:
                 yol_sorun.append('%s: %s is not a record' % (ad, u))
             elif 'arşivlenmiş' in d['tags'] or d.get('hs') == 'arşiv' or d.get('dead'):
-                yol_sorun.append('%s: %s is archived or dead' % (ad, u))
+                yol_curuk.append('%s: %s is archived or dead' % (ad, u))
             if not (w_tr.strip() and w_en.strip()) or w_tr.strip() == w_en.strip():
                 yol_sorun.append('%s: %s lacks a why-now line in both languages' % (ad, u))
         if len({notes_key(u) for u, _, _ in p['steps']}) != len(p['steps']):
             yol_sorun.append('%s: a step repeats' % ad)
+    if yol_curuk and os.environ.get('LINK_CHECK_SCAN') == '1':
+        for m in yol_curuk:
+            print('  WARN ' + m)
+            print('::warning::goal path step needs replacing: ' + m)
+        with io.open(os.path.join(ROOT, 'rapor-yol.md'), 'w', encoding='utf-8') as f:
+            f.write('# Goal paths\n\nA step below points at a record this scan marked dead or '
+                    'archived. The data was pushed anyway; replace the step in `data/paths.py` '
+                    '(the Build check fails until then).\n\n'
+                    + ''.join('- %s\n' % m for m in yol_curuk))
+    else:
+        yol_sorun += yol_curuk
     check(len(PATHS) == 8, 'eight goal paths (%d)' % len(PATHS))
     check(not yol_sorun, 'every path has 8-15 live, non-archived steps with a why-now line in TR and EN'
           + (' -- %s' % yol_sorun[:3] if yol_sorun else ''))

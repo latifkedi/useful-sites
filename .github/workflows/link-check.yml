@@ -78,6 +78,10 @@ jobs:
       # check is started explicitly afterwards (next step) for the full record.
       - name: Rebuild, test and push the verification data
         id: push
+        env:
+          # A goal-path step that this scan found dead is reported (rapor-yol.md),
+          # not fatal here: failing would throw the whole scan away (7 Dec 2026).
+          LINK_CHECK_SCAN: "1"
         run: |
           paths="data/verified.json data/health.json links.js desc.tr.js links.en.js app.js index.html sitemap.xml robots.txt feed.xml k/ feed/ data/v1/ README.md .github/ISSUE_TEMPLATE/new-link.yml"
           keep="$RUNNER_TEMP/scan"
@@ -143,7 +147,7 @@ jobs:
           script: |
             const fs = require('fs');
             const parts = [];
-            for (const f of ['rapor.md', 'rapor-github.md', 'rapor-tazelik.md']) {
+            for (const f of ['rapor-yol.md', 'rapor.md', 'rapor-github.md', 'rapor-tazelik.md']) {
               if (fs.existsSync(f)) parts.push(fs.readFileSync(f, 'utf8'));
             }
             const { owner, repo } = context.repo;
