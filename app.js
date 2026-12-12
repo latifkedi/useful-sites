@@ -61,6 +61,7 @@ var T = {
          'Açıklamalar projelerin kendi belgelerine bakılarak yazıldı; karşılaştırmalı yargılar derleyene ait. '+
          'Ölü ya da hatalı bir kayıt görürsen <a href="'+REPO+'/issues/new/choose">bildir</a> — '+
          'yeni bağlantı önerileri de aynı yerden. '+
+         '<a href="k/harita/index.html">Yol haritaları</a> · '+
          '<a href="k/yol/index.html">Öğrenme yolları</a> · '+
          '<a href="k/about.html">Hakkında</a> · '+
          '<a href="k/changes.html">Değişiklikler</a> · '+
@@ -172,6 +173,7 @@ var T = {
          "Descriptions are written from each project's own documentation; comparative judgements are the curator's. "+
          'Spotted a dead or wrong entry? <a href="'+REPO+'/issues/new/choose">Tell me</a> — '+
          'link suggestions go to the same place. '+
+         '<a href="k/en/roadmap/index.html">Roadmaps</a> · '+
          '<a href="k/en/path/index.html">Learning paths</a> · '+
          '<a href="k/en/about.html">About</a> · '+
          '<a href="k/en/changes.html">Changes</a> · '+

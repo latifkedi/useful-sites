@@ -63,6 +63,13 @@ jobs:
         run: python data/ci_fresh.py
         continue-on-error: true
 
+      # The roadmaps' outside resources are not records, so the scan above
+      # never sees them; data/ci_roadmaps.py checks them with the same rules.
+      - name: Scan the roadmap outside links
+        id: roadmaps
+        run: python data/ci_roadmaps.py
+        continue-on-error: true
+
       # verified.json and health.json feed the "last verified" date, the Dead
       # marker and the repository-health badges -- but the page only ever reads
       # them through links.js, so the site is rebuilt before committing.
@@ -147,7 +154,7 @@ jobs:
           script: |
             const fs = require('fs');
             const parts = [];
-            for (const f of ['rapor-yol.md', 'rapor.md', 'rapor-github.md', 'rapor-tazelik.md']) {
+            for (const f of ['rapor-yol.md', 'rapor.md', 'rapor-github.md', 'rapor-tazelik.md', 'rapor-harita.md']) {
               if (fs.existsSync(f)) parts.push(fs.readFileSync(f, 'utf8'));
             }
             const { owner, repo } = context.repo;

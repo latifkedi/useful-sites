@@ -650,6 +650,52 @@ html:not(.js) #foot-x,html:not(.js) #foot-kb,html:not(.js) #top{display:none}
 
 /* Baski: kagitta isleyen bir sey yok (arama, araclar, kaydet, siteyi ac,
    kisayollar); baglantilarin adresi adin arkasinda yaziliyor; siyah beyaz. */
+/* Yol haritalari (k/harita/, k/en/roadmap/): asamalar kirmizi Roma rakamli bir
+   omurga, her konu acilan bir satir; turu (ana yol, onerilen, alternatif, sira
+   serbest) soldaki cizgiyle okunur, roadmap.sh'deki dolu/bos kutular gibi. */
+.rm-key{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 18px;font-size:13px;color:var(--dim)}
+.rm-kd{padding-left:10px;border-left:3px solid var(--rmc,var(--rule))}
+.rm-ana{--rmc:var(--red)}.rm-oneri{--rmc:var(--fg)}.rm-alt{--rmc:var(--faint)}.rm-serbest{--rmc:var(--rule)}
+.rm-short{margin:0 0 14px;font-size:15px;color:var(--dim)}
+.rm-short a,.rm-b p.desc a{color:var(--red)}
+.rm-prog{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 8px;font-size:13.5px;color:var(--dim)}
+.rm-prog progress{width:160px;height:8px;accent-color:var(--red)}
+.rm-tools{display:flex;gap:4px}
+.rm-tools .lnk{padding:4px 8px;font-size:13px}
+.rm-s{margin:34px 0 0}
+.rm-sh{display:flex;align-items:baseline;gap:12px;margin:0 0 10px;padding-bottom:8px;
+  border-bottom:1px solid var(--rule);font:600 21px/1.25 var(--serif);letter-spacing:-.01em}
+.rm-sh .rn{min-width:28px;text-align:right}
+.rm-t{margin:0 0 6px 40px;border-left:3px solid var(--rmc,var(--rule));background:var(--field);border-radius:0 4px 4px 0}
+.rm-alt.rm-kd,.rm-alt.rm-t,.rm-serbest.rm-kd,.rm-serbest.rm-t{border-left-style:dashed}
+.rm-t summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:10px 14px;cursor:pointer;list-style:none}
+.rm-t summary::-webkit-details-marker{display:none}
+.rm-t summary::before{content:"+";font:600 15px/1 var(--mono);color:var(--faint)}
+.rm-t[open] summary::before{content:"−"}
+.rm-tt{font:600 17px/1.35 var(--serif)}
+.rm-t summary:hover .rm-tt{color:var(--red)}
+.rm-t.done .rm-tt{text-decoration:line-through;text-decoration-color:var(--red);color:var(--dim)}
+.rm-k{font-size:12px;color:var(--faint)}
+.rm-t .n{margin-left:auto}
+.rm-b{padding:2px 16px 14px 34px}
+.rm-d{margin:0 0 6px;max-width:68ch;font:400 16px/1.6 var(--serif)}
+.rm-c{margin:0 0 4px;font-size:14px;color:var(--dim)}
+.rm-h{margin:16px 0 4px;font:600 12px/1.2 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--red)}
+.rm-r{list-style:none;margin:0;padding:0}
+.rm-r li{padding:8px 0;border-bottom:1px solid var(--rule2)}
+.rm-r a.name{font:600 16px/1.35 var(--serif);color:var(--fg);text-decoration:none;margin-right:10px}
+.rm-r a.name:hover{color:var(--red);text-decoration:underline}
+.rm-r .desc{margin:3px 0 0;font-size:14.5px}
+.rm-r .mt{margin-top:4px}
+.rm-x li{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
+.rm-ty{min-width:92px;font-size:12px;color:var(--faint)}
+.rm-x a.name{margin:0}
+.rm-tr{color:var(--red)}
+.rm-done{margin:8px 0 4px;padding:5px 12px;border:1px solid var(--rule);border-radius:5px;background:var(--bg);
+  font:13px/1.2 var(--sans);color:var(--dim);cursor:pointer}
+.rm-done:hover{border-color:var(--red);color:var(--fg)}
+.rm-done[aria-pressed="true"]{border-color:var(--red);background:var(--red-soft);color:var(--fg)}
+@media (max-width:560px){.rm-t{margin-left:0}.rm-b{padding-left:16px}.rm-ty{min-width:0}}
 @media print{
   :root,:root[data-theme="dark"]{--bg:white;--panel:white;--field:white;--fg:black;--dim:black;--faint:black;
     --rule:gray;--rule2:silver;--red:black;color-scheme:light}

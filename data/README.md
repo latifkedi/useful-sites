@@ -239,6 +239,7 @@ weekly workflow (committing a local scan collides with the bot's commit on
 ## Paths, tag pages and social images
 
 - `paths.py` defines the learning paths (ordered steps over existing records); the build renders them under `k/yol/` and `k/en/path/`.
+- `roadmaps.py` defines the roadmaps (stages of topics, each with directory records and outside resources by type); `roadmap_pages.py` renders them under `k/harita/` and `k/en/roadmap/`, and the root `harita.js` adds the done ticks and progress line. `ci_roadmaps.py` checks the outside links (the Roadmap links workflow runs it on a pull request that changes `roadmaps.py`).
 - `taghubs.py` decides which tags get a page (`k/t/`, `k/en/tag/`): at least 12 records, price tags and `arşivlenmiş` skipped, plus the two catch-all tags `açık-kaynak` and `referans`.
 - `make_og.py` draws `og.png` and `og/*.png` (one per category and path). It is not part of the build and CI does not run it: the repository vendors no monospace face, so it uses a system one (Consolas on Windows, where the committed images were drawn), stops if none of its list is installed, and refuses to run where `CI` or `GITHUB_ACTIONS` is set. Run it by hand after adding or removing a category or path and commit `og.png` and `og/`; images no category or path claims are deleted.
 
