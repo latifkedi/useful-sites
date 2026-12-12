@@ -84,7 +84,7 @@ ON_YUZ = {
                ('resmi', 'MDN: An overview of HTTP', 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Overview'),
                ('makale', 'Cloudflare: What is DNS?', 'https://www.cloudflare.com/learning/dns/what-is-dns/'),
                ('makale', 'web.dev: How browsers work', 'https://web.dev/articles/howbrowserswork'),
-               ('makale', 'Julia Evans: How DNS works (zine)', 'https://wizardzines.com/comics/dns/')]),
+               ('pratik', 'Julia Evans: Mess With DNS', 'https://messwithdns.net/')]),
         ]),
         S('Üç temel dil', 'The three core languages', [
             T('html', 'HTML', 'HTML',
@@ -798,7 +798,7 @@ GUVENLIK = {
               ['professormesser.com', 'comptia.org', 'labex.io/linuxjourney', 'linuxcommand.org',
                'learn.microsoft.com/en-us/sysinternals/downloads/autoruns', 'missing.csail.mit.edu',
                ('pratik', 'OverTheWire: Bandit', 'https://overthewire.org/wargames/bandit/'),
-               ('kurs', 'Microsoft Learn: Windows client', 'https://learn.microsoft.com/en-us/training/windows/')]),
+               ('resmi', 'Microsoft Learn: Windows security', 'https://learn.microsoft.com/en-us/windows/security/')]),
             T('ag-g', 'Ağlar', 'Networking',
               ('Saldırıların çoğu ağdan gelir ve ağda iz bırakır. OSI modeli, TCP/IP ve bir paketi Wireshark’ta '
                'okuyabilmek şart.',
@@ -1015,7 +1015,7 @@ SISTEM_AG = {
                'PowerShell cmdlets and pipeline, remoting, Bash scripts, scheduled tasks'),
               ['mywiki.wooledge.org/bashguide', 'guide.bash.academy', 'shellcheck.net', 'ansible.com',
                ('resmi', 'PowerShell 101', 'https://learn.microsoft.com/en-us/powershell/scripting/learn/ps101/00-introduction'),
-               ('kitap', 'PowerShell in a Month of Lunches (resources)', 'https://www.manning.com/books/learn-powershell-in-a-month-of-lunches-fourth-edition')]),
+               ('acik', 'PowerShell (source and releases)', 'https://github.com/PowerShell/PowerShell')]),
         ]),
         S('Ağ', 'Networking', [
             T('osi', 'OSI, TCP/IP ve adresleme', 'OSI, TCP/IP and addressing',
