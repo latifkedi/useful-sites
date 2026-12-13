@@ -386,7 +386,7 @@ def _about(core, alts, out_dir, scanned):
                     schema=REPO + '/blob/main/data/v1/SCHEMA.md'))
                 + '\n<h2 class="sh">%s</h2>\n<p>%s</p>\n<p class="ilinks">%s</p>'
                 % (esc(T['alts_head']), esc(T['alts_text'].format(n=ALT_MIN)), alts_html)
-                + '\n<h2 class="sh">%s</h2>\n<p class="ilinks">%s · %s · %s · <a href="changes.html">%s</a> · '
+                + '\n<h2 class="sh">%s</h2>\n<p class="ilinks">%s %s %s <a href="changes.html">%s</a> '
                   '<a href="%s">%s</a></p>'
                 % (esc(T['more_head']),
                    '<a href="%s/index.html">%s</a>' % ('roadmap' if L['li'] else 'harita',
@@ -513,7 +513,7 @@ def _changes(core, cats, en_desc, out_dir, real, scanned):
             per = collections.Counter(d['cat'] for _, d in rows)
             ml.append('<h3>%s %s — %d %s</h3>\n<p class="ilinks">%s</p>'
                       % (MONTHS[lang][int(m[5:]) - 1], m[:4], len(rows), esc(_n(T, len(rows))),
-                         ' · '.join('<a href="%s.html">%s</a> %d' % (esc(k), esc(label[k]), per[k])
+                         ', '.join('<a href="%s.html">%s</a> %d' % (esc(k), esc(label[k]), per[k])
                                     for k in sorted(per, key=lambda k: (-per[k], order.get(k, 99))))))
         body = ('<h2 class="sh">%s</h2>\n<ul>%s</ul>\n'
                 '<h2 class="sh">%s</h2>\n<p>%s</p>\n<ul>%s</ul>\n'

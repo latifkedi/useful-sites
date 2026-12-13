@@ -40,7 +40,7 @@ test("the proof line under the hero carries live numbers; a query chip runs a se
   const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const day = +f.last.slice(8, 10) + " " + months[+f.last.slice(5, 7) - 1] + " " + f.last.slice(0, 4);
   await expect(page.locator(".proof")).toHaveText(
-    f.n + " links · last checked " + day + " · " + f.flagged + " flagged archived or dormant · no trackers · works offline");
+    f.n + " links, last checked " + day + ". " + f.flagged + " flagged archived or dormant. No trackers, works offline.");
   const chips = page.locator(".tryq .chip");
   expect(await chips.count()).toBeGreaterThanOrEqual(4);
   await chips.filter({ hasText: "postgres" }).click();

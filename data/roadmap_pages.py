@@ -36,7 +36,8 @@ TX = {
         'dir_head': 'Dizinden', 'ext_head': 'Dışarıdan', 'keys': 'Kapsadığı',
         'legend': 'Gösterim', 'short': 'Kısa yol', 'short_text': '{p} öğrenme yolu, aynı alanın {n} adımlık düz hâli.',
         'others': 'Diğer yol haritaları', 'tr_badge': 'Türkçe',
-        'see_cat': '%s başlığında →',
+        'see_cat': '%s başlığında',
+        'paths_more': 'Daha kısa, düz bir sıra istersen {a}öğrenme yollarına{b} bak.',
     },
     'en': {
         'dir': 'roadmap', 'head': 'Roadmaps',
@@ -50,7 +51,8 @@ TX = {
         'dir_head': 'From the directory', 'ext_head': 'From elsewhere', 'keys': 'Covers',
         'legend': 'Key', 'short': 'Short route', 'short_text': 'The {p} learning path: the same field as {n} steps in a line.',
         'others': 'Other roadmaps', 'tr_badge': 'Turkish',
-        'see_cat': 'in %s →',
+        'see_cat': 'in %s',
+        'paths_more': 'For a shorter, straight sequence, see the {a}learning paths{b}.',
     },
 }
 
@@ -93,7 +95,7 @@ def _js_href(out_dir, L):
 
 def _count_line(r, T):
     nt, nr, nd = counts(r)
-    return '%d %s · %d %s · %d %s (%d %s, %d %s)' % (
+    return '%d %s, %d %s, %d %s (%d %s, %d %s)' % (
         len(r['stages']), T['stages'], nt, T['topics'], nr, T['res'], nd, T['from_dir'],
         nr - nd, T['ext_head'].lower())
 
@@ -186,7 +188,7 @@ def write(core, cats, en_desc, out_dir):
                 foot='<p>%s</p>\n%s' % (esc(T['foot']), site_foot(L, sub=True)),
                 jsonld=ld.replace('</', '<\\/'), **kw))
             toc.append('<li><a class="tt" href="%s.html"><span class="tn">%s</span><span class="ld"></span>'
-                       '<span class="n">%d %s · %d %s</span></a><p class="td">%s</p></li>'
+                       '<span class="n">%d %s, %d %s</span></a><p class="td">%s</p></li>'
                        % (esc(r[slug]), esc(title), nt, esc(T['topics']), nr, esc(T['res']),
                           esc(r['intro'][li])))
             if lang == 'tr':
@@ -204,8 +206,9 @@ def write(core, cats, en_desc, out_dir):
             desc=esc(T['desc'][:180]), intro=esc(T['desc']), app=kw['home'],
             count=sum(counts(r)[1] for r in ROADMAPS), word_links=esc(T['res']),
             ncat=len(ROADMAPS), word_cats=esc(T['nmaps']), items='\n'.join(toc),
-            extra=('<nav class="other"><h2 class="sh">%s</h2><p><a href="../%s/index.html">%s</a></p></nav>\n'
-                   % (esc(L['paths_head']), L['pdir'], esc(L['paths_head']))),
+            extra=('<nav class="other" aria-label="%s"><p>%s</p></nav>\n'
+                   % (esc(L['paths_head']), esc(T['paths_more']).format(
+                       a='<a href="../%s/index.html">' % L['pdir'], b='</a>'))),
             foot='<p>%s</p>\n%s' % (esc(T['foot']), site_foot(L, sub=True)),
             jsonld=('{"@context":"https://schema.org","@type":"CollectionPage","name":%s,"url":%s,'
                     '"inLanguage":"%s","mainEntity":{"@type":"ItemList","numberOfItems":%d,'

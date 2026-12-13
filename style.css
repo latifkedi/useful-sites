@@ -52,10 +52,10 @@
 
 /* ---------------------------------------------------------------- temel */
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;overflow-x:clip}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 body{
-  margin:0;background:var(--bg);color:var(--fg);
+  margin:0;overflow-x:clip;background:var(--bg);color:var(--fg);
   font:16px/1.6 var(--sans);font-feature-settings:"kern" 1;
   -webkit-font-smoothing:antialiased;padding:0 28px 88px;
 }
@@ -71,10 +71,10 @@ code{font:.88em var(--mono);background:var(--panel);border-radius:3px;padding:0 
 mark{background:var(--mark);color:inherit;padding:0 2px;border-radius:2px}
 .rn{font-family:var(--serif);font-weight:600;color:var(--red);letter-spacing:.02em}
 .n{font:400 12.5px/1 var(--sans);color:var(--faint);font-variant-numeric:tabular-nums}
-.k{margin:0;display:flex;align-items:center;gap:12px;
-  font:600 12px/1.2 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--red)}
-.k::after{content:"";flex:1;height:1px;background:var(--rule)}
-.k span{font-weight:400;letter-spacing:.02em;text-transform:none;color:var(--faint)}
+.k{margin:0;display:flex;align-items:baseline;gap:12px;
+  font:600 20px/1.25 var(--serif);letter-spacing:-.01em;color:var(--fg)}
+.k::after{content:"";flex:1;align-self:center;height:1px;background:var(--rule)}
+.k span{font:400 13px/1.2 var(--sans);letter-spacing:0;color:var(--faint)}
 .ld{flex:1 1 auto;min-width:18px;border-bottom:1.5px dotted var(--rule);transform:translateY(-5px)}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .skip{position:absolute;left:-9999px;top:0;z-index:60;padding:12px 18px;
@@ -142,7 +142,7 @@ body.at-home header.top{grid-template-columns:minmax(0,1fr) auto;
 body.at-home .hero{grid-area:hero;display:block;position:relative;z-index:1;
   margin:30px 0 20px;max-width:30ch;font:400 36px/1.14 var(--serif);letter-spacing:-.022em;
   text-wrap:balance}
-body.at-home .hero em{font-style:normal;color:var(--red)}
+body.at-home .hero em{font-style:normal;color:inherit}
 body.at-home .wm{display:block;position:absolute;right:-24px;top:34px;width:330px;height:330px;
   opacity:.09;pointer-events:none}
 body.at-home .wm path{stroke-width:1.6}
@@ -160,8 +160,7 @@ body.calm .cols{grid-template-columns:minmax(0,1fr)}
 body.calm .side{display:none}
 #nav:empty,#list:empty{min-height:60vh}
 .side{position:sticky;top:22px;max-height:calc(100vh - 44px);overflow:auto;padding-bottom:12px}
-.side-k{margin:0 0 10px;font:600 12px/1.35 var(--sans);letter-spacing:.12em;
-  text-transform:uppercase;color:var(--red)}
+.side-k{margin:0 0 10px;font:600 16px/1.35 var(--serif);letter-spacing:-.005em;color:var(--fg)}
 .side ol{list-style:none;margin:0;padding:0}
 .side a{display:flex;align-items:baseline;gap:8px;padding:7px 0;border-bottom:1px solid var(--rule2);
   font-size:14px;line-height:1.35;color:var(--dim);text-decoration:none;transition:color .12s var(--step)}
@@ -230,12 +229,18 @@ section[tabindex="-1"]:focus{outline:none}
 .desc{margin:6px 0 0;max-width:70ch;font-size:15.5px;line-height:1.64;color:var(--dim)}
 .mt{margin-top:9px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;
   font-size:13px;color:var(--faint)}
+/* Uygulamanin cizdigi kayitta etiketler ve benzerleri solda, kunye sagda ayni
+   satirda; kunye gizliyken ayri bir bos satir acmiyor. */
+.mtg{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:18px}
+.mtl{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;min-width:0}
+.mtl:empty{display:none}
+.itags{display:inline-flex;flex-wrap:wrap;gap:0 12px}
 .itags span{cursor:pointer;color:var(--dim);transition:color .12s var(--step)}
 .itags span:hover{color:var(--red)}
-.itags i{font-style:normal;color:var(--rule);margin:0 5px}
 .rel a{color:var(--dim);text-decoration:none;border-bottom:1px solid var(--rule);cursor:pointer}
 .rel a:hover{color:var(--red);border-bottom-color:var(--red)}
-.meta{margin-left:auto;display:flex;gap:12px;align-items:baseline}
+.meta{margin-left:auto;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+body.static .itags span{cursor:auto}
 .arch{color:var(--faint);text-decoration:none;border-bottom:1px dotted var(--rule)}
 .arch:hover{color:var(--red);border-bottom-color:var(--red)}
 .badge{font-size:12px;color:var(--faint);white-space:nowrap}
@@ -332,7 +337,7 @@ dialog#filt::backdrop,dialog#sub::backdrop{background:var(--scrim)}
 .fl-h h2{margin:0 auto 0 0;font:600 19px/1.2 var(--serif)}
 .fl-b{padding:4px 18px 14px;max-height:min(62vh,560px);overflow:auto}
 .fg{padding:12px 0 2px}
-.fk{margin:0 0 8px;font:600 11.5px/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.fk{margin:0 0 8px;font:600 13px/1.2 var(--sans);color:var(--dim)}
 .fg .cs{display:flex;flex-wrap:wrap;gap:6px}
 .fl-f{display:none;gap:8px;padding:12px 16px 16px;border-top:1px solid var(--rule2)}
 .fl-f .btn{flex:1;min-height:46px}
@@ -351,8 +356,7 @@ dialog#sub{border:1px solid var(--rule);border-radius:12px;padding:0;background:
 .sub-tabs button[aria-selected="true"]{color:var(--red);border-bottom-color:var(--red)}
 .sub-body{padding:18px 22px 4px;overflow-y:auto;max-height:calc(100vh - 250px)}
 .fld{margin:0 0 14px}
-.fld label{display:block;margin-bottom:6px;font:600 11.5px/1 var(--sans);letter-spacing:.08em;
-  text-transform:uppercase;color:var(--faint)}
+.fld label{display:block;margin-bottom:6px;font:600 13px/1.2 var(--sans);color:var(--dim)}
 .fld input,.fld textarea,.fld select{width:100%;font:15px/1.55 var(--sans);color:var(--fg);
   background:var(--field);border:1px solid var(--rule);border-radius:6px;padding:9px 11px}
 .fld textarea{resize:vertical;min-height:62px}
@@ -382,6 +386,12 @@ footer p{margin:0 0 8px}
 footer a{color:var(--dim)}
 footer a:hover{color:var(--red)}
 footer .lnk{padding:4px 6px;font-size:14px}
+.flinks{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:6px}
+.sf{display:flex;flex-wrap:wrap;gap:6px 18px}
+.foot-x{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 4px}
+#foot-kb{display:flex;flex-wrap:wrap;gap:4px 18px}
+.qhelp a + a{margin-left:18px}
+.ico{display:inline-block;vertical-align:-3px}
 #top{position:fixed;right:24px;bottom:24px;z-index:30;opacity:0;pointer-events:none;
   transform:translateY(6px);transition:opacity .18s var(--step),transform .18s var(--step)}
 #top.show{opacity:1;pointer-events:auto;transform:none}
@@ -442,7 +452,7 @@ footer .lnk{padding:4px 6px;font-size:14px}
 .cmp thead th a:hover{color:var(--red)}
 .cmp thead .host{display:block;margin:2px 0 0;font:400 12.5px/1.4 var(--sans)}
 .cmp thead .lnk{margin:4px 0 0 -10px;font-size:12.5px}
-.cmp tbody th{width:140px;font:600 11.5px/1.5 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.cmp tbody th{width:140px;font:600 13px/1.5 var(--sans);color:var(--dim)}
 .cmp tbody td{min-width:220px}
 .cmp tr > :first-child{position:sticky;left:0;z-index:1;background:var(--bg)}
 
@@ -455,7 +465,7 @@ dialog#pal::backdrop,dialog#kbh::backdrop{background:var(--scrim)}
 #pal-q:focus{outline:none;box-shadow:inset 0 -2px 0 var(--red)}
 #pal-q::placeholder{color:var(--faint)}
 #pal-list{list-style:none;margin:0;padding:6px;max-height:min(56vh,460px);overflow:auto}
-.pal-g{padding:10px 12px 4px;font:600 11px/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.pal-g{padding:10px 12px 4px;font:600 12.5px/1.2 var(--sans);color:var(--faint)}
 #pal-list [role="option"]{display:flex;align-items:baseline;gap:12px;min-height:40px;padding:9px 12px;
   border-radius:6px;cursor:pointer}
 #pal-list [aria-selected="true"]{background:var(--panel);box-shadow:inset 3px 0 0 var(--red)}
@@ -559,6 +569,7 @@ html:not(.js) #foot-x,html:not(.js) #foot-kb,html:not(.js) #top{display:none}
   .rec.big a.name{font-size:25px}
   .desc{font-size:15px}
   .meta{margin-left:0}
+  .mtg{grid-template-columns:minmax(0,1fr)}
   .hpicks{grid-template-columns:1fr}
   .fn{font-size:19px}
   .fc{margin-left:44px;font-size:14px}
@@ -578,6 +589,7 @@ html:not(.js) #foot-x,html:not(.js) #foot-kb,html:not(.js) #top{display:none}
 }
 @media (max-width:380px){
   body{padding:0 12px 64px}
+  .tryq{margin-left:-12px;margin-right:-12px;padding-left:12px;padding-right:12px}
   body.at-home .hero{font-size:26px}
 }
 
@@ -612,7 +624,10 @@ html:not(.js) #foot-x,html:not(.js) #foot-kb,html:not(.js) #top{display:none}
   .home{display:flex;flex-direction:column}
   .home .hp{order:1}
   .home .hlinks{order:2}
-  .tryq{margin-bottom:26px}
+  /* Ornek sorgular tek satirda yana kayiyor: alta sarkan tek bir cip kalmiyor. */
+  .tryq{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px 26px;padding:3px 16px}
+  .tryq::-webkit-scrollbar{display:none}
+  .tryq > *{flex:none}
   .tb{position:sticky;top:0;z-index:20;background:var(--bg)}
   .tchips{display:flex;flex:1 1 100%;order:5;gap:6px;overflow-x:auto;scrollbar-width:none}
   .tchips:empty{display:none}
@@ -623,7 +638,7 @@ html:not(.js) #foot-x,html:not(.js) #foot-kb,html:not(.js) #top{display:none}
   .tray{left:12px;right:12px;bottom:12px;transform:none}
   .tray .btn{flex:1}
   .cmpwrap{scroll-padding-left:104px}
-  .cmp tbody th{width:104px;min-width:104px;letter-spacing:.04em}
+  .cmp tbody th{width:104px;min-width:104px}
   .cmp thead th,.cmp tbody td{min-width:72vw}
   dialog#pal,dialog#kbh{margin-top:8px}
 }
@@ -659,10 +674,15 @@ html:not(.js) #foot-x,html:not(.js) #foot-kb,html:not(.js) #top{display:none}
 .rm-short{margin:0 0 14px;font-size:15px;color:var(--dim)}
 .rm-short a,.rm-b p.desc a{color:var(--red)}
 .rm-prog{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 8px;font-size:13.5px;color:var(--dim)}
-.rm-prog progress{width:160px;height:8px;accent-color:var(--red)}
+.rm-prog progress{width:200px;height:6px;accent-color:var(--red)}
 .rm-tools{display:flex;gap:4px}
-.rm-tools .lnk{padding:4px 8px;font-size:13px}
-.rm-s{margin:34px 0 0}
+.rm-tools .lnk{padding:4px 10px;font-size:13px;border:1px solid var(--rule);border-radius:5px}
+.rm-tools .lnk:hover{border-color:var(--red)}
+.rm-s{position:relative;margin:34px 0 0}
+/* Asamalari birbirine baglayan dikey yol: roma rakaminin altindan bir sonraki
+   asamaya iniyor. Haritayi liste degil, bir yol gibi okutan tek ogesi. */
+.rm-s::before{content:"";position:absolute;left:19px;top:40px;bottom:-30px;width:1px;background:var(--rule)}
+.rm-s:last-of-type::before{bottom:6px}
 .rm-sh{display:flex;align-items:baseline;gap:12px;margin:0 0 10px;padding-bottom:8px;
   border-bottom:1px solid var(--rule);font:600 21px/1.25 var(--serif);letter-spacing:-.01em}
 .rm-sh .rn{min-width:28px;text-align:right}
@@ -680,7 +700,7 @@ html:not(.js) #foot-x,html:not(.js) #foot-kb,html:not(.js) #top{display:none}
 .rm-b{padding:2px 16px 14px 34px}
 .rm-d{margin:0 0 6px;max-width:68ch;font:400 16px/1.6 var(--serif)}
 .rm-c{margin:0 0 4px;font-size:14px;color:var(--dim)}
-.rm-h{margin:16px 0 4px;font:600 12px/1.2 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--red)}
+.rm-h{margin:16px 0 4px;font:600 15px/1.3 var(--serif);color:var(--fg)}
 .rm-r{list-style:none;margin:0;padding:0}
 .rm-r li{padding:8px 0;border-bottom:1px solid var(--rule2)}
 .rm-r a.name{font:600 16px/1.35 var(--serif);color:var(--fg);text-decoration:none;margin-right:10px}
@@ -691,11 +711,11 @@ html:not(.js) #foot-x,html:not(.js) #foot-kb,html:not(.js) #top{display:none}
 .rm-ty{min-width:92px;font-size:12px;color:var(--faint)}
 .rm-x a.name{margin:0}
 .rm-tr{color:var(--red)}
-.rm-done{margin:8px 0 4px;padding:5px 12px;border:1px solid var(--rule);border-radius:5px;background:var(--bg);
+.rm-done{margin:14px 0 2px;padding:5px 12px;border:1px solid var(--rule);border-radius:5px;background:var(--bg);
   font:13px/1.2 var(--sans);color:var(--dim);cursor:pointer}
 .rm-done:hover{border-color:var(--red);color:var(--fg)}
 .rm-done[aria-pressed="true"]{border-color:var(--red);background:var(--red-soft);color:var(--fg)}
-@media (max-width:560px){.rm-t{margin-left:0}.rm-b{padding-left:16px}.rm-ty{min-width:0}}
+@media (max-width:560px){.rm-t{margin-left:0}.rm-b{padding-left:16px}.rm-ty{min-width:0}.rm-s::before{display:none}}
 @media print{
   :root,:root[data-theme="dark"]{--bg:white;--panel:white;--field:white;--fg:black;--dim:black;--faint:black;
     --rule:gray;--rule2:silver;--red:black;color-scheme:light}

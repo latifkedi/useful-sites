@@ -19,7 +19,7 @@ test("an area name offers the area; following it clears the query", async ({ pag
   await page.goto("/?q=g%C3%BCvenlik&lang=tr");
   await ready(page);
   const link = page.locator(".qhelp a[data-field]");
-  await expect(link).toHaveText("Alan: IV Güvenlik →");
+  await expect(link).toHaveText("Alan: IV Güvenlik");
   await link.click();
   await expect(page).toHaveURL(/\?f=guvenlikalan&lang=tr$/);
   await expect(page.locator("#q")).toHaveValue("");
@@ -30,7 +30,7 @@ test("a heading name offers the heading; following it clears the query", async (
   await page.goto("/?q=veritaban%C4%B1&lang=tr");
   await ready(page);
   const link = page.locator(".qhelp a[data-cat]");
-  await expect(link).toHaveText("Başlık: Veritabanı →");
+  await expect(link).toHaveText("Başlık: Veritabanı");
   await link.click();
   await expect(page).toHaveURL(/\?cat=veritabani&lang=tr$/);
   await expect(page.locator("#q")).toHaveValue("");

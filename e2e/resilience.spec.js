@@ -105,7 +105,7 @@ test("the tab title names the view, in both languages", async ({ page }) => {
   await expect(page).toHaveTitle("Saved — Useful Sites");
   await page.goto("/?new=1");
   await ready(page);
-  await expect(page).toHaveTitle("Recently Added — Useful Sites");
+  await expect(page).toHaveTitle("Recently added — Useful Sites");
   await page.goto("/?q=regex&lang=tr");
   await ready(page);
   await expect(page).toHaveTitle("“regex” — Kullanışlı Siteler");
