@@ -459,5 +459,35 @@
     "en": "Self-hosted local social media automation dashboard for scheduling posts on TikTok, Instagram, and YouTube; runs directly from your desktop via automation instead of charging recurring SaaS subscription fees.",
     "src": "kedi",
     "added": 1795392000
+  },
+  {
+    "url": "https://gd.xychr.com/",
+    "name": "Ghost Downloader",
+    "tags": [
+      "açık-kaynak",
+      "ücretsiz",
+      "masaüstü",
+      "araç"
+    ],
+    "tr": "Sayfadaki medyayı yakalayan, canlı yayın kaydeden açık kaynak indirme yöneticisi. Salt bir indirme hızlandırıcıdan farkı, sayfa içi medya yakalama ve yayın kaydını tek uygulamada toplaması; ücretsiz.",
+    "en": "An open-source downloader that sniffs page media and records live streams. Unlike a plain download accelerator it combines in-page media capture and stream recording in one app; free.",
+    "src": "kedi",
+    "added": 1797120000
+  },
+  {
+    "url": "https://github.com/h4ckf0r0day/obscura",
+    "name": "Obscura",
+    "tags": [
+      "açık-kaynak",
+      "rust",
+      "cli",
+      "agent",
+      "araç",
+      "ücretsiz"
+    ],
+    "tr": "Yapay zekâ ajanları ve web kazıma için Rust ile yazılmış başsız tarayıcı motoru; JavaScript'i V8 ile çalıştırır, Puppeteer ve Playwright için Chrome DevTools Protocol uç noktası sunar. Chromium süreci olmadan çalışır; tarayıcı özellik desteği sürüme göre değişir.",
+    "en": "A headless browser engine written in Rust for AI agents and web scraping; it runs JavaScript through V8 and exposes a Chrome DevTools Protocol endpoint for Puppeteer and Playwright. Works without a Chromium process; browser feature support varies by build.",
+    "src": "kedi",
+    "added": 1797120000
   }
 ]

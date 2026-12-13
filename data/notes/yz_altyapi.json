@@ -1240,5 +1240,35 @@
     "en": "Agent skills focused on micro-interactions, motion design, and UI engineering craft; injects spring physics and fluid component details rather than stiff generic CSS transitions.",
     "src": "kedi",
     "added": 1795392000
+  },
+  {
+    "url": "https://modal.com/",
+    "name": "Modal",
+    "tags": [
+      "ücretli",
+      "api",
+      "sdk",
+      "python",
+      "agent"
+    ],
+    "tr": "Model eğitimi, ajan ve yapay zekâ uygulaması sunumu için bulut altyapısı. Kendi GPU kümeni kurmak yerine kodu bulutta çalıştırmanı sağlar; kendini üretim yapay zekâ platformu olarak tanıtıyor.",
+    "en": "Cloud infrastructure for training models, building agents and serving AI applications. Lets you run code in the cloud instead of setting up your own GPU cluster; it presents itself as the platform for production AI.",
+    "src": "kedi",
+    "added": 1797120000
+  },
+  {
+    "url": "https://github.com/paperclipai/paperclip",
+    "name": "Paperclip",
+    "tags": [
+      "açık-kaynak",
+      "agent",
+      "otomasyon",
+      "self-hosted",
+      "ücretsiz"
+    ],
+    "tr": "Yapay zekâ ajanı ekiplerini iş için yönetmeye yarayan açık kaynak uygulama (MIT). Tek ajan çerçevelerinden farkı ajan takımlarını bir arada düzenleyen orkestrasyon sunması; bulut sürümü için bekleme listesi var.",
+    "en": "An open-source (MIT) app for managing teams of AI agents at work. Unlike single-agent frameworks it orchestrates teams of agents together; a cloud version has a waitlist.",
+    "src": "kedi",
+    "added": 1797120000
   }
 ]

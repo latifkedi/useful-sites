@@ -5,9 +5,23 @@
 <link href="https://latifkedi.github.io/useful-sites/feed/en/diller.xml" rel="self" type="application/atom+xml"/>
 <link href="https://latifkedi.github.io/useful-sites/k/en/diller.html" rel="alternate" type="text/html"/>
 <id>https://latifkedi.github.io/useful-sites/feed/en/diller.xml</id>
-<updated>2026-10-18T00:00:00Z</updated>
+<updated>2026-12-13T00:00:00Z</updated>
 <author><name>latifkedi</name><uri>https://github.com/latifkedi</uri></author>
 <rights>CC BY 4.0</rights>
+<entry>
+  <title>CC4E - Herkes için C Programlama</title>
+  <link href="https://latifkedi.github.io/useful-sites/k/en/diller.html#cc4e-com" rel="alternate" type="text/html"/>
+  <id>https://www.cc4e.com/</id>
+  <updated>2026-12-13T00:00:00Z</updated>
+  <content type="html">&lt;p&gt;Dr. Chuck's C Programming for Everybody course. The course page opens with an unlock-code puzzle that makes you prove the prerequisite skills.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://www.cc4e.com/&quot;&gt;https://www.cc4e.com/&lt;/a&gt;&lt;/p&gt;</content>
+</entry>
+<entry>
+  <title>Lean</title>
+  <link href="https://latifkedi.github.io/useful-sites/k/en/diller.html#lean-lang-org" rel="alternate" type="text/html"/>
+  <id>https://lean-lang.org/</id>
+  <updated>2026-12-13T00:00:00Z</updated>
+  <content type="html">&lt;p&gt;An open-source language that is both a programming language and a proof assistant. Unlike ordinary languages it lets you formally prove the correctness of the code you write.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://lean-lang.org/&quot;&gt;https://lean-lang.org/&lt;/a&gt;&lt;/p&gt;</content>
+</entry>
 <entry>
   <title>A Guide to Python's Magic Methods</title>
   <link href="https://latifkedi.github.io/useful-sites/k/en/diller.html#rszalski-github-io-magicmethods" rel="alternate" type="text/html"/>
@@ -273,19 +287,5 @@
   <id>https://python.swaroopch.com</id>
   <updated>2026-08-17T20:53:20Z</updated>
   <content type="html">&lt;p&gt;An introductory Python book, translated into dozens of languages and written for people entirely new to programming. Unlike thick introductory books it is short and direct — done in a few days.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://python.swaroopch.com&quot;&gt;https://python.swaroopch.com&lt;/a&gt;&lt;/p&gt;</content>
-</entry>
-<entry>
-  <title>Awesome Compilers</title>
-  <link href="https://latifkedi.github.io/useful-sites/k/en/diller.html#aalhour-com-awesome-compilers" rel="alternate" type="text/html"/>
-  <id>https://aalhour.com/awesome-compilers/</id>
-  <updated>2026-08-17T20:53:20Z</updated>
-  <content type="html">&lt;p&gt;A collection of compiler, interpreter and runtime resources, with books, courses and open-source compilers listed separately. Unlike a single textbook, it sets theory, real compiler source and runtime design side by side.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://aalhour.com/awesome-compilers/&quot;&gt;https://aalhour.com/awesome-compilers/&lt;/a&gt;&lt;/p&gt;</content>
-</entry>
-<entry>
-  <title>Crafting Interpreters</title>
-  <link href="https://latifkedi.github.io/useful-sites/k/en/diller.html#craftinginterpreters-com" rel="alternate" type="text/html"/>
-  <id>https://craftinginterpreters.com/</id>
-  <updated>2026-08-17T20:53:20Z</updated>
-  <content type="html">&lt;p&gt;A free book that has you write a language twice — a tree-walking interpreter in Java, then a bytecode VM in C. Unlike theoretical compiler textbooks it makes you write every line; one of the clearest treatments in the field.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://craftinginterpreters.com/&quot;&gt;https://craftinginterpreters.com/&lt;/a&gt;&lt;/p&gt;</content>
 </entry>
 </feed>

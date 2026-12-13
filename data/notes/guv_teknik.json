@@ -1040,5 +1040,49 @@
     "en": "Quick reference for essential cybersecurity tools with practical command syntax and usage contexts; differs from standard man pages by grouping tools around actionable pentesting workflows.",
     "src": "kedi",
     "added": 1795392000
+  },
+  {
+    "url": "https://github.com/trufflesecurity/trufflehog",
+    "name": "TruffleHog",
+    "tags": [
+      "açık-kaynak",
+      "cli",
+      "güvenlik",
+      "araç",
+      "ücretsiz"
+    ],
+    "tr": "Sızmış kimlik bilgilerini (anahtar, token, parola) bulan, doğrulayan ve sınıflandıran gizli bilgi tarayıcısı. Git, sohbet, wiki ve dosya sistemi gibi birçok kaynağı tarar; AGPL-3.0 lisanslı, ticari kurumsal sürümü ayrı.",
+    "en": "A secrets scanner that finds, verifies and classifies leaked credentials (keys, tokens, passwords). It scans many sources such as Git, chats, wikis and filesystems; AGPL-3.0 licensed, with a separate commercial enterprise edition.",
+    "src": "kedi",
+    "added": 1797120000
+  },
+  {
+    "url": "https://start.me/osint",
+    "name": "Start.me OSINT Başlangıç Sayfası",
+    "tags": [
+      "ücretsiz",
+      "osint",
+      "referans"
+    ],
+    "tr": "Ücretsiz OSINT araçlarını ve soruşturma kaynaklarını bir araya getiren start.me başlangıç sayfası. Bot duvarı (403) nedeniyle otomatik doğrulanamadı; sayfa tarayıcıda açılıyor.",
+    "en": "A start.me start page gathering free OSINT tools and investigation resources. Could not be verified automatically because of a bot wall (403); the page opens in a browser.",
+    "src": "kedi",
+    "added": 1797120000
+  },
+  {
+    "url": "https://github.com/qybaihe/bla",
+    "name": "BLA (Blind LLM Agents)",
+    "tags": [
+      "açık-kaynak",
+      "cli",
+      "mcp",
+      "güvenlik",
+      "agent",
+      "ücretsiz"
+    ],
+    "tr": "Kendi yazılımınızı yapay zekâ tersine mühendislik ajanlarına karşı koruyan savunma amaçlı MCP sunucusu ve CLI; yalnızca sahibi olunan yazılım için. Kendi kıyaslamalarına dayanan iddiaları var, kanıt ve sınırlar README'de ayrı anlatılıyor.",
+    "en": "A defensive MCP server and CLI that protects your own software against AI reverse-engineering agents; for software you own only. Its claims rest on its own benchmarks, with evidence and limits described separately in the README.",
+    "src": "kedi",
+    "added": 1797120000
   }
 ]

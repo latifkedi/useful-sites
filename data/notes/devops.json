@@ -1074,5 +1074,33 @@
     "en": "Production process manager for Node.js and scripts with built-in load balancing, crash restarts, and log streaming; offers zero-downtime reloads and simpler clustering than raw systemd units.",
     "src": "kedi",
     "added": 1776340049
+  },
+  {
+    "url": "https://cloud.google.com/kubernetes-engine",
+    "name": "Google Kubernetes Engine (GKE)",
+    "tags": [
+      "ücretli",
+      "devops",
+      "sunucu"
+    ],
+    "tr": "Google Cloud'un yönetilen Kubernetes hizmeti. Kümeyi kendin kurup işletmek yerine tam Kubernetes API'si, otomatik ölçekleme ve sürüm kanalları ile Google'a yaptırırsın.",
+    "en": "Google Cloud's managed Kubernetes service. Instead of building and running the cluster yourself you get the full Kubernetes API, autoscaling and release channels operated by Google.",
+    "src": "kedi",
+    "added": 1797120000
+  },
+  {
+    "url": "https://www.gerritcodereview.com/",
+    "name": "Gerrit Code Review",
+    "tags": [
+      "açık-kaynak",
+      "ücretsiz",
+      "git",
+      "self-hosted",
+      "devops"
+    ],
+    "tr": "Git depoları için web tabanlı, yama kümesi (patchset) esaslı açık kaynak kod inceleme sistemi. Çekme isteği akışlarından farkı her değişikliğin yama kümeleriyle gözden geçirilmesi ve ince taneli izinler.",
+    "en": "An open-source, web-based, patchset-based code review system for Git repositories. Unlike pull-request workflows each change is reviewed as patchsets, with fine-grained permissions.",
+    "src": "kedi",
+    "added": 1797120000
   }
 ]

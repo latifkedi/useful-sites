@@ -584,5 +584,20 @@
     "en": "Hardware compatibility checker that calculates which open-weight LLMs and quantization levels your local machine can run; spots VRAM and memory bottlenecks instead of requiring trial-and-error downloads.",
     "src": "kedi",
     "added": 1776452811
+  },
+  {
+    "url": "https://github.com/google-research/timesfm",
+    "name": "TimesFM",
+    "tags": [
+      "açık-ağırlık",
+      "açık-kaynak",
+      "python",
+      "veri-bilimi",
+      "ücretsiz"
+    ],
+    "tr": "Google Research'ün zaman serisi tahmini için ön eğitimli temel modeli. Her seri için ayrı model eğitmek yerine hazır bir temel modelle tahmin yapmaya dayanıyor.",
+    "en": "Google Research's pretrained foundation model for time-series forecasting. Instead of training a separate model per series, it forecasts with a ready-made foundation model.",
+    "src": "kedi",
+    "added": 1797120000
   }
 ]

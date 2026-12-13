@@ -5,9 +5,30 @@
 <link href="https://latifkedi.github.io/useful-sites/feed/en/guv_teknik.xml" rel="self" type="application/atom+xml"/>
 <link href="https://latifkedi.github.io/useful-sites/k/en/guv_teknik.html" rel="alternate" type="text/html"/>
 <id>https://latifkedi.github.io/useful-sites/feed/en/guv_teknik.xml</id>
-<updated>2026-11-23T00:00:00Z</updated>
+<updated>2026-12-13T00:00:00Z</updated>
 <author><name>latifkedi</name><uri>https://github.com/latifkedi</uri></author>
 <rights>CC BY 4.0</rights>
+<entry>
+  <title>BLA (Blind LLM Agents)</title>
+  <link href="https://latifkedi.github.io/useful-sites/k/en/guv_teknik.html#github-com-qybaihe-bla" rel="alternate" type="text/html"/>
+  <id>https://github.com/qybaihe/bla</id>
+  <updated>2026-12-13T00:00:00Z</updated>
+  <content type="html">&lt;p&gt;A defensive MCP server and CLI that protects your own software against AI reverse-engineering agents; for software you own only. Its claims rest on its own benchmarks, with evidence and limits described separately in the README.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://github.com/qybaihe/bla&quot;&gt;https://github.com/qybaihe/bla&lt;/a&gt;&lt;/p&gt;</content>
+</entry>
+<entry>
+  <title>Start.me OSINT Başlangıç Sayfası</title>
+  <link href="https://latifkedi.github.io/useful-sites/k/en/guv_teknik.html#start-me-osint" rel="alternate" type="text/html"/>
+  <id>https://start.me/osint</id>
+  <updated>2026-12-13T00:00:00Z</updated>
+  <content type="html">&lt;p&gt;A start.me start page gathering free OSINT tools and investigation resources. Could not be verified automatically because of a bot wall (403); the page opens in a browser.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://start.me/osint&quot;&gt;https://start.me/osint&lt;/a&gt;&lt;/p&gt;</content>
+</entry>
+<entry>
+  <title>TruffleHog</title>
+  <link href="https://latifkedi.github.io/useful-sites/k/en/guv_teknik.html#github-com-trufflesecurity-trufflehog" rel="alternate" type="text/html"/>
+  <id>https://github.com/trufflesecurity/trufflehog</id>
+  <updated>2026-12-13T00:00:00Z</updated>
+  <content type="html">&lt;p&gt;A secrets scanner that finds, verifies and classifies leaked credentials (keys, tokens, passwords). It scans many sources such as Git, chats, wikis and filesystems; AGPL-3.0 licensed, with a separate commercial enterprise edition.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://github.com/trufflesecurity/trufflehog&quot;&gt;https://github.com/trufflesecurity/trufflehog&lt;/a&gt;&lt;/p&gt;</content>
+</entry>
 <entry>
   <title>Hackviser Hardening Tactics</title>
   <link href="https://latifkedi.github.io/useful-sites/k/en/guv_teknik.html#hackviser-com-tactics-hardening" rel="alternate" type="text/html"/>
@@ -266,26 +287,5 @@
   <id>https://github.com/jacobdjwilson/awesome-annual-security-reports</id>
   <updated>2026-09-10T20:53:20Z</updated>
   <content type="html">&lt;p&gt;A list gathering the annual cybersecurity reports of research consultancies and government agencies in one place. Unlike reading a single report it is vendor-neutral: it sets them side by side so you can strip the marketing and compare the trends.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://github.com/jacobdjwilson/awesome-annual-security-reports&quot;&gt;https://github.com/jacobdjwilson/awesome-annual-security-reports&lt;/a&gt;&lt;/p&gt;</content>
-</entry>
-<entry>
-  <title>Awesome Black Hat Tools</title>
-  <link href="https://latifkedi.github.io/useful-sites/k/en/guv_teknik.html#github-com-ucybers-awesome-blackhat-tools" rel="alternate" type="text/html"/>
-  <id>https://github.com/UCYBERS/Awesome-Blackhat-Tools</id>
-  <updated>2026-09-10T20:53:20Z</updated>
-  <content type="html">&lt;p&gt;A list of tools officially presented at Black Hat events, and only those. Against general tool lists it has a bar to entry: each was demonstrated live on stage, so these are field-tested, vetted tools rather than random repositories.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://github.com/UCYBERS/Awesome-Blackhat-Tools&quot;&gt;https://github.com/UCYBERS/Awesome-Blackhat-Tools&lt;/a&gt;&lt;/p&gt;</content>
-</entry>
-<entry>
-  <title>Awesome Game Security</title>
-  <link href="https://latifkedi.github.io/useful-sites/k/en/guv_teknik.html#github-com-gmh5225-awesome-game-security" rel="alternate" type="text/html"/>
-  <id>https://github.com/gmh5225/awesome-game-security</id>
-  <updated>2026-09-10T20:53:20Z</updated>
-  <content type="html">&lt;p&gt;A resource list specific to game security — anti-cheat, reverse engineering, protection bypasses. Unlike general reverse-engineering lists it centres on games, gathering domain-specific topics like anti-cheat systems and game protections together.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://github.com/gmh5225/awesome-game-security&quot;&gt;https://github.com/gmh5225/awesome-game-security&lt;/a&gt;&lt;/p&gt;</content>
-</entry>
-<entry>
-  <title>Awesome Hacking</title>
-  <link href="https://latifkedi.github.io/useful-sites/k/en/guv_teknik.html#github-com-hack-with-github-awesome-hacking" rel="alternate" type="text/html"/>
-  <id>https://github.com/Hack-with-Github/Awesome-Hacking</id>
-  <updated>2026-09-10T20:53:20Z</updated>
-  <content type="html">&lt;p&gt;A list that collects awesome lists for hackers, pentesters and researchers. Unlike the individual topic lists it is the index above them: one door into dozens of sub-lists from OSINT to malware analysis.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://github.com/Hack-with-Github/Awesome-Hacking&quot;&gt;https://github.com/Hack-with-Github/Awesome-Hacking&lt;/a&gt;&lt;/p&gt;</content>
 </entry>
 </feed>
