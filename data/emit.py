@@ -184,7 +184,7 @@ def _jsonld(title, canon, rows, L, ids, light=False):
 HUB = HEAD + """<main class="fieldpage">
 <h1 class="ph">{h1}</h1>
 <p class="lede">{intro}</p>
-<p class="count">{count} {word_links} · {ncat} {word_cats}</p>
+<p class="count">{count} {word_links}, {ncat} {word_cats}</p>
 <ol class="toc">
 {items}
 </ol>
@@ -206,7 +206,7 @@ def _host(u):
 def _item(d, taglbl, desc, L, n, aid, alt=None):
     """One record on a heading page. alt: (href, name) of its alternatives page."""
     li = L['li']
-    tags = ' · '.join(taglbl.get(t, [t, t])[li] for t in d.get('tags', [])[:6])
+    tags = ''.join('<span>%s</span>' % esc(taglbl.get(t, [t, t])[li]) for t in d.get('tags', [])[:6])
     more = ('<a class="arch" href="%s">%s %s</a>' % (esc(alt[0]), esc(alt[1]), esc(L['alts']))
             if alt else '')
     return (
@@ -217,7 +217,7 @@ def _item(d, taglbl, desc, L, n, aid, alt=None):
         '<div class="mt">%s%s%s</div>\n'
         '</div></article>'
     ) % (esc(aid), n, esc(d['url']), esc(d['name']), esc(_host(d['url'])), _code(esc(desc)),
-         ('<span class="itags">%s</span>' % esc(tags)) if tags else '', trust(d, L), more)
+         ('<span class="itags">%s</span>' % tags) if tags else '', trust(d, L), more)
 
 
 def _item_short(d, desc, L, n, aid, place, label):
@@ -264,9 +264,9 @@ LANGS = {
         # Records' trust line: the same words app.js T.tr uses on its cards.
         'checked': 'doğrulandı', 'unchecked': 'Henüz taranmadı', 'dead': 'Ölü',
         'dead_tip': 'Son iki taramada yanıt vermedi — arşivden bak',
-        'repo': {'arşiv': 'Depo Arşivlenmiş', 'bayat': 'Depo Durgun', 'yok': 'Depo Silinmiş'},
+        'repo': {'arşiv': 'Depo arşivlenmiş', 'bayat': 'Depo durgun', 'yok': 'Depo silinmiş'},
         'archived': 'Arşivlenmiş', 'arch': 'arşiv',
-        'alts': 'alternatifleri', 'in_cat': '%s başlığında →',
+        'alts': 'alternatifleri', 'in_cat': '%s başlığında',
         'f_about': 'Yöntem ve hakkında', 'f_changes': 'Değişiklikler', 'f_tags': 'Etiketler',
         'f_repo': 'GitHub deposu', 'f_licence': 'Açıklamalar CC BY 4.0',
         'feed': 'feed.xml', 'feed_name': 'Kullanışlı Siteler — yeni kayıtlar',
@@ -297,9 +297,9 @@ LANGS = {
                      '<a href="{s}/?tag={q}">go to the directory</a>.'),
         'checked': 'checked', 'unchecked': 'Not scanned yet', 'dead': 'Dead',
         'dead_tip': 'No response on the last two scans — try the archive',
-        'repo': {'arşiv': 'Repo Archived', 'bayat': 'Repo Dormant', 'yok': 'Repo Deleted'},
+        'repo': {'arşiv': 'Repo archived', 'bayat': 'Repo dormant', 'yok': 'Repo deleted'},
         'archived': 'Archived', 'arch': 'archive',
-        'alts': 'alternatives', 'in_cat': 'in %s →',
+        'alts': 'alternatives', 'in_cat': 'in %s',
         'f_about': 'Methodology & about', 'f_changes': 'Changes', 'f_tags': 'Tags',
         'f_repo': 'GitHub repository', 'f_licence': 'Descriptions CC BY 4.0',
         'feed': 'feed/en.xml', 'feed_name': 'Useful Sites — new entries',
@@ -328,8 +328,8 @@ def site_foot(L, sub=False):
     """The line under every static page: how the directory is made, what
     changed, the source and the terms."""
     up = _lroot(sub)
-    return ('<p class="sf"><a href="%sabout.html">%s</a> · <a href="%schanges.html">%s</a> · '
-            '<a href="%s%s/index.html">%s</a> · <a href="%s" rel="noopener">%s</a> · '
+    return ('<p class="sf"><a href="%sabout.html">%s</a><a href="%schanges.html">%s</a>'
+            '<a href="%s%s/index.html">%s</a><a href="%s" rel="noopener">%s</a>'
             '<a href="%s/blob/main/LICENSE-CONTENT" rel="noopener license">%s</a></p>'
             % (up, esc(L['f_about']), up, esc(L['f_changes']), up, L['tdir'], esc(L['f_tags']),
                REPO, esc(L['f_repo']), REPO, esc(L['f_licence'])))
@@ -1109,13 +1109,13 @@ def write_issue_form(cats, out_dir):
 HOME_TX = {
     'hero': ('<em>%s</em> links, picked by hand. Each one says where it parts '
              'ways with its neighbours.'),
-    'hStart': 'Start Here',
+    'hStart': 'Start here',
     'fxHead': 'Index',
     'fxNote': '%d areas, %d headings',
-    'recent': 'Recently Added',
-    'hAll': 'See everything in one list →',
-    'proof': ('%s links · last checked %s · %s flagged archived or dormant · '
-              'no trackers · works offline'),
+    'recent': 'Recently added',
+    'hAll': 'See everything in one list',
+    'proof': ('%s links, last checked %s. %s flagged archived or dormant. '
+              'No trackers, works offline.'),
     'tryLbl': 'Try:',
 }
 # app.js T.en.tryQs: example queries under the hero, each one runs a search.
@@ -1200,7 +1200,7 @@ def home_html(core, cats, groups, en):
             '<p class="proof">%s</p><p class="tryq"><span>%s</span>%s</p>%s'
             '<section class="hsec"><h2 class="k">%s<span>%s</span></h2>'
             '<ol class="fx">%s</ol></section>'
-            '<p class="hlinks"><a href="?new=1" data-recent="1">%s →</a>'
+            '<p class="hlinks"><a href="?new=1" data-recent="1">%s</a>'
             '<a href="?sort=az" data-all="1">%s</a></p></div>'
             % (esc(proof), esc(HOME_TX['tryLbl']), tryq, picks,
                esc(HOME_TX['fxHead']), esc(HOME_TX['fxNote'] % (nf, len(bycat))),

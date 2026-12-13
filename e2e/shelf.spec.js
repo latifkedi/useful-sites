@@ -59,7 +59,7 @@ test("a shared list is read-only until 'Save all'; unknown keys are dropped", as
   const keys = await page.evaluate(() => [window.LINKS[3]._k, window.LINKS[40]._k]);
   await page.goto("/?list=" + encodeURIComponent(keys.join(",") + ",not-a-record.example,<script>"));
   await ready(page);
-  await expect(page.locator("h1:visible")).toHaveText("Shared List");
+  await expect(page.locator("h1:visible")).toHaveText("Shared list");
   await expect(page.locator("#list .rec")).toHaveCount(2);
   expect(await shelf(page)).toBeNull();
   await page.locator("[data-saveall]").click();

@@ -73,7 +73,7 @@
       save();
       paint();
     });
-    d.querySelector(".rm-b").insertBefore(b, d.querySelector(".rm-b").firstChild);
+    d.querySelector(".rm-b").appendChild(b);
     return b;
   });
 

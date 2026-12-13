@@ -81,14 +81,14 @@ function itemHTML(d, n, o){
   /* "ucretsiz" kayitlarin dortte uc'unde: kartta tekrarlanirsa bilgi vermiyor, yalnizca
      ucretli ve freemium farki gosteriyor. Suzgecte duruyor. */
   var tags = (d.tags||[]).filter(function(t){ return t !== "ücretsiz" }).map(function(t){
-    return '<span data-tag="'+esc(t)+'">'+esc(tagLabel(t))+'</span>' }).join('<i>·</i>');
+    return '<span data-tag="'+esc(t)+'">'+esc(tagLabel(t))+'</span>' }).join("");
   /* Benzerleri tek bir Tab duragi: ilki sirada, digerlerine ok tuslariyla
      (roving tabindex, 60-events). */
   var nrel = 0;
   var rel = (d.rel||[]).map(function(i){
     var x = data[i];   /* rel: LINKS icindeki sira numaralari */
     return x ? '<a href="?q='+encodeURIComponent(x.name)+'" data-rel="'+i+'"'+(nrel++ ? ' tabindex="-1"' : '')+'>'+
-               esc(x.name)+'</a>' : "" }).filter(Boolean).join(" · ");
+               esc(x.name)+'</a>' : "" }).filter(Boolean).join(", ");
   var ad = '<a class="name" href="'+esc(d.url)+'" target="_blank" rel="noopener noreferrer" data-go="'+esc(d._k)+'">'+hl(d.name)+'</a>';
   /* Kaydet ve karsilastir yalnizca istemcinin cizdigi kartlarda: index.html'deki
      hazir giris sayfasinda kart yok, o markup emit.py ile birebir kaliyor. */
@@ -105,8 +105,8 @@ function itemHTML(d, n, o){
       (d.dead ? '<span class="badge dead" title="'+esc(L.deadTip)+'">'+esc(L.dead)+'</span>' : '')+chk+rt+
       '<span class="host">'+esc(d._h)+'</span>'+saveB+'</div>'+
     '<p class="desc">'+descHTML(d)+'</p>'+
-    '<div class="mt">'+(tags ? '<span class="itags">'+tags+'</span>' : '')+
-      (rel ? '<span class="rel">'+esc(L.rel)+': '+rel+'</span>' : '')+
+    '<div class="mt mtg"><span class="mtl">'+(tags ? '<span class="itags">'+tags+'</span>' : '')+
+      (rel ? '<span class="rel">'+esc(L.rel)+': '+rel+'</span>' : '')+'</span>'+
       '<span class="meta">'+meta.join("")+'</span></div>'+
   '</div></article>';
 }

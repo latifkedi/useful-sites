@@ -8,8 +8,8 @@ var T = {
     fxHead:"Fihrist", exp:"Dışa aktar:", bookmarks:"Yer imleri (HTML)", filter:"Süz", fClear:"Temizle",
     ph:"Ara: ad, açıklama, etiket, alan adı",
     count:function(n,t){return fmtN(n)+" / "+fmtN(t)+" bağlantı"},
-    empty:"Eşleşen Bağlantı Yok",
-    clear:"Filtreleri Temizle",
+    empty:"Eşleşen bağlantı yok",
+    clear:"Filtreleri temizle",
     qLabel:"Dizinde ara", themeLabel:"Temayı değiştir", topLabel:"Yukarı çık",
     rand:"Rastgele", lang:"EN",
     by:"Ekleyen",
@@ -30,30 +30,29 @@ var T = {
     foot:'Bağlantılar elle derlendi, son kontrol <b>'+CHECKED+'</b>. '+
          'Açıklamalar projelerin kendi belgelerine bakılarak yazıldı; karşılaştırmalı yargılar derleyene ait. '+
          'Ölü ya da hatalı bir kayıt görürsen <a href="'+REPO+'/issues/new/choose">bildir</a> — '+
-         'yeni bağlantı önerileri de aynı yerden. '+
-         '<a href="k/harita/index.html">Yol haritaları</a> · '+
-         '<a href="k/yol/index.html">Öğrenme yolları</a> · '+
-         '<a href="k/about.html">Hakkında</a> · '+
-         '<a href="k/changes.html">Değişiklikler</a> · '+
-         '<a href="k/tesekkur.html">Katkıda bulunanlar</a> · '+
-         '<a href="feed.xml">Atom akışı</a> · '+
-         'dizinin <a href="k/index.html">metin hâli</a> de var.',
-    skip:"İçeriğe Atla", skipRes:"Sonuçlara atla",
+         'yeni bağlantı önerileri de aynı yerden. Dizinin <a href="k/index.html">metin hâli</a> de var.'+
+         '<span class="flinks"><a href="k/harita/index.html">Yol haritaları</a>'+
+         '<a href="k/yol/index.html">Öğrenme yolları</a>'+
+         '<a href="k/about.html">Hakkında</a>'+
+         '<a href="k/changes.html">Değişiklikler</a>'+
+         '<a href="k/tesekkur.html">Katkıda bulunanlar</a>'+
+         '<a href="feed.xml">Atom akışı</a></span>',
+    skip:"İçeriğe atla", skipRes:"Sonuçlara atla",
     badURL:"Bu adresin bir kısmı anlaşılamadı ve atlandı; gördüğün sayfa adresin geri kalanı.",
     fxNote:function(f,c){ return f+" alan, "+c+" başlık" },
-    hStart:"Buradan Başla", hAll:"Tümünü tek listede gör →",
+    hStart:"Buradan başla", hAll:"Tümünü tek listede gör",
     srcLess:"− Kaynakları gizle",
     srcShow:function(n){ return n+" kaynağı göster" },
     fShow:function(n){ return n+" sonucu göster" },
     listsHead:"Listeler & Koleksiyonlar",
     backCat:"← Bu başlıktaki diğer kayıtlar", permaTip:"Bu kayda bağlantı", perma:"bağlantı",
-    recent:"Son Eklenenler", recentLead:function(n){ return "Dizine en son giren "+n+" kayıt, aya göre." },
+    recent:"Son eklenenler", recentLead:function(n){ return "Dizine en son giren "+n+" kayıt, aya göre." },
     dead:"Ölü", deadTip:"Son taramada yanıt vermedi — arşivden bak",
     stale:"Eski kontrol", staleTip:function(d){ return "Son doğrulama " + d + " — bu kayıt birkaç haftadır taramada yok" },
     unchecked:"Kontrol yok", uncheckedTip:"Bu kayıt henüz taranmadı; ilk taramada doğrulanacak",
     vsHead:"Şununla karşılaştır", vsAxisLabel:"Fark: ",
     fix:"Bu kayıtla ilgili sorun bildir", fixTip:"Ölü bağlantı, yanlış açıklama ya da yanlış karşılaştırma için GitHub’da önceden doldurulmuş bir form açılır",
-    repo:{'arşiv':"Depo Arşivlenmiş", 'bayat':"Depo Durgun", 'yok':"Depo Silinmiş"},
+    repo:{'arşiv':"Depo arşivlenmiş", 'bayat':"Depo durgun", 'yok':"Depo silinmiş"},
     repoTip:{
       'arşiv':"Kaynak deposu salt okunur; bakım durmuş. Sayfa açılıyor olabilir.",
       'bayat':function(d){ return "Depoya iki yıldan uzun süredir itme yok" +
@@ -61,9 +60,9 @@ var T = {
       'yok':"Kaynak deposu silinmiş"
     },
     arch:"arşiv", archTip:"Sayfanın Wayback Machine'deki kopyası",
-    add:"Bağlantı Gönder",
-    sTitle:"Bağlantı Gönder",
-    sTab1:"Tek Bağlantı", sTab2:"Dosyadan Toplu",
+    add:"Bağlantı gönder",
+    sTitle:"Bağlantı gönder",
+    sTab1:"Tek bağlantı", sTab2:"Dosyadan toplu",
     sNote:"Gönderdiğin şey <b>GitHub issue’su olarak açılır</b>, siteye kendiliğinden düşmez. "+
           'Derleyen bakar, açıklamayı yazar, uygun bulursa bir sonraki derlemede girer.',
     sNoteB:'Dosya <b>tarayıcında okunur</b>, hiçbir yere yüklenmez. '+
@@ -72,36 +71,36 @@ var T = {
     lWhat:"Ne İşe Yarıyor?", lDiff:"Benzerlerinden Farkı Ne?",
     phWhat:"Bir iki cümle. Pazarlama metni değil, ne yaptığı.",
     phDiff:"Aynı işi yapan başka bir şeye karşı neden bu? Bilmiyorsan “bilmiyorum” yaz.",
-    catAsk:"Emin Değilim",
+    catAsk:"Emin değilim",
     dupWarn:function(n){ return "Bu bağlantı dizinde zaten var: " + n },
     needUrl:"Önce bir URL yaz.",
-    drop:'Yer imi dosyanı buraya sürükle ya da <u>seçmek için tıkla</u><br><code>.html · .json · .csv</code>',
-    stat:function(a,b,c){ return "Okunan: "+a+" · Zaten Dizinde: "+b+" · Yeni: "+c },
+    drop:'Yer imi dosyanı buraya sürükle ya da <u>seçmek için tıkla</u><br><code>.html, .json, .csv</code>',
+    stat:function(a,b,c){ return "Okunan "+a+", zaten dizinde "+b+", yeni "+c },
     noneNew:"Yeni bağlantı çıkmadı — hepsi dizinde zaten var.",
     badFile:"Dosya okunamadı. Yer imi dışa aktarımı (.html), JSON ya da CSV bekleniyor.",
     tooBig:function(n){ return n+" bağlantı issue adresine sığmaz. Dosyayı indir, issue'ya ekle." },
     bIssue:"GitHub'da Aç", bCopy:"Kopyala", bJson:"JSON İndir", bCsv:"CSV İndir",
     copied:"Kopyalandı",
-    kb:'<kbd>/</kbd> Ara · <kbd>Ctrl K</kbd> Komutlar · <kbd>r</kbd> Rastgele · <kbd>?</kbd> Kısayollar · <kbd>Esc</kbd> Temizle',
-    proof:function(n, d, a){ return n+" bağlantı · son kontrol "+d+" · "+a+" kayıt arşiv ya da durgun diye işaretli · izleyici yok · çevrimdışı çalışır" },
+    kb:'<span><kbd>/</kbd> Ara</span><span><kbd>Ctrl K</kbd> Komutlar</span><span><kbd>r</kbd> Rastgele</span><span><kbd>?</kbd> Kısayollar</span><span><kbd>Esc</kbd> Temizle</span>',
+    proof:function(n, d, a){ return n+" bağlantı, son kontrol "+d+". "+a+" kayıt arşiv ya da durgun diye işaretli. İzleyici yok, çevrimdışı çalışır." },
     tryLbl:"Dene:", tryQs:["llm", "postgres", "regex", "self-hosted", "diyagram", "renk paleti"],
     filtN:function(n){ return "Süz" + (n ? " (" + n + ")" : "") },
     nRes:function(n){ return fmtN(n)+" sonuç" },
     noPaid:"Ücretli ve freemium gizle",
     saved:"Kaydedilenler", savedEmpty:"Henüz kayıt yok. Bir kayıttaki ☆ ile buraya ekle; liste yalnızca bu tarayıcıda durur, hesap yok.",
     save:function(x){ return x+" kaydet" }, unsave:function(x){ return x+" kaydedilenlerden çıkar" },
-    share:"Paylaşım bağlantısını kopyala", shared:"Paylaşılan Liste",
+    share:"Paylaşım bağlantısını kopyala", shared:"Paylaşılan liste",
     sharedLead:"Biri bu listeyi seninle paylaştı. Sen kaydetmedikçe hiçbir şey saklanmıyor.",
     sharedBad:"Bu paylaşılan listede dizinin tanıdığı bir kayıt yok.",
     saveAll:"Hepsini kaydet", savedAll:function(n){ return n+" kayıt kaydedildi" },
     cmp:"Karşılaştır", cmpHead:"Karşılaştırma", cmpMax:"En fazla 3 kayıt karşılaştırılabilir",
-    cmpGo:function(n){ return "Karşılaştır ("+n+") →" }, cmpClear:"Temizle",
+    cmpGo:function(n){ return "Karşılaştır ("+n+")" }, cmpClear:"Temizle",
     cmpOff:function(x){ return x+" karşılaştırmadan çıkar" },
     cmpOne:"Bir kayıt daha ekle: herhangi bir kayıttaki “Karşılaştır” ile.",
     cmpRows:{what:"Ne yapıyor", price:"Fiyat", src:"Kaynak", ver:"Son doğrulama", repo:"Depo durumu",
              tags:"Etiketler", vs:"Farkı"},
     cmpNone:"—",
-    nearCat:function(x, n){ return "En yakın başlık: "+x+" ("+n+") →" },
+    nearCat:function(x, n){ return "En yakın başlık: "+x+" ("+n+")" },
     otherLang:"İngilizce açıklamalarda da ara",
     suggest:function(x){ return "“"+x+"” için bir site öner" },
     visit:"Siteyi aç ↗", another:"Başka bir rastgele kayıt",
@@ -109,7 +108,7 @@ var T = {
     gAct:"Komutlar", gField:"Alanlar", gCat:"Başlıklar", gRec:"Kayıtlar",
     aRand:"Rastgele kayıt", aHome:"Fihrist (giriş)", aKeys:"Klavye kısayolları",
     keys:[["/","Ara"], ["Ctrl K · ⌘ K","Komut paleti"], ["r","Rastgele kayıt"],
-          ["j · k","Sonraki · önceki kayıt"], ["?","Bu yardım"], ["Esc","Temizle ya da kapat"]]
+          ["j · k","Sonraki ya da önceki kayıt"], ["?","Bu yardım"], ["Esc","Temizle ya da kapat"]]
   },
   en:{
     title:"Useful Sites",
@@ -120,11 +119,11 @@ var T = {
     fxHead:"Index", exp:"Export:", bookmarks:"Bookmarks (HTML)", filter:"Filter", fClear:"Clear",
     ph:"Search: name, notes, tag, domain",
     count:function(n,t){return fmtN(n)+" / "+fmtN(t)+" links"},
-    empty:"No Matching Links",
-    clear:"Clear Filters",
+    empty:"No matching links",
+    clear:"Clear filters",
     qLabel:"Search the directory", themeLabel:"Toggle theme", topLabel:"Back to top",
     rand:"Random", lang:"TR",
-    by:"Added By",
+    by:"Added by",
     rel:"Similar",
     verified:function(d){ return "Last Verified: " + d },
     verwarn:"(Bot-Blocked — Needs A Manual Look)",
@@ -142,29 +141,29 @@ var T = {
     foot:'Curated by hand, last checked <b>'+CHECKED+'</b>. '+
          "Descriptions are written from each project's own documentation; comparative judgements are the curator's. "+
          'Spotted a dead or wrong entry? <a href="'+REPO+'/issues/new/choose">Tell me</a> — '+
-         'link suggestions go to the same place. '+
-         '<a href="k/en/roadmap/index.html">Roadmaps</a> · '+
-         '<a href="k/en/path/index.html">Learning paths</a> · '+
-         '<a href="k/en/about.html">About</a> · '+
-         '<a href="k/en/changes.html">Changes</a> · '+
-         '<a href="k/en/credits.html">Contributors</a> · '+
-         '<a href="feed/en.xml">Atom feed</a>.',
-    skip:"Skip To Content", skipRes:"Skip to results",
+         'link suggestions go to the same place.'+
+         '<span class="flinks"><a href="k/en/roadmap/index.html">Roadmaps</a>'+
+         '<a href="k/en/path/index.html">Learning paths</a>'+
+         '<a href="k/en/about.html">About</a>'+
+         '<a href="k/en/changes.html">Changes</a>'+
+         '<a href="k/en/credits.html">Contributors</a>'+
+         '<a href="feed/en.xml">Atom feed</a></span>',
+    skip:"Skip to content", skipRes:"Skip to results",
     badURL:"Part of this address was not understood and has been left out; this is what the rest of it shows.",
     fxNote:function(f,c){ return f+" areas, "+c+" headings" },
-    hStart:"Start Here", hAll:"See everything in one list →",
+    hStart:"Start here", hAll:"See everything in one list",
     srcLess:"− Hide sources",
     srcShow:function(n){ return "Show "+n+" sources" },
     fShow:function(n){ return "Show "+n+" results" },
     listsHead:"Lists & Collections",
     backCat:"← Other entries under this heading", permaTip:"Link to this entry", perma:"link",
-    recent:"Recently Added", recentLead:function(n){ return "The "+n+" newest entries, by month." },
+    recent:"Recently added", recentLead:function(n){ return "The "+n+" newest entries, by month." },
     dead:"Dead", deadTip:"No response in the last scan — try the archive",
     stale:"Stale check", staleTip:function(d){ return "Last verified " + d + " — this record has been missing from the scan for weeks" },
     unchecked:"Unchecked", uncheckedTip:"This record has not been scanned yet; the next scan will verify it",
     vsHead:"Compare with", vsAxisLabel:"Differs in: ",
     fix:"Report a problem with this entry", fixTip:"Opens a pre-filled GitHub form for a dead link, a wrong description or a comparison that is off",
-    repo:{'arşiv':"Repo Archived", 'bayat':"Repo Dormant", 'yok':"Repo Deleted"},
+    repo:{'arşiv':"Repo archived", 'bayat':"Repo dormant", 'yok':"Repo deleted"},
     repoTip:{
       'arşiv':"The source repository is read-only; maintenance has stopped. The page may still load.",
       'bayat':function(d){ return "No pushes to the repository in over two years" +
@@ -174,7 +173,7 @@ var T = {
     arch:"archive", archTip:"The page as kept by the Wayback Machine",
     add:"Submit a Link",
     sTitle:"Submit a Link",
-    sTab1:"Single Link", sTab2:"Bulk From File",
+    sTab1:"Single link", sTab2:"Bulk from file",
     sNote:'What you send <b>opens as a GitHub issue</b>; it does not appear on the site by itself. '+
           'The curator reads it, writes the description, and it goes in on the next build if it fits.',
     sNoteB:'The file is <b>read in your browser</b> and uploaded nowhere. '+
@@ -183,36 +182,36 @@ var T = {
     lWhat:"What Does It Do?", lDiff:"How Does It Differ?",
     phWhat:"A sentence or two. Not marketing copy — what it does.",
     phDiff:"Why this over something else doing the same job? If you don't know, write so.",
-    catAsk:"Not Sure",
+    catAsk:"Not sure",
     dupWarn:function(n){ return "Already in the directory: " + n },
     needUrl:"Enter a URL first.",
-    drop:'Drop your bookmark file here, or <u>click to choose one</u><br><code>.html · .json · .csv</code>',
-    stat:function(a,b,c){ return "Read: "+a+" · Already Here: "+b+" · New: "+c },
+    drop:'Drop your bookmark file here, or <u>click to choose one</u><br><code>.html, .json, .csv</code>',
+    stat:function(a,b,c){ return "Read "+a+", already here "+b+", new "+c },
     noneNew:"Nothing new — every one of these is already in the directory.",
     badFile:"Could not read the file. Expecting a bookmark export (.html), JSON or CSV.",
     tooBig:function(n){ return n+" links will not fit in an issue URL. Download the file and attach it." },
     bIssue:"Open On GitHub", bCopy:"Copy", bJson:"Download JSON", bCsv:"Download CSV",
     copied:"Copied",
-    kb:'<kbd>/</kbd> Search · <kbd>Ctrl K</kbd> Commands · <kbd>r</kbd> Random · <kbd>?</kbd> Shortcuts · <kbd>Esc</kbd> Clear',
-    proof:function(n, d, a){ return n+" links · last checked "+d+" · "+a+" flagged archived or dormant · no trackers · works offline" },
+    kb:'<span><kbd>/</kbd> Search</span><span><kbd>Ctrl K</kbd> Commands</span><span><kbd>r</kbd> Random</span><span><kbd>?</kbd> Shortcuts</span><span><kbd>Esc</kbd> Clear</span>',
+    proof:function(n, d, a){ return n+" links, last checked "+d+". "+a+" flagged archived or dormant. No trackers, works offline." },
     tryLbl:"Try:", tryQs:["llm", "postgres", "regex", "self-hosted", "diagram", "color palette"],
     filtN:function(n){ return "Filter" + (n ? " (" + n + ")" : "") },
     nRes:function(n){ return fmtN(n)+" results" },
     noPaid:"Hide paid & freemium",
     saved:"Saved", savedEmpty:"Nothing saved yet. Use ☆ on any entry to keep it here; the list lives in this browser only, no account.",
     save:function(x){ return "Save "+x }, unsave:function(x){ return "Remove "+x+" from saved" },
-    share:"Copy share link", shared:"Shared List",
+    share:"Copy share link", shared:"Shared list",
     sharedLead:"Someone shared this list with you. Nothing is stored unless you save it.",
     sharedBad:"This shared list names no entry this directory knows.",
     saveAll:"Save all", savedAll:function(n){ return "Saved "+n+" entries" },
     cmp:"Compare", cmpHead:"Comparison", cmpMax:"Up to 3 entries can be compared",
-    cmpGo:function(n){ return "Compare ("+n+") →" }, cmpClear:"Clear",
+    cmpGo:function(n){ return "Compare ("+n+")" }, cmpClear:"Clear",
     cmpOff:function(x){ return "Remove "+x+" from the comparison" },
     cmpOne:"Add one more: use “Compare” on any entry.",
     cmpRows:{what:"What it does", price:"Price", src:"Source", ver:"Last verified", repo:"Repository",
              tags:"Tags", vs:"Differs in"},
     cmpNone:"—",
-    nearCat:function(x, n){ return "Closest heading: "+x+" ("+n+") →" },
+    nearCat:function(x, n){ return "Closest heading: "+x+" ("+n+")" },
     otherLang:"Search the Turkish descriptions too",
     suggest:function(x){ return "Suggest a site for “"+x+"”" },
     visit:"Open the site ↗", another:"Another random entry",
@@ -220,7 +219,7 @@ var T = {
     gAct:"Actions", gField:"Areas", gCat:"Headings", gRec:"Entries",
     aRand:"Random entry", aHome:"Index (home)", aKeys:"Keyboard shortcuts",
     keys:[["/","Search"], ["Ctrl K · ⌘ K","Command palette"], ["r","Random entry"],
-          ["j · k","Next · previous entry"], ["?","This help"], ["Esc","Clear or close"]]
+          ["j · k","Next or previous entry"], ["?","This help"], ["Esc","Clear or close"]]
   }
 };
 

@@ -114,7 +114,7 @@ function tocItem(key){
   return '<li><a class="tt" href="?cat='+esc(key)+'" data-cat="'+esc(key)+'">'+
            '<span class="tn">'+esc(shortCat(key))+'</span><span class="ld"></span><span class="n">'+rows.length+'</span></a>'+
          (intro ? '<p class="td">'+esc(firstSentence(intro))+'</p>' : '')+
-         '<p class="ts">'+esc(sec.map(function(d){ return d.name }).join(" · "))+'</p></li>';
+         '<p class="ts">'+esc(sec.map(function(d){ return d.name }).join(", "))+'</p></li>';
 }
 
 /* Giris: once baslangic noktalari, sonra fihrist. On alan roma rakamiyla,
@@ -157,7 +157,7 @@ function homeHTML(L){
       : "")+
     '<section class="hsec"><h2 class="k">'+esc(L.fxHead)+'<span>'+esc(L.fxNote(nf, CATS.length))+'</span></h2>'+
     '<ol class="fx">'+fx+'</ol></section>'+
-    '<p class="hlinks"><a href="?new=1" data-recent="1">'+esc(L.recent)+' →</a>'+
+    '<p class="hlinks"><a href="?new=1" data-recent="1">'+esc(L.recent)+'</a>'+
       '<a href="?sort=az" data-all="1">'+esc(L.hAll)+'</a></p>'+
   '</div>';
 }
@@ -233,12 +233,12 @@ function qHelpHTML(L, n){
     if(s.kind === "f"){
       var g = FIELDBYKEY[s.key];
       return g ? '<a href="?f='+esc(s.key)+'" data-field="'+esc(s.key)+'">'+esc(L.scArea)+': '+
-                 ROMAN[GROUPS.indexOf(g)]+' '+esc(g[lang])+' →</a>' : "";
+                 ROMAN[GROUPS.indexOf(g)]+' '+esc(g[lang])+'</a>' : "";
     }
     return CATBYKEY[s.key] ? '<a href="?cat='+esc(s.key)+'" data-cat="'+esc(s.key)+'" data-noq="1">'+
-                             esc(L.scCat)+': '+esc(catName(s.key))+' →</a>' : "";
+                             esc(L.scCat)+': '+esc(catName(s.key))+'</a>' : "";
   }).filter(Boolean);
-  if(links.length) out += '<p class="qhelp">'+links.join(" · ")+'</p>';
+  if(links.length) out += '<p class="qhelp">'+links.join("")+'</p>';
   if(n < 3){ out += '<p class="qhelp" id="qsug"></p>'; askSuggest(q, n) }
   return out;
 }
@@ -310,7 +310,7 @@ function sideHTML(L){
   }
   var g = activeField && FIELDBYKEY[activeField];
   if(g){
-    return '<p class="side-k"><span class="rn">'+ROMAN[GROUPS.indexOf(g)]+'</span> · '+esc(g[lang])+'</p>'+
+    return '<p class="side-k"><span class="rn">'+ROMAN[GROUPS.indexOf(g)]+'</span> '+esc(g[lang])+'</p>'+
       '<ol>'+g.cats.map(item).join("")+'</ol>'+
       '<a class="all" href="./" data-home="1">'+esc(L.allAreas)+'</a>';
   }
@@ -368,7 +368,7 @@ function catPageHTML(L, shown){
     : '';
   var sibList = sibs.length > 1
     ? '<div id="sib" class="sib" popover><p class="side-k"><span class="rn">'+ROMAN[GROUPS.indexOf(g)]+
-      '</span> · '+esc(g[lang])+'</p>'+sibs.map(function(k){
+      '</span> '+esc(g[lang])+'</p>'+sibs.map(function(k){
         return '<a href="?cat='+esc(k)+'" data-cat="'+esc(k)+'" class="'+(k === activeCat ? "on" : "")+'">'+
                '<span class="t">'+esc(shortCat(k))+'</span><span class="n">'+BYCAT[k].length+'</span></a>';
       }).join("")+'</div>'
@@ -389,10 +389,10 @@ function paintChrome(L){
   $("#q").placeholder       = L.ph;
   $("#q").setAttribute("aria-label", L.qLabel);
   $("#rand").textContent    = L.rand;
-  /* Masaustunde yalnizca "EN" ve "◐"; telefondaki menude yanlarinda adlari da
+  /* Masaustunde yalnizca "EN" ve tema simgesi; telefondaki menude yanlarinda adlari da
      gorunuyor (.ml), yoksa iki harf ve bir simge ne ise yaradiklarini soylemiyor. */
   $("#langbtn").innerHTML   = esc(L.lang)+'<span class="ml">'+esc(L.langName)+'</span>';
-  $("#theme").innerHTML     = '◐<span class="ml">'+esc(L.themeName)+'</span>';
+  $("#theme").innerHTML     = '<svg class="ico" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor"/></svg><span class="ml">'+esc(L.themeName)+'</span>';
   $("#langbtn").setAttribute("aria-label", L.langLabel);
   $("#theme").setAttribute("aria-label", L.themeLabel); $("#theme").title = L.themeLabel;
   $("#menub").setAttribute("aria-label", L.menu);
