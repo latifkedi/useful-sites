@@ -1194,5 +1194,21 @@
     "en": "A collection of AI agent skills for resume optimisation, job applications and career development, built so Claude Code can help with resume writing, ATS optimisation and interview prep.",
     "src": "kedi",
     "added": 1797120000
+  },
+  {
+    "url": "https://github.com/QwinkleTee/fastsh",
+    "name": "fastsh",
+    "tags": [
+      "açık-kaynak",
+      "ücretsiz",
+      "rust",
+      "cli",
+      "mcp",
+      "agent"
+    ],
+    "tr": "Windows'ta yapay zekâ kodlama ajanları için tek bir bağımsız Rust .exe: her komut için yeni PowerShell/Git Bash açmak yerine, çalışan tek süreç üzerinden MCP ile komut yürütür; 59 yerleşik komut, tek çağrıda paralel toplu çalıştırma (run_batch) ve çıktıyı sıkıştıran özet sunar. Benchmark rakamları projenin kendi ölçümleri. Kurulum ajanların MCP ayarlarını, kural dosyalarını ve kancalarını değiştirdiği için (--dry-run ile önizlenebilir, uninstall ile geri alınır) kurmadan önce incelenmeli.",
+    "en": "A single standalone Rust .exe for AI coding agents on Windows: instead of spawning a new PowerShell or Git Bash per command, agents send commands over MCP to one running process, with 59 built-in commands, parallel batch execution (run_batch) and output distillation. Benchmark figures are the project's own measurements. Installation edits agents' MCP configs, rules and hooks (previewable with --dry-run, reversible with uninstall), so review it before installing.",
+    "src": "kedi",
+    "added": 1797120000
   }
 ]

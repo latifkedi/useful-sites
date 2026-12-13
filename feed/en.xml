@@ -65,6 +65,14 @@
   <content type="html">&lt;p&gt;An open-source (MIT) app for managing teams of AI agents at work. Unlike single-agent frameworks it orchestrates teams of agents together; a cloud version has a waitlist.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://github.com/paperclipai/paperclip&quot;&gt;https://github.com/paperclipai/paperclip&lt;/a&gt;&lt;/p&gt;</content>
 </entry>
 <entry>
+  <title>fastsh</title>
+  <link href="https://latifkedi.github.io/useful-sites/k/en/yz_arac.html#github-com-qwinkletee-fastsh" rel="alternate" type="text/html"/>
+  <id>https://github.com/QwinkleTee/fastsh</id>
+  <updated>2026-12-13T00:00:00Z</updated>
+  <category term="AI · Applied Tools"/>
+  <content type="html">&lt;p&gt;A single standalone Rust .exe for AI coding agents on Windows: instead of spawning a new PowerShell or Git Bash per command, agents send commands over MCP to one running process, with 59 built-in commands, parallel batch execution (run_batch) and output distillation. Benchmark figures are the project's own measurements. Installation edits agents' MCP configs, rules and hooks (previewable with --dry-run, reversible with uninstall), so review it before installing.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://github.com/QwinkleTee/fastsh&quot;&gt;https://github.com/QwinkleTee/fastsh&lt;/a&gt;&lt;/p&gt;</content>
+</entry>
+<entry>
   <title>ResumeSkills</title>
   <link href="https://latifkedi.github.io/useful-sites/k/en/yz_arac.html#github-com-paramchoudhary-resumeskills" rel="alternate" type="text/html"/>
   <id>https://github.com/paramchoudhary/resumeskills</id>
@@ -319,13 +327,5 @@
   <updated>2026-11-23T00:00:00Z</updated>
   <category term="AI · RAG, Embeddings &amp; Vectors"/>
   <content type="html">&lt;p&gt;NVIDIA framework for building semantic, graph-based reasoning layers over data for LLMs; provides deterministic query generation and verifiable retrieval rather than relying solely on fuzzy vector similarity.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://github.com/NVIDIA/auto-ontology&quot;&gt;https://github.com/NVIDIA/auto-ontology&lt;/a&gt;&lt;/p&gt;</content>
-</entry>
-<entry>
-  <title>AlphaSignal</title>
-  <link href="https://latifkedi.github.io/useful-sites/k/en/yz_arac.html#alphasignal-ai" rel="alternate" type="text/html"/>
-  <id>https://alphasignal.ai/</id>
-  <updated>2026-11-23T00:00:00Z</updated>
-  <category term="AI · Applied Tools"/>
-  <content type="html">&lt;p&gt;Weekly summary that algorithmically ranks the most impactful papers, model weights, and open-source repositories; filters out social media noise to surface high-signal breakthroughs compared to raw feeds.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://alphasignal.ai/&quot;&gt;https://alphasignal.ai/&lt;/a&gt;&lt;/p&gt;</content>
 </entry>
 </feed>

@@ -65,6 +65,14 @@
   <content type="html">&lt;p&gt;Yapay zekâ ajanı ekiplerini iş için yönetmeye yarayan açık kaynak uygulama (MIT). Tek ajan çerçevelerinden farkı ajan takımlarını bir arada düzenleyen orkestrasyon sunması; bulut sürümü için bekleme listesi var.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://github.com/paperclipai/paperclip&quot;&gt;https://github.com/paperclipai/paperclip&lt;/a&gt;&lt;/p&gt;</content>
 </entry>
 <entry>
+  <title>fastsh</title>
+  <link href="https://latifkedi.github.io/useful-sites/k/yz_arac.html#github-com-qwinkletee-fastsh" rel="alternate" type="text/html"/>
+  <id>https://github.com/QwinkleTee/fastsh</id>
+  <updated>2026-12-13T00:00:00Z</updated>
+  <category term="YZ · Uygulama Araçları"/>
+  <content type="html">&lt;p&gt;Windows'ta yapay zekâ kodlama ajanları için tek bir bağımsız Rust .exe: her komut için yeni PowerShell/Git Bash açmak yerine, çalışan tek süreç üzerinden MCP ile komut yürütür; 59 yerleşik komut, tek çağrıda paralel toplu çalıştırma (run_batch) ve çıktıyı sıkıştıran özet sunar. Benchmark rakamları projenin kendi ölçümleri. Kurulum ajanların MCP ayarlarını, kural dosyalarını ve kancalarını değiştirdiği için (--dry-run ile önizlenebilir, uninstall ile geri alınır) kurmadan önce incelenmeli.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://github.com/QwinkleTee/fastsh&quot;&gt;https://github.com/QwinkleTee/fastsh&lt;/a&gt;&lt;/p&gt;</content>
+</entry>
+<entry>
   <title>ResumeSkills</title>
   <link href="https://latifkedi.github.io/useful-sites/k/yz_arac.html#github-com-paramchoudhary-resumeskills" rel="alternate" type="text/html"/>
   <id>https://github.com/paramchoudhary/resumeskills</id>
@@ -319,13 +327,5 @@
   <updated>2026-11-23T00:00:00Z</updated>
   <category term="YZ · RAG, Gömme &amp; Vektör"/>
   <content type="html">&lt;p&gt;LLM ve ajan iş akışları için veriler üzerinde anlamsal bilgi grafı katmanı oluşturan kütüphane; yalnızca vektör benzerliğine dayanan aramalara kıyasla deterministik sorgu üretimi ve doğrulanabilir akıl yürütme sağlar.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://github.com/NVIDIA/auto-ontology&quot;&gt;https://github.com/NVIDIA/auto-ontology&lt;/a&gt;&lt;/p&gt;</content>
-</entry>
-<entry>
-  <title>AlphaSignal</title>
-  <link href="https://latifkedi.github.io/useful-sites/k/yz_arac.html#alphasignal-ai" rel="alternate" type="text/html"/>
-  <id>https://alphasignal.ai/</id>
-  <updated>2026-11-23T00:00:00Z</updated>
-  <category term="YZ · Uygulama Araçları"/>
-  <content type="html">&lt;p&gt;Mühendisler ve araştırmacılar için haftanın en etkili makalelerini, açık modellerini ve kod depolarını algoritmik olarak puanlayıp özetleyen bülten; gürültülü sosyal medya akışlarına kıyasla teknik değeri yüksek çalışmaları öne çıkarır.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://alphasignal.ai/&quot;&gt;https://alphasignal.ai/&lt;/a&gt;&lt;/p&gt;</content>
 </entry>
 </feed>
