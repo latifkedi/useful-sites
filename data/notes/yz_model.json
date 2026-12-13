@@ -595,8 +595,8 @@
       "veri-bilimi",
       "ücretsiz"
     ],
-    "tr": "Google Research'ün zaman serisi tahmini için ön eğitimli temel modeli. Her seri için ayrı model eğitmek yerine hazır bir temel modelle tahmin yapmaya dayanıyor.",
-    "en": "Google Research's pretrained foundation model for time-series forecasting. Instead of training a separate model per series, it forecasts with a ready-made foundation model.",
+    "tr": "Google Research'ün zaman serisi tahmini için ön eğitimli temel modeli. Her seri için ayrı model eğitmek yerine hazır bir temel modelle tahmin yapmaya dayanıyor. Kod ve 2.5'e kadarki ağırlıklar Apache-2.0; 3.0 ağırlıkları yalnız ticari olmayan kullanıma açık.",
+    "en": "Google Research's pretrained foundation model for time-series forecasting. Instead of training a separate model per series, it forecasts with a ready-made foundation model. Code and weights up to 2.5 are Apache-2.0; the 3.0 weights are for non-commercial use only.",
     "src": "kedi",
     "added": 1797120000
   }
