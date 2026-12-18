@@ -117,6 +117,38 @@ function tocItem(key){
          '<p class="ts">'+esc(sec.map(function(d){ return d.name }).join(", "))+'</p></li>';
 }
 
+/* Niyet girisi: ziyaretci ne icin geldi? Ogreniyor (yol haritalari ve
+   ogrenme yollari, betiksiz de calisan statik sayfalar), arac ariyor (en sik
+   sorulan suzgecler, sayilariyla) ya da iki secenek arasinda karar veriyor
+   (hazir alternatif sayfalari). ROUTES links.js'te; emit.home_html ayni
+   markup'i yaziyor. */
+var ROUTES = window.ROUTES || {maps: [], paths: 0, alts: []};
+var QF_HOME = ["ücretsiz", "açık-kaynak", "tarayıcı-içi", "self-hosted", "hesap-gerekmez"];
+function qfHref(t){ return t === "ücretsiz" ? "?free=1" : "?tag=" + encodeURIComponent(t) }
+function waysHTML(L){
+  var tr = lang === "tr", kd = tr ? "k/" : "k/en/";
+  function way(head, lead, items, more){
+    return '<section class="way"><h2 class="wt">'+esc(head)+'</h2><p class="wd">'+esc(lead)+'</p>'+
+      '<ul class="wl">'+items+'</ul>'+(more ? '<p class="wx">'+more+'</p>' : '')+'</section>';
+  }
+  var maps = ROUTES.maps.map(function(m){
+    return '<li><a href="'+kd+(tr ? 'harita/'+esc(m[1]) : 'roadmap/'+esc(m[0]))+'.html">'+esc(tr ? m[3] : m[2])+'</a></li>';
+  }).join("");
+  var tools = QF_HOME.filter(function(t){ return TAGCOUNT[t] }).map(function(t){
+    return '<li><a href="'+qfHref(t)+'" data-qf="'+esc(t)+'">'+esc(tagLabel(t))+'</a><span class="n">'+fmtN(TAGCOUNT[t])+'</span></li>';
+  }).join("");
+  var alts = ROUTES.alts.map(function(a){
+    return '<li><a href="'+kd+'alt/'+esc(a[0])+'.html">'+esc(L.altOf(a[1]))+'</a></li>';
+  }).join("");
+  return '<div class="ways">'+
+    way(L.wLearn, L.wLearnD, maps,
+        '<a href="'+kd+(tr ? 'harita' : 'roadmap')+'/index.html">'+esc(L.wMaps)+'</a>'+
+        '<a href="'+kd+(tr ? 'yol' : 'path')+'/index.html">'+esc(L.wPaths(ROUTES.paths))+'</a>')+
+    way(L.wTool, L.wToolD, tools, '')+
+    way(L.wDecide, L.wDecideD, alts, '<a href="'+kd+'about.html#alts">'+esc(L.wAlts)+'</a>')+
+  '</div>';
+}
+
 /* Giris: once baslangic noktalari, sonra fihrist. On alan roma rakamiyla,
    noktali cizgiyle sayisina baglaniyor; alt basliklar dogrudan tiklanabilir.
    emit.home_html ayni markup'i Turkce icin index.html'e onceden ciziyor. */
@@ -128,16 +160,20 @@ function homeHTML(L){
     seen[d.cat] = 1; strip.push(d);
   });
   var nf = 0;
+  /* Fihrist: alan basligi, altinda her baslik kendi satirinda, noktali
+     cizgiyle sayisina bagli (kitap fihristi gibi). Virgulle dizilen tek
+     paragraf 48 basligi tek bir kutle gibi okutuyordu. */
   var fx = GROUPS.map(function(g, gi){
     var full = g.cats.filter(function(k){ return BYCAT[k] && BYCAT[k].length });
     var n = full.reduce(function(s, k){ return s + BYCAT[k].length }, 0);
     if(!n) return "";
     nf++;
     return '<li class="fe"><a class="ft" '+fieldLink(g, true)+'><span class="rn">'+ROMAN[gi]+'</span>'+
-             '<span class="fn">'+esc(g[lang])+'</span><span class="ld"></span><span class="n">'+n+'</span></a>'+
-           '<p class="fc">'+full.map(function(k){
-             return '<a href="'+staticCat(k)+'" data-cat="'+esc(k)+'">'+esc(shortCat(k))+'</a>';
-           }).join(", ")+'</p></li>';
+             '<span class="fn">'+esc(g[lang])+'</span><span class="ld"></span><span class="n">'+fmtN(n)+'</span></a>'+
+           '<ul class="fc">'+full.map(function(k){
+             return '<li><a href="'+staticCat(k)+'" data-cat="'+esc(k)+'">'+esc(shortCat(k))+'</a>'+
+                    '<span class="ld"></span><span class="n">'+BYCAT[k].length+'</span></li>';
+           }).join("")+'</ul></li>';
   }).join("");
   /* Kanit satiri ve ornek sorgular: ilk bakista dizinin ne oldugu ve
      nasil kullanildigi. Sayilar veriden; emit.home_html ayni satiri yaziyor.
@@ -148,6 +184,7 @@ function homeHTML(L){
     '<p class="tryq"><span>'+esc(L.tryLbl)+'</span>'+L.tryQs.map(function(x){
       return '<a class="chip" href="?q='+encodeURIComponent(x)+'" data-q="'+esc(x)+'">'+esc(x)+'</a>';
     }).join("")+'</p>'+
+    waysHTML(L)+
     (strip.length
       ? '<section class="hsec hp"><h2 class="k">'+esc(L.hStart)+'</h2><ol class="hpicks">'+
         strip.map(function(d){
@@ -262,9 +299,30 @@ function askSuggest(forQ, n){
 
 /* Arac cubugu: Suz dugmesi (etkin suzgec sayisiyla), secili suzgecler
    cikarilabilir cip olarak, Buradan Basla, sayi ve siralama. */
+/* Hizli suzgecler: en sik sorulan alti soru (ucretsiz mi, acik kaynak mi,
+   baslangica uygun mu, tarayicida mi, kendi sunucunda mi, hesap ister mi)
+   panele girmeden liste ustunde. Secili olan ayni cip ("on" + ✕), ayrica bir
+   kopya cizilmiyor; sayi, eklenirse kac sonuc kalacagi. */
+var QF_BAR = ["ücretsiz", "açık-kaynak", "başlangıç", "tarayıcı-içi", "self-hosted", "hesap-gerekmez"];
+function quickHTML(L){
+  var shown = data.filter(keep);
+  return QF_BAR.map(function(t){
+    var free = t === "ücretsiz", on = free ? hidePaid : activeTags.indexOf(t) >= 0;
+    var lbl = free ? L.noPaidShort : tagLabel(t);
+    if(on){
+      return '<button class="chip on qf" type="button" '+(free ? 'data-free="1"' : 'data-tag="'+esc(t)+'"')+
+             ' aria-label="'+esc(L.remove(lbl))+'">'+esc(lbl)+'<span class="x" aria-hidden="true">✕</span></button>';
+    }
+    var c = shown.filter(function(d){ return (d.tags||[]).indexOf(t) >= 0 }).length;
+    if(!c) return "";
+    return '<button class="chip qf" type="button" '+(free ? 'data-free="1"' : 'data-tag="'+esc(t)+'"')+
+           ' aria-pressed="false">'+esc(lbl)+' <span class="c">'+fmtN(c)+'</span></button>';
+  }).join("");
+}
+
 function tbHTML(L, n, total){
   var act = activeTags.length + (activeSrc ? 1 : 0) + (hidePaid ? 1 : 0);
-  var chips = activeTags.map(function(t){
+  var chips = quickHTML(L) + activeTags.filter(function(t){ return QF_BAR.indexOf(t) < 0 }).map(function(t){
       return '<button class="chip on" type="button" data-tag="'+esc(t)+'" aria-label="'+
              esc(L.remove(tagLabel(t)))+'">'+esc(tagLabel(t))+'<span class="x" aria-hidden="true">✕</span></button>';
     }).join("") +
@@ -272,15 +330,12 @@ function tbHTML(L, n, total){
       ? '<button class="chip on" type="button" data-src="'+esc(activeSrc)+'" aria-label="'+
         esc(L.remove(SRCMAP[activeSrc][lang==="tr"?"label_tr":"label_en"]))+'">'+
         esc(SRCMAP[activeSrc][lang==="tr"?"label_tr":"label_en"])+'<span class="x" aria-hidden="true">✕</span></button>'
-      : "") +
-    (hidePaid
-      ? '<button class="chip on" type="button" data-free="1" aria-label="'+esc(L.remove(L.noPaid))+'">'+
-        esc(L.noPaid)+'<span class="x" aria-hidden="true">✕</span></button>'
       : "");
   return '<div class="tb">'+
     '<button class="chip" type="button" id="filtb" aria-haspopup="dialog" aria-controls="filt" aria-expanded="false">'+
       esc(L.filtN(act))+' <span aria-hidden="true">▾</span></button>'+
-    (chips ? '<span class="tchips">'+chips+'</span>' : '')+
+    (chips ? '<span class="tchips" role="group" aria-label="'+esc(L.quick)+'">'+chips+
+             (act ? '<button class="lnk clrf" type="button" data-clrf="1">'+esc(L.clear)+'</button>' : '')+'</span>' : '')+
     '<button class="chip pickbtn" type="button" id="pickbtn" aria-pressed="'+onlyPicks+'">'+
       '<span class="dot" aria-hidden="true">◆</span><span class="lbl">'+esc(L.hStart)+'</span></button>'+
     /* Telefonda yer dar: "12 / 538 baglanti" yerine "12 sonuc". */
@@ -389,6 +444,9 @@ function paintChrome(L){
   $("#q").placeholder       = L.ph;
   $("#q").setAttribute("aria-label", L.qLabel);
   $("#rand").textContent    = L.rand;
+  /* Komut paleti gorunur bir dugme: kisayolu bilmeyen de bulsun. */
+  $("#palb").innerHTML      = esc(L.palBtn)+' <kbd aria-hidden="true">'+(/Mac|iP(hone|ad|od)/.test(navigator.platform || "") ? "⌘ K" : "Ctrl K")+'</kbd>';
+  $("#palb").setAttribute("aria-keyshortcuts", "Control+K Meta+K");
   /* Masaustunde yalnizca "EN" ve tema simgesi; telefondaki menude yanlarinda adlari da
      gorunuyor (.ml), yoksa iki harf ve bir simge ne ise yaradiklarini soylemiyor. */
   $("#langbtn").innerHTML   = esc(L.lang)+'<span class="ml">'+esc(L.langName)+'</span>';

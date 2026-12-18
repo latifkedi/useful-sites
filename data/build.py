@@ -223,6 +223,19 @@ for _i, _r in enumerate(out):
     if _r.get('_vs'):
         core[_i]['vs'] = [[_pos[key(e['u'])], AXIS_KEYS.index(e['a'])] for e in _r['_vs']]
 
+# Routes the home page offers by intent: the roadmaps by name, how many
+# learning paths there are, and the alternatives pages with the most rivals.
+# The static pages themselves are written by emit/roadmap_pages/sitepages.
+import paths as _paths          # noqa: E402
+import roadmaps as _roadmaps    # noqa: E402
+import sitepages as _sitepages  # noqa: E402
+_alts = sorted(_sitepages.alt_clusters(core), key=lambda a: (-len(a['rivals']), core[a['i']]['name'].lower()))
+ROUTES = {
+    'maps': [[r['en_slug'], r['tr_slug'], r['en'], r['tr']] for r in _roadmaps.ROADMAPS],
+    'paths': len(_paths.PATHS),
+    'alts': [[a['slug'], core[a['i']]['name']] for a in _alts[:5]],
+}
+
 J = dict(ensure_ascii=False, separators=(',', ':'))
 groups = [{'key': k, 'tr': tr, 'en': en_, 'cats': cats,
            'note_tr': FIELD_NOTES[k][0], 'note_en': FIELD_NOTES[k][1]}
@@ -240,6 +253,7 @@ io.open(os.path.join(D, '..', 'links.js'), 'w', encoding='utf-8', newline='\n').
     'window.GROUPS=' + json.dumps(groups, **J) + ';\n'
     'window.INTROS=' + json.dumps(INTROS, **J) + ';\n'
     'window.SYNONYMS=' + json.dumps(synonyms.GROUPS, **J) + ';\n'
+    'window.ROUTES=' + json.dumps(ROUTES, **J) + ';\n'
     'window.LINKS=' + json.dumps([{k: v for k, v in r.items() if k != 'tr'} for r in core], **J) + ';\n')
 # The descriptions are the bulk of the data and a visitor reads one language,
 # so each language is its own file, parallel to LINKS by position, and the
@@ -254,7 +268,7 @@ io.open(os.path.join(D, '..', 'links.en.js'), 'w', encoding='utf-8', newline='\n
 _pages = emit.write_all(core, CATS, INTROS, LABELS, os.path.join(D, '..'), en,
                         scanned=SCANNED, real=[bool(r.get('_real')) for r in out])
 emit.write_issue_form(CATS, os.path.join(D, '..'))
-emit.write_home(core, CATS, groups, os.path.join(D, '..'), en)
+emit.write_home(core, CATS, groups, os.path.join(D, '..'), en, LABELS, ROUTES)
 
 # ------------------------------------------------------------------ app.js
 # The client was one 1,600-line file. Its source now lives in src/app/*.js,

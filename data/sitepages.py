@@ -384,7 +384,7 @@ def _about(core, alts, out_dir, scanned):
                 % (esc(T['data_head']), T['data_text'].format(
                     json=up + 'data/v1/links.json', csv=up + 'data/v1/links.csv',
                     schema=REPO + '/blob/main/data/v1/SCHEMA.md'))
-                + '\n<h2 class="sh">%s</h2>\n<p>%s</p>\n<p class="ilinks">%s</p>'
+                + '\n<h2 class="sh" id="alts">%s</h2>\n<p>%s</p>\n<p class="ilinks">%s</p>'
                 % (esc(T['alts_head']), esc(T['alts_text'].format(n=ALT_MIN)), alts_html)
                 + '\n<h2 class="sh">%s</h2>\n<p class="ilinks">%s %s %s <a href="changes.html">%s</a> '
                   '<a href="%s">%s</a></p>'

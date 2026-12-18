@@ -82,6 +82,24 @@ document.addEventListener("click", function(e){
     copy(location.origin + location.pathname + "?" + u.toString(), shb);
     return;
   }
+  /* Ana sayfadaki "Arac ariyorum" suzgecleri: temiz bir listeye o tek suzgecle. */
+  var qf = e.target.closest("[data-qf]");
+  if(qf && !(e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)){
+    e.preventDefault();
+    var qv = qf.dataset.qf;
+    resetView();
+    if(qv === "ücretsiz") hidePaid = true; else activeTags = [qv];
+    update(true); scrollTop();
+    return;
+  }
+  /* Arac cubugundaki "Suzgecleri temizle": sorgu ve baslik kaliyor, suzgecler gidiyor. */
+  if(e.target.closest("[data-clrf]")){
+    activeTags = []; activeSrc = null; hidePaid = false; onlyPicks = false; pages = {};
+    update(true);
+    var fb0 = $("#filtb"); if(fb0) fb0.focus();
+    return;
+  }
+  if(e.target.closest("#palb")){ hideMenu(); openPal(); return }
   if(e.target.closest("[data-free]")){
     hidePaid = !hidePaid; single = null; recent = false; pages = {}; update(true);
     return;

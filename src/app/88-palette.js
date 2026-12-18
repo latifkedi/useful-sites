@@ -20,7 +20,21 @@ function palBuild(text){
    [L.themeLabel, toggleTheme], [L.langLabel, function(){ setLang(lang === "tr" ? "en" : "tr") }],
    [L.add, function(){ paintSub(); dlg.showModal() }], [L.aKeys, openKeys]
   ].forEach(function(a){ if(hit(a[0])) add(L.gAct, a[0], a[1]) });
-  if(!f) return out;
+  /* Bos kutu bir cikmaz degil: on alan ve statik rehber sayfalari (yol
+     haritalari, ogrenme yollari) hemen secilebilir. */
+  if(!f){
+    var kd = lang === "tr" ? "k/" : "k/en/";
+    var go = function(href){ return function(){ location.href = href } };
+    [[L.wMaps, kd + (lang === "tr" ? "harita" : "roadmap") + "/index.html"],
+     [L.wPaths(ROUTES.paths), kd + (lang === "tr" ? "yol" : "path") + "/index.html"],
+     [L.wAlts, kd + "about.html#alts"]
+    ].forEach(function(a){ add(L.gGo, a[0], go(a[1])) });
+    GROUPS.forEach(function(g){
+      var n = g.cats.reduce(function(s, k){ return s + (BYCAT[k] ? BYCAT[k].length : 0) }, 0);
+      if(n) add(L.gField, g[lang], function(){ resetView(); activeField = g.key; update(true); scrollTop() }, fmtN(n));
+    });
+    return out;
+  }
   GROUPS.filter(function(g){ return hit(g[lang]) }).slice(0, 4).forEach(function(g){
     add(L.gField, g[lang], function(){ resetView(); activeField = g.key; update(true); scrollTop() });
   });

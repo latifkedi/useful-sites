@@ -16,7 +16,7 @@ const VIEWS = [
   ["Turkish category", "/?cat=web&lang=tr"],
 ];
 
-const PAPER = { light: "rgb(246, 241, 231)", dark: "rgb(21, 20, 15)" };
+const PAPER = { light: "rgb(243, 242, 238)", dark: "rgb(18, 19, 21)" };
 
 for (const scheme of ["light", "dark"]) {
   test.describe(scheme, () => {
@@ -132,7 +132,7 @@ test("prefers-contrast: more darkens the faint text; forced colours mark the pre
   const page = await ctx.newPage();
   await page.goto("/");
   await ready(page);
-  expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--faint").trim())).toBe("#46423a");
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--faint").trim())).toBe("#3c3e43");
   await ctx.close();
   const ctx2 = await browser.newContext({ forcedColors: "active" });
   const p2 = await ctx2.newPage();

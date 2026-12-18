@@ -83,7 +83,7 @@ HEAD = """<!doctype html>
 <link rel="alternate" hreflang="x-default" href="{alt_x}">
 <script type="application/ld+json">{jsonld}</script>
 <link rel="stylesheet" href="{css}">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'><path d='M43 12A22 22 0 1 0 51 30' fill='none' stroke='%23a8321f' stroke-width='6' stroke-linecap='round'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'><path d='M43 12A22 22 0 1 0 51 30' fill='none' stroke='%23b0301a' stroke-width='6' stroke-linecap='round'/></svg>">
 </head>
 <body class="static">
 <div class="wrap">
@@ -203,20 +203,38 @@ def _host(u):
     return h[4:] if h.startswith('www.') else h
 
 
+# app.js DESC_SPLIT: what it does, then how it differs from its neighbours.
+DESC_SPLIT = re.compile(r'^([\s\S]{40,}?[.!?])\s+(\S[\s\S]*)$')
+# app.js TAG_KIND: price/licence and level read as badges, the rest as text.
+TAG_KIND = {'freemium': 'tp', 'ücretli': 'tp', 'açık-kaynak': 'tp', 'açık-ağırlık': 'tp',
+            'başlangıç': 'tl', 'orta': 'tl', 'ileri': 'tl'}
+
+
+def _desc(desc):
+    m = DESC_SPLIT.match(desc or '')
+    if not m:
+        return _code(esc(desc))
+    return ('%s <span class="dd">%s</span>'
+            % (_code(esc(m.group(1))), _code(esc(m.group(2)))))
+
+
 def _item(d, taglbl, desc, L, n, aid, alt=None):
     """One record on a heading page. alt: (href, name) of its alternatives page."""
     li = L['li']
-    tags = ''.join('<span>%s</span>' % esc(taglbl.get(t, [t, t])[li]) for t in d.get('tags', [])[:6])
+    tags = ''.join('<span%s>%s</span>' % (' class="%s"' % TAG_KIND[t] if t in TAG_KIND else '',
+                                          esc(taglbl.get(t, [t, t])[li]))
+                   for t in sorted((t for t in d.get('tags', []) if t != 'ücretsiz'),
+                                   key=lambda t: {'tp': 0, 'tl': 1}.get(TAG_KIND.get(t), 2))[:6])
     more = ('<a class="arch" href="%s">%s %s</a>' % (esc(alt[0]), esc(alt[1]), esc(L['alts']))
             if alt else '')
     return (
         '<article class="rec" id="%s"><span class="no">%d</span><div class="rb">\n'
-        '<div class="nm"><a class="name" href="%s" rel="noopener noreferrer nofollow">%s</a>'
+        '<div class="nm"><a class="name" href="%s" rel="noreferrer nofollow">%s</a>'
         '<span class="host">%s</span></div>\n'
         '<p class="desc">%s</p>\n'
         '<div class="mt">%s%s%s</div>\n'
         '</div></article>'
-    ) % (esc(aid), n, esc(d['url']), esc(d['name']), esc(_host(d['url'])), _code(esc(desc)),
+    ) % (esc(aid), n, esc(d['url']), esc(d['name']), esc(_host(d['url'])), _desc(desc),
          ('<span class="itags">%s</span>' % tags) if tags else '', trust(d, L), more)
 
 
@@ -1117,7 +1135,20 @@ HOME_TX = {
     'proof': ('%s links, last checked %s. %s flagged archived or dormant. '
               'No trackers, works offline.'),
     'tryLbl': 'Try:',
+    'wLearn': 'I’m learning',
+    'wLearnD': 'Routes in order; every step is an entry in this index.',
+    'wMaps': 'All roadmaps',
+    'wPaths': '%d learning paths',
+    'wTool': 'I need a tool',
+    'wToolD': 'Pick an area in the index below, or start from a filter.',
+    'wDecide': 'I’m choosing',
+    'wDecideD': ('Every entry says how it differs from its rivals. Put three side by side '
+                 'with “Compare”, or open a ready comparison.'),
+    'wAlts': 'All alternatives pages',
+    'altOf': '%s alternatives',
 }
+# app.js QF_HOME: the filters the "I need a tool" way starts from.
+HOME_QF = ['ücretsiz', 'açık-kaynak', 'tarayıcı-içi', 'self-hosted', 'hesap-gerekmez']
 # app.js T.en.tryQs: example queries under the hero, each one runs a search.
 HOME_TRY = ['llm', 'postgres', 'regex', 'self-hosted', 'diagram', 'color palette']
 # app.js AYLAR.en, for the proof line's date (fmtDay: '12 Oct 2026').
@@ -1150,7 +1181,37 @@ def _short(label):
     return re.sub(r'^\S{1,3} · ', '', label)
 
 
-def home_html(core, cats, groups, en):
+def _ways(core, routes, labels):
+    # app.js waysHTML(): learning, looking for a tool, choosing. English only
+    # (the pre-render is the English home).
+    from urllib.parse import quote
+    routes = routes or {'maps': [], 'paths': 0, 'alts': []}
+    tagn = {}
+    for d in core:
+        for t in d.get('tags', []):
+            tagn[t] = tagn.get(t, 0) + 1
+
+    def way(head, lead, items, more):
+        return ('<section class="way"><h2 class="wt">%s</h2><p class="wd">%s</p><ul class="wl">%s</ul>%s</section>'
+                % (esc(head), esc(lead), items, '<p class="wx">%s</p>' % more if more else ''))
+    maps = ''.join('<li><a href="k/en/roadmap/%s.html">%s</a></li>' % (esc(m[0]), esc(m[2]))
+                   for m in routes['maps'])
+    tools = ''.join('<li><a href="%s" data-qf="%s">%s</a><span class="n">%s</span></li>'
+                    % ('?free=1' if t == 'ücretsiz' else '?tag=' + quote(t, safe="-_.!~*'()"),
+                       esc(t), esc((labels or {}).get(t, (t, t))[1]), '{:,}'.format(tagn[t]))
+                    for t in HOME_QF if tagn.get(t))
+    alts = ''.join('<li><a href="k/en/alt/%s.html">%s</a></li>' % (esc(a[0]), esc(HOME_TX['altOf'] % a[1]))
+                   for a in routes['alts'])
+    return ('<div class="ways">%s%s%s</div>' % (
+        way(HOME_TX['wLearn'], HOME_TX['wLearnD'], maps,
+            '<a href="k/en/roadmap/index.html">%s</a><a href="k/en/path/index.html">%s</a>'
+            % (esc(HOME_TX['wMaps']), esc(HOME_TX['wPaths'] % routes['paths']))),
+        way(HOME_TX['wTool'], HOME_TX['wToolD'], tools, ''),
+        way(HOME_TX['wDecide'], HOME_TX['wDecideD'], alts,
+            '<a href="k/en/about.html#alts">%s</a>' % esc(HOME_TX['wAlts']))))
+
+
+def home_html(core, cats, groups, en, labels=None, routes=None):
     from urllib.parse import quote   # encodeURIComponent's safe set, below
     bycat = {}
     for d in core:
@@ -1176,10 +1237,11 @@ def home_html(core, cats, groups, en):
         link = ('href="k/en/%s.html" data-cat="%s"' % (esc(full[0]), esc(full[0])) if len(full) == 1
                 else 'href="?f=%s" data-field="%s"' % (esc(g['key']), esc(g['key'])))
         fx.append('<li class="fe"><a class="ft" %s><span class="rn">%s</span>'
-                  '<span class="fn">%s</span><span class="ld"></span><span class="n">%d</span></a>'
-                  '<p class="fc">%s</p></li>'
-                  % (link, ROMAN[gi], esc(g['en']), n, ', '.join(
-                      '<a href="k/en/%s.html" data-cat="%s">%s</a>' % (esc(k), esc(k), esc(_short(lbl[k])))
+                  '<span class="fn">%s</span><span class="ld"></span><span class="n">%s</span></a>'
+                  '<ul class="fc">%s</ul></li>'
+                  % (link, ROMAN[gi], esc(g['en']), '{:,}'.format(n), ''.join(
+                      '<li><a href="k/en/%s.html" data-cat="%s">%s</a><span class="ld"></span>'
+                      '<span class="n">%d</span></li>' % (esc(k), esc(k), esc(_short(lbl[k])), bycat[k])
                       for k in full)))
 
     # The proof line: live numbers, the same ones app.js homeHTML() counts.
@@ -1197,21 +1259,21 @@ def home_html(core, cats, groups, en):
                      '<p>%s</p></li>' % (esc(d['url']), esc(d['name']), esc(_first(e)))
                      for d, e in strip)))
     return ('<div class="home" data-pre="1">'
-            '<p class="proof">%s</p><p class="tryq"><span>%s</span>%s</p>%s'
+            '<p class="proof">%s</p><p class="tryq"><span>%s</span>%s</p>%s%s'
             '<section class="hsec"><h2 class="k">%s<span>%s</span></h2>'
             '<ol class="fx">%s</ol></section>'
             '<p class="hlinks"><a href="?new=1" data-recent="1">%s</a>'
             '<a href="?sort=az" data-all="1">%s</a></p></div>'
-            % (esc(proof), esc(HOME_TX['tryLbl']), tryq, picks,
+            % (esc(proof), esc(HOME_TX['tryLbl']), tryq, _ways(core, routes, labels), picks,
                esc(HOME_TX['fxHead']), esc(HOME_TX['fxNote'] % (nf, len(bycat))),
                ''.join(fx), esc(HOME_TX['recent']), esc(HOME_TX['hAll'])))
 
 
-def write_home(core, cats, groups, out_dir, en):
+def write_home(core, cats, groups, out_dir, en, labels=None, routes=None):
     path = os.path.join(out_dir, 'index.html')
     src = io.open(path, encoding='utf-8').read()
     out = re.sub(r'(<main id="list" tabindex="-1">)(.*?)(</main>)',
-                 lambda m: m.group(1) + home_html(core, cats, groups, en) + m.group(3),
+                 lambda m: m.group(1) + home_html(core, cats, groups, en, labels, routes) + m.group(3),
                  src, count=1, flags=re.S)
     # Giris cumlesi baslikta duruyor, <main>'de degil: arama kutusu onunla
     # icerik arasina girebilsin diye. Sayi her derlemede veriden yaziliyor.

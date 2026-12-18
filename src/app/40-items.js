@@ -48,7 +48,18 @@ function srcNote(d){
 }
 
 /* Aciklamalardaki `kod` parcalari kod olarak gorunsun. */
-function descHTML(d){ return hl(descOf(d)).replace(/`([^`<>]+)`/g, "<code>$1</code>") }
+function descPart(t){ return hl(t).replace(/`([^`<>]+)`/g, "<code>$1</code>") }
+/* Aciklamalarin cogu iki cumle: ilki ne yaptigi, ikincisi komsusundan farki
+   ("Unlike X ...", "X'ten farki ..."). Iki parca ayri tasiniyor ki fark, dizinin
+   asil soyledigi sey, tek bakista ayrilsin. Ayirma kurali emit._split ile ayni. */
+var DESC_SPLIT = /^([\s\S]{40,}?[.!?])\s+(\S[\s\S]*)$/;
+function descHTML(d){
+  var t = descOf(d), m = DESC_SPLIT.exec(t);
+  return m ? descPart(m[1])+' <span class="dd">'+descPart(m[2])+'</span>' : descPart(t);
+}
+/* Kartta one cikan etiketler: fiyat/lisans ve seviye okunakli rozet, gerisi duz metin. */
+var TAG_KIND = {"freemium":"tp", "ücretli":"tp", "açık-kaynak":"tp", "açık-ağırlık":"tp",
+                "başlangıç":"tl", "orta":"tl", "ileri":"tl"};
 
 /* Bir kayit: kirmizi sira numarasi, ad, baslangic isareti, alan adi,
    aciklama; altinda etiketler, benzerleri ve (fareyle beliren) kunye.
@@ -80,8 +91,10 @@ function itemHTML(d, n, o){
             'title="'+esc(L.permaTip)+'">'+esc(L.perma)+'</a>');
   /* "ucretsiz" kayitlarin dortte uc'unde: kartta tekrarlanirsa bilgi vermiyor, yalnizca
      ucretli ve freemium farki gosteriyor. Suzgecte duruyor. */
-  var tags = (d.tags||[]).filter(function(t){ return t !== "ücretsiz" }).map(function(t){
-    return '<span data-tag="'+esc(t)+'">'+esc(tagLabel(t))+'</span>' }).join("");
+  var tags = (d.tags||[]).filter(function(t){ return t !== "ücretsiz" }).sort(function(a, b){
+    return (TAG_KIND[a] ? TAG_KIND[a] === "tp" ? 0 : 1 : 2) - (TAG_KIND[b] ? TAG_KIND[b] === "tp" ? 0 : 1 : 2);
+  }).map(function(t){
+    return '<span data-tag="'+esc(t)+'"'+(TAG_KIND[t] ? ' class="'+TAG_KIND[t]+'"' : '')+'>'+esc(tagLabel(t))+'</span>' }).join("");
   /* Benzerleri tek bir Tab duragi: ilki sirada, digerlerine ok tuslariyla
      (roving tabindex, 60-events). */
   var nrel = 0;
