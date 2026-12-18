@@ -20,7 +20,7 @@
    self.registration.unregister() ile kaldiran ve onbellegi silen bir
    dosyayla degistirmek yeterli; tarayici sw.js'i her gezinmede yeniden
    denetliyor (en fazla 24 saatte bir). */
-var CACHE = "useful-sites-v3";
+var CACHE = "useful-sites-v4";
 var NAV_TIMEOUT = 3000;
 
 function stamped(url){ return /[?&]v=[0-9a-f]+$/.test(url.search) }

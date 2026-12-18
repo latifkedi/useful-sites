@@ -228,11 +228,12 @@ def _item(d, taglbl, desc, L, n, aid, alt=None):
     more = ('<a class="arch" href="%s">%s %s</a>' % (esc(alt[0]), esc(alt[1]), esc(L['alts']))
             if alt else '')
     return (
-        '<article class="rec" id="%s"><span class="no">%d</span><div class="rb">\n'
+        # Satir sonu yok: ogrenme gibi buyuk baslik sayfalari CAT_BUDGET'a yakin.
+        '<article class="rec" id="%s"><span class="no">%d</span><div class="rb">'
         '<div class="nm"><a class="name" href="%s" rel="noreferrer nofollow">%s</a>'
-        '<span class="host">%s</span></div>\n'
-        '<p class="desc">%s</p>\n'
-        '<div class="mt">%s%s%s</div>\n'
+        '<span class="host">%s</span></div>'
+        '<p class="desc">%s</p>'
+        '<div class="mt">%s%s%s</div>'
         '</div></article>'
     ) % (esc(aid), n, esc(d['url']), esc(d['name']), esc(_host(d['url'])), _desc(desc),
          ('<span class="itags">%s</span>' % tags) if tags else '', trust(d, L), more)
@@ -373,7 +374,7 @@ def trust(d, L, full=True):
     else:
         out.append('<span class="badge chk">%s</span>' % esc(L['unchecked']))
     if full or flagged:
-        out.append('<a class="arch" href="%s%s" rel="nofollow noopener">%s</a>'
+        out.append('<a class="arch" href="%s%s" rel="nofollow">%s</a>'
                    % (ARCHIVE, esc(d['url']), esc(L['arch'])))
     return ''.join(out)
 

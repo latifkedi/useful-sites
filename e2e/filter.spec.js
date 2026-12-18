@@ -23,7 +23,7 @@ test("Süz is a panel on desktop and a bottom sheet on phones", async ({ page, i
    the list updates live and ✕ closes the panel. */
 test("a facet filters the list and the URL; closing gives focus back to Süz", async ({ page, isMobile }) => {
   const filt = await openFilter(page);
-  const chip = filt.locator("#f-body .chip", { hasText: "Açık Kaynak" });
+  const chip = filt.locator("#f-body .chip", { hasText: "Açık kaynak" });
   await chip.click();
   await expect.poll(() => decodeURIComponent(page.url())).toContain("tag=açık-kaynak");
   const shown = Number((await chip.textContent()).match(/\d+/)[0]);

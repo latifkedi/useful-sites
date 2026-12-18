@@ -44,8 +44,8 @@ var T = {
     rand:"Rastgele", lang:"EN",
     by:"Ekleyen",
     rel:"Benzerleri",
-    verified:function(d){ return "Son Doğrulama: " + d },
-    verwarn:"(Bot Engeli — Elle Bakılmalı)",
+    verified:function(d){ return "Son doğrulama: " + d },
+    verwarn:"(Bot engeli — elle bakılmalı)",
     pickTip:"Bu alana ilk girenin gitmesi gereken yer",
     page:function(a,b){return a+" / "+b+" Sayfa"},
     prev:"Önceki", next:"Sonraki",
@@ -72,7 +72,7 @@ var T = {
     fxNote:function(f,c){ return f+" alan, "+c+" başlık" },
     hStart:"Buradan başla", hAll:"Tümünü tek listede gör",
     wLearn:"Öğreniyorum", wLearnD:"Sırası belli yollar; her adım bu dizindeki bir kayıt.",
-    wMaps:"Tüm yol haritaları", wPaths:function(n){ return n+" öğrenme yolu" },
+    wMaps:"Tüm yol haritaları", wPaths:function(n){ return n ? n+" öğrenme yolu" : "Öğrenme yolları" },
     wTool:"Araç arıyorum", wToolD:"Aşağıdaki fihristten bir alan seç ya da bir süzgeçle başla.",
     wDecide:"Karar veriyorum", wDecideD:"Her kayıt rakibinden farkını söylüyor. Kayıtlarda “Karşılaştır” ile üçünü yan yana koy ya da hazır bir karşılaştırma aç.",
     wAlts:"Tüm alternatif sayfaları", altOf:function(x){ return x+" alternatifleri" },
@@ -81,7 +81,7 @@ var T = {
     srcLess:"− Kaynakları gizle",
     srcShow:function(n){ return n+" kaynağı göster" },
     fShow:function(n){ return n+" sonucu göster" },
-    listsHead:"Listeler & Koleksiyonlar",
+    listsHead:"Listeler ve koleksiyonlar",
     backCat:"← Bu başlıktaki diğer kayıtlar", permaTip:"Bu kayda bağlantı", perma:"bağlantı",
     recent:"Son eklenenler", recentLead:function(n){ return "Dizine en son giren "+n+" kayıt, aya göre." },
     dead:"Ölü", deadTip:"Son taramada yanıt vermedi — arşivden bak",
@@ -105,7 +105,7 @@ var T = {
     sNoteB:'Dosya <b>tarayıcında okunur</b>, hiçbir yere yüklenmez. '+
            'Dizinde zaten olanlar ayıklanır, geriye yalnızca yeni olanlar kalır.',
     lName:"İsim", lCat:"Kategori",
-    lWhat:"Ne İşe Yarıyor?", lDiff:"Benzerlerinden Farkı Ne?",
+    lWhat:"Ne işe yarıyor?", lDiff:"Benzerlerinden farkı ne?",
     phWhat:"Bir iki cümle. Pazarlama metni değil, ne yaptığı.",
     phDiff:"Aynı işi yapan başka bir şeye karşı neden bu? Bilmiyorsan “bilmiyorum” yaz.",
     catAsk:"Emin değilim",
@@ -116,7 +116,7 @@ var T = {
     noneNew:"Yeni bağlantı çıkmadı — hepsi dizinde zaten var.",
     badFile:"Dosya okunamadı. Yer imi dışa aktarımı (.html), JSON ya da CSV bekleniyor.",
     tooBig:function(n){ return n+" bağlantı issue adresine sığmaz. Dosyayı indir, issue'ya ekle." },
-    bIssue:"GitHub'da Aç", bCopy:"Kopyala", bJson:"JSON İndir", bCsv:"CSV İndir",
+    bIssue:"GitHub'da aç", bCopy:"Kopyala", bJson:"JSON indir", bCsv:"CSV indir",
     copied:"Kopyalandı",
     kb:'<span><kbd>/</kbd> Ara</span><span><kbd>Ctrl K</kbd> Komutlar</span><span><kbd>r</kbd> Rastgele</span><span><kbd>?</kbd> Kısayollar</span><span><kbd>Esc</kbd> Temizle</span>',
     proof:function(n, d, a){ return n+" bağlantı, son kontrol "+d+". "+a+" kayıt arşiv ya da durgun diye işaretli. İzleyici yok, çevrimdışı çalışır." },
@@ -130,7 +130,7 @@ var T = {
     sharedLead:"Biri bu listeyi seninle paylaştı. Sen kaydetmedikçe hiçbir şey saklanmıyor.",
     sharedBad:"Bu paylaşılan listede dizinin tanıdığı bir kayıt yok.",
     saveAll:"Hepsini kaydet", savedAll:function(n){ return n+" kayıt kaydedildi" },
-    cmp:"Karşılaştır", cmpHead:"Karşılaştırma", cmpMax:"En fazla 3 kayıt karşılaştırılabilir",
+    cmp:"Karşılaştır", cmpA:function(x){ return x+" karşılaştır" }, cmpHead:"Karşılaştırma", cmpMax:"En fazla 3 kayıt karşılaştırılabilir",
     cmpGo:function(n){ return "Karşılaştır ("+n+")" }, cmpClear:"Temizle",
     cmpOff:function(x){ return x+" karşılaştırmadan çıkar" },
     cmpOne:"Bir kayıt daha ekle: herhangi bir kayıttaki “Karşılaştır” ile.",
@@ -162,8 +162,8 @@ var T = {
     rand:"Random", lang:"TR",
     by:"Added by",
     rel:"Similar",
-    verified:function(d){ return "Last Verified: " + d },
-    verwarn:"(Bot-Blocked — Needs A Manual Look)",
+    verified:function(d){ return "Last verified: " + d },
+    verwarn:"(Bot-blocked — needs a manual look)",
     pickTip:"Where to go first in this area",
     page:function(a,b){return "Page "+a+" / "+b},
     prev:"Prev", next:"Next"      ,
@@ -190,7 +190,7 @@ var T = {
     fxNote:function(f,c){ return f+" areas, "+c+" headings" },
     hStart:"Start here", hAll:"See everything in one list",
     wLearn:"I’m learning", wLearnD:"Routes in order; every step is an entry in this index.",
-    wMaps:"All roadmaps", wPaths:function(n){ return n+" learning paths" },
+    wMaps:"All roadmaps", wPaths:function(n){ return n ? n+" learning paths" : "Learning paths" },
     wTool:"I need a tool", wToolD:"Pick an area in the index below, or start from a filter.",
     wDecide:"I’m choosing", wDecideD:"Every entry says how it differs from its rivals. Put three side by side with “Compare”, or open a ready comparison.",
     wAlts:"All alternatives pages", altOf:function(x){ return x+" alternatives" },
@@ -199,7 +199,7 @@ var T = {
     srcLess:"− Hide sources",
     srcShow:function(n){ return "Show "+n+" sources" },
     fShow:function(n){ return "Show "+n+" results" },
-    listsHead:"Lists & Collections",
+    listsHead:"Lists & collections",
     backCat:"← Other entries under this heading", permaTip:"Link to this entry", perma:"link",
     recent:"Recently added", recentLead:function(n){ return "The "+n+" newest entries, by month." },
     dead:"Dead", deadTip:"No response in the last scan — try the archive",
@@ -215,15 +215,15 @@ var T = {
       'yok':"The source repository has been deleted"
     },
     arch:"archive", archTip:"The page as kept by the Wayback Machine",
-    add:"Submit a Link",
-    sTitle:"Submit a Link",
+    add:"Submit a link",
+    sTitle:"Submit a link",
     sTab1:"Single link", sTab2:"Bulk from file",
     sNote:'What you send <b>opens as a GitHub issue</b>; it does not appear on the site by itself. '+
           'The curator reads it, writes the description, and it goes in on the next build if it fits.',
     sNoteB:'The file is <b>read in your browser</b> and uploaded nowhere. '+
            'Anything already in the directory is filtered out, leaving only what is new.',
     lName:"Name", lCat:"Category",
-    lWhat:"What Does It Do?", lDiff:"How Does It Differ?",
+    lWhat:"What does it do?", lDiff:"How does it differ?",
     phWhat:"A sentence or two. Not marketing copy — what it does.",
     phDiff:"Why this over something else doing the same job? If you don't know, write so.",
     catAsk:"Not sure",
@@ -234,7 +234,7 @@ var T = {
     noneNew:"Nothing new — every one of these is already in the directory.",
     badFile:"Could not read the file. Expecting a bookmark export (.html), JSON or CSV.",
     tooBig:function(n){ return n+" links will not fit in an issue URL. Download the file and attach it." },
-    bIssue:"Open On GitHub", bCopy:"Copy", bJson:"Download JSON", bCsv:"Download CSV",
+    bIssue:"Open on GitHub", bCopy:"Copy", bJson:"Download JSON", bCsv:"Download CSV",
     copied:"Copied",
     kb:'<span><kbd>/</kbd> Search</span><span><kbd>Ctrl K</kbd> Commands</span><span><kbd>r</kbd> Random</span><span><kbd>?</kbd> Shortcuts</span><span><kbd>Esc</kbd> Clear</span>',
     proof:function(n, d, a){ return n+" links, last checked "+d+". "+a+" flagged archived or dormant. No trackers, works offline." },
@@ -248,7 +248,7 @@ var T = {
     sharedLead:"Someone shared this list with you. Nothing is stored unless you save it.",
     sharedBad:"This shared list names no entry this directory knows.",
     saveAll:"Save all", savedAll:function(n){ return "Saved "+n+" entries" },
-    cmp:"Compare", cmpHead:"Comparison", cmpMax:"Up to 3 entries can be compared",
+    cmp:"Compare", cmpA:function(x){ return "Compare "+x }, cmpHead:"Comparison", cmpMax:"Up to 3 entries can be compared",
     cmpGo:function(n){ return "Compare ("+n+")" }, cmpClear:"Clear",
     cmpOff:function(x){ return "Remove "+x+" from the comparison" },
     cmpOne:"Add one more: use “Compare” on any entry.",
@@ -427,6 +427,12 @@ function keyList(v, max){
 var OLD_FIELDS = {verialan: "yapayzeka"};
 
 function pageKey(){ return (activeCat && sortBy === "cat" && !q) ? activeCat : "_" }
+/* Sakin gezinme: arama/suzgec yok. Giris ve alan gorunumu sayfalanmiyor. */
+function calmView(){
+  return !q && !activeTags.length && !onlyPicks && !activeSrc && sortBy === "cat" &&
+         !hidePaid && !savedView && !listKeys;
+}
+function pagedView(){ return !single && !recent && !cmpKeys.length && !(calmView() && !activeCat) }
 
 function readURL(){
   var p = new URLSearchParams(location.search);
@@ -485,7 +491,7 @@ function urlQuery(){
   if(sortBy !== "cat") p.set("sort", sortBy);
   if(lang !== "en") p.set("lang", lang);
   var pg = pages[pageKey()];
-  if(pg > 1) p.set("p", pg);
+  if(pg > 1 && pagedView()) p.set("p", pg);
   return p.toString();
 }
 
@@ -502,7 +508,9 @@ function checkURL(){
     var w = want.get(k);
     if(/^(utm_[a-z]+|fbclid|gclid)$/.test(k)){ dirty = true; return }
     if(w === null){
-      if(URL_DEFAULT[k] === v || (k === "f" && activeCat && CATFIELD[activeCat] === v)) dirty = true;
+      /* Bos arama (?q=, ?q=%20) ve sayfasiz gorunumdeki p not gerektirmiyor. */
+      if(URL_DEFAULT[k] === v || (k === "q" && !v.trim()) || (k === "p" && !pagedView()) ||
+         (k === "f" && activeCat && CATFIELD[activeCat] === v)) dirty = true;
       else bad = true;
     } else if(w !== v){
       if(w === v.trim()) dirty = true; else bad = true;
@@ -664,7 +672,7 @@ function itemHTML(d, n, o){
   var sv = isSaved(d._k), cm = cmpPick.indexOf(d._k) >= 0;
   var saveB = '<button class="save" type="button" data-save="'+esc(d._k)+'" aria-pressed="'+sv+'" aria-label="'+
               esc(L.save(d.name))+'" title="'+esc(sv ? L.unsave(d.name) : L.save(d.name))+'"><span aria-hidden="true">'+(sv ? "★" : "☆")+'</span></button>';
-  meta.push('<button class="cmpb" type="button" data-cmp="'+esc(d._k)+'" aria-pressed="'+cm+'">'+esc(L.cmp)+'</button>');
+  meta.push('<button class="cmpb" type="button" data-cmp="'+esc(d._k)+'" aria-pressed="'+cm+'" aria-label="'+esc(L.cmpA(d.name))+'">'+esc(L.cmp)+'</button>');
   return '<article class="rec'+(d.pick?' pick':'')+(o.big?' big':'')+(isSeen(d._k)?' seen':'')+'" data-k="'+esc(d._k)+'">'+
     '<span class="no">'+(n || "")+'</span><div class="rb">'+
     (o.path ? '<p class="path"><a href="?cat='+esc(d.cat)+'" data-cat="'+esc(d.cat)+'">'+
@@ -907,7 +915,12 @@ function tocItem(key){
    sorulan suzgecler, sayilariyla) ya da iki secenek arasinda karar veriyor
    (hazir alternatif sayfalari). ROUTES links.js'te; emit.home_html ayni
    markup'i yaziyor. */
-var ROUTES = window.ROUTES || {maps: [], paths: 0, alts: []};
+/* Eski ya da yarim links.js ({}, eksik alan) giris sayfasini cokertmesin. */
+var ROUTES = (function(R){
+  R = R && typeof R === "object" ? R : {};
+  function rows(a, n){ return Array.isArray(a) ? a.filter(function(r){ return Array.isArray(r) && r.length >= n }) : [] }
+  return {maps: rows(R.maps, 4), paths: typeof R.paths === "number" && R.paths > 0 ? R.paths : 0, alts: rows(R.alts, 2)};
+})(window.ROUTES);
 var QF_HOME = ["ücretsiz", "açık-kaynak", "tarayıcı-içi", "self-hosted", "hesap-gerekmez"];
 function qfHref(t){ return t === "ücretsiz" ? "?free=1" : "?tag=" + encodeURIComponent(t) }
 function waysHTML(L){
@@ -1089,25 +1102,25 @@ function askSuggest(forQ, n){
    panele girmeden liste ustunde. Secili olan ayni cip ("on" + ✕), ayrica bir
    kopya cizilmiyor; sayi, eklenirse kac sonuc kalacagi. */
 var QF_BAR = ["ücretsiz", "açık-kaynak", "başlangıç", "tarayıcı-içi", "self-hosted", "hesap-gerekmez"];
-function quickHTML(L){
-  var shown = data.filter(keep);
+/* Hizli suzgecler: etkin olanlar (on) en basta, sonra sayisiyla oneriler.
+   Telefonda serit yana kaydigi icin etkin cip ilk bakista gorunur kaliyor. */
+function quickHTML(L, on){
+  var shown = on ? null : data.filter(keep);
   return QF_BAR.map(function(t){
-    var free = t === "ücretsiz", on = free ? hidePaid : activeTags.indexOf(t) >= 0;
-    var lbl = free ? L.noPaidShort : tagLabel(t);
-    if(on){
-      return '<button class="chip on qf" type="button" '+(free ? 'data-free="1"' : 'data-tag="'+esc(t)+'"')+
-             ' aria-label="'+esc(L.remove(lbl))+'">'+esc(lbl)+'<span class="x" aria-hidden="true">✕</span></button>';
-    }
+    var free = t === "ücretsiz", act = free ? hidePaid : activeTags.indexOf(t) >= 0;
+    var lbl = free ? L.noPaidShort : tagLabel(t), at = free ? 'data-free="1"' : 'data-tag="'+esc(t)+'"';
+    if(act !== !!on) return "";
+    if(on) return '<button class="chip on qf" type="button" '+at+' aria-label="'+esc(L.remove(lbl))+'">'+
+                  esc(lbl)+'<span class="x" aria-hidden="true">✕</span></button>';
     var c = shown.filter(function(d){ return (d.tags||[]).indexOf(t) >= 0 }).length;
-    if(!c) return "";
-    return '<button class="chip qf" type="button" '+(free ? 'data-free="1"' : 'data-tag="'+esc(t)+'"')+
-           ' aria-pressed="false">'+esc(lbl)+' <span class="c">'+fmtN(c)+'</span></button>';
+    return c ? '<button class="chip qf" type="button" '+at+' aria-pressed="false">'+esc(lbl)+
+               ' <span class="c">'+fmtN(c)+'</span></button>' : "";
   }).join("");
 }
 
 function tbHTML(L, n, total){
   var act = activeTags.length + (activeSrc ? 1 : 0) + (hidePaid ? 1 : 0);
-  var chips = quickHTML(L) + activeTags.filter(function(t){ return QF_BAR.indexOf(t) < 0 }).map(function(t){
+  var chips = quickHTML(L, true) + activeTags.filter(function(t){ return QF_BAR.indexOf(t) < 0 }).map(function(t){
       return '<button class="chip on" type="button" data-tag="'+esc(t)+'" aria-label="'+
              esc(L.remove(tagLabel(t)))+'">'+esc(tagLabel(t))+'<span class="x" aria-hidden="true">✕</span></button>';
     }).join("") +
@@ -1116,13 +1129,17 @@ function tbHTML(L, n, total){
         esc(L.remove(SRCMAP[activeSrc][lang==="tr"?"label_tr":"label_en"]))+'">'+
         esc(SRCMAP[activeSrc][lang==="tr"?"label_tr":"label_en"])+'<span class="x" aria-hidden="true">✕</span></button>'
       : "");
+  /* "Buradan basla" seridin ilk ogesi; baska suzgec etkinse onlarin hemen
+     ardinda. Telefonda boylece ust satira Suz, sayi ve siralama sigiyor. */
+  var pick = '<button class="chip pickbtn" type="button" id="pickbtn" aria-pressed="'+onlyPicks+'">'+
+      '<span class="dot" aria-hidden="true">◆</span><span class="lbl">'+esc(L.hStart)+'</span></button>';
+  chips = (onlyPicks ? pick + chips : chips + pick) + quickHTML(L, false);
   return '<div class="tb">'+
     '<button class="chip" type="button" id="filtb" aria-haspopup="dialog" aria-controls="filt" aria-expanded="false">'+
       esc(L.filtN(act))+' <span aria-hidden="true">▾</span></button>'+
-    (chips ? '<span class="tchips" role="group" aria-label="'+esc(L.quick)+'">'+chips+
-             (act ? '<button class="lnk clrf" type="button" data-clrf="1">'+esc(L.clear)+'</button>' : '')+'</span>' : '')+
-    '<button class="chip pickbtn" type="button" id="pickbtn" aria-pressed="'+onlyPicks+'">'+
-      '<span class="dot" aria-hidden="true">◆</span><span class="lbl">'+esc(L.hStart)+'</span></button>'+
+    /* Temizle kayan seridin disinda: telefonda satirin sonunda hep gorunur. */
+    ('<span class="trow"><span class="tchips" role="group" aria-label="'+esc(L.quick)+'">'+chips+'</span>'+
+      (act ? '<button class="lnk clrf" type="button" data-clrf="1">'+esc(L.clear)+'</button>' : '')+'</span>')+
     /* Telefonda yer dar: "12 / 538 baglanti" yerine "12 sonuc". */
     '<span class="sp"><span class="count"><span class="cw">'+esc(L.count(n, total))+'</span>'+
       '<span class="cn">'+esc(L.nRes(n))+'</span></span>'+
@@ -1362,8 +1379,7 @@ function renderView(){
 
   /* Sakin gorunum (giris, alan, tek kayit, son eklenenler): yalnizca gezinme,
      yan sutun yok. Giris ayrica iri baslik duzenini aciyor. */
-  var browsing = !q && !activeTags.length && !onlyPicks && !activeSrc && sortBy === "cat" &&
-                 !hidePaid && !savedView && !listKeys;
+  var browsing = calmView();
   /* boot.js iskeleti: gorunum ciziliyor, hazir giris artik saklanmiyor. */
   document.documentElement.classList.remove("pending");
   paintSavedBtn(); paintTray();

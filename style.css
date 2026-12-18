@@ -501,7 +501,7 @@ footer .lnk{padding:4px 6px;font-size:14px}
 .none-x{display:flex;flex-wrap:wrap;gap:4px 10px;margin:-14px 0 0}
 .none-x a{display:inline-flex;align-items:center;padding:8px 10px;font-size:14px;color:var(--red);text-decoration:none}
 .none-x a:hover{text-decoration:underline}
-.tchips{display:contents}
+.trow,.tchips{display:contents}
 .count .cn{display:none}
 .tray{position:fixed;left:50%;bottom:20px;z-index:35;transform:translateX(-50%);display:flex;gap:8px;padding:8px;
   background:var(--bg);border:1px solid var(--fg);border-radius:var(--r3);box-shadow:var(--shadow)}
@@ -631,7 +631,7 @@ html:not(.js) #foot-x,html:not(.js) #foot-kb,html:not(.js) #top{display:none}
   .lede.open + .more-b{display:none}
   .tb{gap:6px}
   .tb .sp{gap:10px}
-  .pickbtn .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .pickbtn{min-width:44px;padding-left:10px;padding-right:10px}
   .sortl > span{display:none}
   .chip,.lnk,.pg,.btn,#sort{min-height:44px}
   .rec{grid-template-columns:24px minmax(0,1fr);column-gap:8px;padding:16px 0}
@@ -662,7 +662,6 @@ html:not(.js) #foot-x,html:not(.js) #foot-kb,html:not(.js) #top{display:none}
 }
 @media (max-width:380px){
   body{padding:0 12px 64px}
-  .tryq{margin-left:-12px;margin-right:-12px;padding-left:12px;padding-right:12px}
   body.at-home .hero{font-size:26px}
   .fc{margin-left:0}
 }
@@ -701,11 +700,18 @@ html:not(.js) #foot-x,html:not(.js) #foot-kb,html:not(.js) #top{display:none}
   .tryq::-webkit-scrollbar{display:none}
   .tryq > *{flex:none}
   .tb{position:sticky;top:0;z-index:20;background:var(--bg)}
-  .tchips{display:flex;flex:1 1 100%;order:5;gap:6px;overflow-x:auto;scrollbar-width:none;
-    margin:0 -16px;padding:2px 16px}
+  /* Cip satiri: serit yana kayiyor, Temizle sagda sabit. Serit Temizle'nin
+     altina girerken soluyor: kaydirilabilir oldugu belli. */
+  .trow{display:flex;flex:1 1 100%;order:5;align-items:center;gap:2px;min-width:0}
+  .tchips{display:flex;flex:1 1 auto;min-width:0;gap:6px;overflow-x:auto;scrollbar-width:none;
+    margin:0 0 0 -16px;padding:2px 0 2px 16px}
+  .tchips:not(:last-child){padding-right:14px;
+    mask-image:linear-gradient(to right,black calc(100% - 22px),transparent)}
+  .tchips:last-child{margin-right:-16px;padding-right:16px}
   .tchips::-webkit-scrollbar{display:none}
   .tchips > *{flex:none}
   .tchips:empty{display:none}
+  .trow .clrf{flex:none;min-height:44px;padding:0 4px 0 8px}
   .count .cw{display:none}
   .count .cn{display:inline}
   .save{min-width:44px;min-height:44px;margin:-10px -10px -10px auto;font-size:21px}
@@ -716,6 +722,13 @@ html:not(.js) #foot-x,html:not(.js) #foot-kb,html:not(.js) #top{display:none}
   .cmp tbody th{width:104px;min-width:104px}
   .cmp thead th,.cmp tbody td{min-width:72vw}
   dialog#pal,dialog#kbh{margin-top:8px}
+}
+/* Dar telefonda govde dolgusu 12 px: kayan seritler ayni payla tasiyor
+   (720 px kurallarindan sonra gelmeli, yoksa ezilir). */
+@media (max-width:380px){
+  .tryq{margin-left:-12px;margin-right:-12px;padding-left:12px;padding-right:12px}
+  .tchips{margin-left:-12px;padding-left:12px}
+  .tchips:last-child{margin-right:-12px;padding-right:12px}
 }
 
 /* Windows Yuksek Karsitlik gibi zorunlu renkler: secili durumlar yalnizca renkle
@@ -735,10 +748,16 @@ html:not(.js) #foot-x,html:not(.js) #foot-kb,html:not(.js) #top{display:none}
 }
 
 /* Daha fazla karsitlik isteyenlere: soluk metin ve cizgiler koyulasiyor. */
+/* Statik k/ sayfalari data-theme tasimiyor, isletim sisteminin koyusunu
+   izliyor: onlar icin de koyu yuksek kontrast seti (ozgulluk koyu kurala esit,
+   sonra geldigi icin kazaniyor). */
 @media (prefers-contrast:more){
   :root{--dim:#323439; --faint:#3c3e43; --rule:#8a8a84; --rule2:#aeada6; --mark:#f6e4da}
   :root[data-theme="dark"]{--dim:#d6d5d0; --faint:#c8c7c2; --rule:#66676c; --rule2:#4a4b50; --mark:#2f1b16}
   .rec a.name,.fc a,.rel a,.wl a{text-decoration:underline;text-underline-offset:3px}
+}
+@media (prefers-contrast:more) and (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--dim:#d6d5d0; --faint:#c8c7c2; --rule:#66676c; --rule2:#4a4b50; --mark:#2f1b16}
 }
 
 /* Yol haritalari (k/harita/, k/en/roadmap/): asamalar zinober Roma rakamli bir
@@ -797,11 +816,17 @@ html:not(.js) #foot-x,html:not(.js) #foot-kb,html:not(.js) #top{display:none}
 /* Baski: kagitta isleyen bir sey yok (arama, araclar, kaydet, siteyi ac,
    kisayollar); baglantilarin adresi adin arkasinda yaziliyor; siyah beyaz. */
 @media print{
-  :root,:root[data-theme="dark"]{--bg:white;--panel:white;--field:white;--fg:black;--dim:black;--faint:black;
+  :root,:root[data-theme="dark"],:root:not([data-theme="light"]){--bg:white;--panel:white;--field:white;--fg:black;--dim:black;--faint:black;
     --rule:gray;--rule2:silver;--red:black;color-scheme:light}
   body{background:white;color:black;padding:0}
   .top .search,#menub,#acts,.wm,.skip,.side,.save,.cmpb,.visit,.tb,.pager,.tray,#top,
-  #foot-x,#foot-kb,.more-b,.sib-b,.tryq,.urlnote,.nojs,.ways,dialog{display:none!important}
+  #foot-x,#foot-kb,.more-b,.sib-b,.tryq,.urlnote,.nojs,.ways [data-qf],dialog{display:none!important}
+  /* Niyet girisi kagitta: yol haritasi ve alternatif adresleri basiliyor; hizli
+     suzgec bolumu (yalniz ekranda calisan baglantilar) dusuyor. */
+  .ways{display:block}
+  .way:has([data-qf]){display:none}
+  .way{break-inside:avoid;margin-bottom:14px}
+  .wl a::after{content:" (" attr(href) ")";font:400 11px/1.4 var(--mono);color:black;word-break:break-all}
   .rec .meta .arch,.rec .meta .badge.src{visibility:visible}
   .rec a.name::after,.hpicks a::after{content:" (" attr(href) ")";position:static;
     font:400 11px/1.4 var(--mono);color:black;word-break:break-all}

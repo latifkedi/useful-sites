@@ -41,12 +41,12 @@ from notes import GROUPS                  # noqa: E402
 W, H = 1200, 630
 S = 2                        # supersampling factor
 # The fihrist tokens (style.css :root, light): ink on paper, one red.
-BG = (246, 241, 231)         # --bg
-FG = (28, 26, 22)            # --fg
-DIM = (91, 86, 76)           # --dim
-FAINT = (104, 98, 86)        # --faint, WCAG AA on every background it sits on
-RULE = (221, 213, 196)       # --rule
-RED = (168, 50, 31)          # --red
+BG = (243, 242, 238)         # --bg
+FG = (22, 23, 26)            # --fg
+DIM = (70, 72, 77)           # --dim
+FAINT = (90, 92, 98)         # --faint, WCAG AA on every background it sits on
+RULE = (211, 210, 203)       # --rule
+RED = (176, 48, 26)          # --red
 WM = 0.12                    # the watermark enso's opacity over the paper
 PAD = 84
 

@@ -26,6 +26,12 @@ function keyList(v, max){
 var OLD_FIELDS = {verialan: "yapayzeka"};
 
 function pageKey(){ return (activeCat && sortBy === "cat" && !q) ? activeCat : "_" }
+/* Sakin gezinme: arama/suzgec yok. Giris ve alan gorunumu sayfalanmiyor. */
+function calmView(){
+  return !q && !activeTags.length && !onlyPicks && !activeSrc && sortBy === "cat" &&
+         !hidePaid && !savedView && !listKeys;
+}
+function pagedView(){ return !single && !recent && !cmpKeys.length && !(calmView() && !activeCat) }
 
 function readURL(){
   var p = new URLSearchParams(location.search);
@@ -84,7 +90,7 @@ function urlQuery(){
   if(sortBy !== "cat") p.set("sort", sortBy);
   if(lang !== "en") p.set("lang", lang);
   var pg = pages[pageKey()];
-  if(pg > 1) p.set("p", pg);
+  if(pg > 1 && pagedView()) p.set("p", pg);
   return p.toString();
 }
 
@@ -101,7 +107,9 @@ function checkURL(){
     var w = want.get(k);
     if(/^(utm_[a-z]+|fbclid|gclid)$/.test(k)){ dirty = true; return }
     if(w === null){
-      if(URL_DEFAULT[k] === v || (k === "f" && activeCat && CATFIELD[activeCat] === v)) dirty = true;
+      /* Bos arama (?q=, ?q=%20) ve sayfasiz gorunumdeki p not gerektirmiyor. */
+      if(URL_DEFAULT[k] === v || (k === "q" && !v.trim()) || (k === "p" && !pagedView()) ||
+         (k === "f" && activeCat && CATFIELD[activeCat] === v)) dirty = true;
       else bad = true;
     } else if(w !== v){
       if(w === v.trim()) dirty = true; else bad = true;

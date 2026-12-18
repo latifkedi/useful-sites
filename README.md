@@ -32,9 +32,12 @@ you pick an area, then browse its categories.
 | **Geliştirici Araçları & Keşif · Dev Tools & Discovery** | Editors, IDEs and terminals; online playgrounds; converters and checkers; everyday tools; open source; lists and discovery. |
 | **Açık Erişim & Korsan · Open Access & Piracy** | Legal open access and archives, kept apart from piracy meta-hubs and tooling. |
 
-The design is a rubricated index: ink on paper, and one red used only as a
-mark — entry numbers, the area numerals, where you are, where to start. An
-enso stands in for a logo.
+The design is an index card: ink on cool paper, and one vermilion used only as
+a mark — entry numbers, the area numerals, where you are, where to start, and
+the `≠` that opens the line saying how an entry differs. An enso stands in for
+a logo. The app opens in the light theme unless you have chosen dark (a
+deliberate choice, not an oversight); the static `k/` pages, which carry no
+theme switch, follow the system setting.
 
 ## What an entry contains
 

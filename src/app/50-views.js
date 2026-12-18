@@ -122,7 +122,12 @@ function tocItem(key){
    sorulan suzgecler, sayilariyla) ya da iki secenek arasinda karar veriyor
    (hazir alternatif sayfalari). ROUTES links.js'te; emit.home_html ayni
    markup'i yaziyor. */
-var ROUTES = window.ROUTES || {maps: [], paths: 0, alts: []};
+/* Eski ya da yarim links.js ({}, eksik alan) giris sayfasini cokertmesin. */
+var ROUTES = (function(R){
+  R = R && typeof R === "object" ? R : {};
+  function rows(a, n){ return Array.isArray(a) ? a.filter(function(r){ return Array.isArray(r) && r.length >= n }) : [] }
+  return {maps: rows(R.maps, 4), paths: typeof R.paths === "number" && R.paths > 0 ? R.paths : 0, alts: rows(R.alts, 2)};
+})(window.ROUTES);
 var QF_HOME = ["ücretsiz", "açık-kaynak", "tarayıcı-içi", "self-hosted", "hesap-gerekmez"];
 function qfHref(t){ return t === "ücretsiz" ? "?free=1" : "?tag=" + encodeURIComponent(t) }
 function waysHTML(L){
@@ -304,25 +309,25 @@ function askSuggest(forQ, n){
    panele girmeden liste ustunde. Secili olan ayni cip ("on" + ✕), ayrica bir
    kopya cizilmiyor; sayi, eklenirse kac sonuc kalacagi. */
 var QF_BAR = ["ücretsiz", "açık-kaynak", "başlangıç", "tarayıcı-içi", "self-hosted", "hesap-gerekmez"];
-function quickHTML(L){
-  var shown = data.filter(keep);
+/* Hizli suzgecler: etkin olanlar (on) en basta, sonra sayisiyla oneriler.
+   Telefonda serit yana kaydigi icin etkin cip ilk bakista gorunur kaliyor. */
+function quickHTML(L, on){
+  var shown = on ? null : data.filter(keep);
   return QF_BAR.map(function(t){
-    var free = t === "ücretsiz", on = free ? hidePaid : activeTags.indexOf(t) >= 0;
-    var lbl = free ? L.noPaidShort : tagLabel(t);
-    if(on){
-      return '<button class="chip on qf" type="button" '+(free ? 'data-free="1"' : 'data-tag="'+esc(t)+'"')+
-             ' aria-label="'+esc(L.remove(lbl))+'">'+esc(lbl)+'<span class="x" aria-hidden="true">✕</span></button>';
-    }
+    var free = t === "ücretsiz", act = free ? hidePaid : activeTags.indexOf(t) >= 0;
+    var lbl = free ? L.noPaidShort : tagLabel(t), at = free ? 'data-free="1"' : 'data-tag="'+esc(t)+'"';
+    if(act !== !!on) return "";
+    if(on) return '<button class="chip on qf" type="button" '+at+' aria-label="'+esc(L.remove(lbl))+'">'+
+                  esc(lbl)+'<span class="x" aria-hidden="true">✕</span></button>';
     var c = shown.filter(function(d){ return (d.tags||[]).indexOf(t) >= 0 }).length;
-    if(!c) return "";
-    return '<button class="chip qf" type="button" '+(free ? 'data-free="1"' : 'data-tag="'+esc(t)+'"')+
-           ' aria-pressed="false">'+esc(lbl)+' <span class="c">'+fmtN(c)+'</span></button>';
+    return c ? '<button class="chip qf" type="button" '+at+' aria-pressed="false">'+esc(lbl)+
+               ' <span class="c">'+fmtN(c)+'</span></button>' : "";
   }).join("");
 }
 
 function tbHTML(L, n, total){
   var act = activeTags.length + (activeSrc ? 1 : 0) + (hidePaid ? 1 : 0);
-  var chips = quickHTML(L) + activeTags.filter(function(t){ return QF_BAR.indexOf(t) < 0 }).map(function(t){
+  var chips = quickHTML(L, true) + activeTags.filter(function(t){ return QF_BAR.indexOf(t) < 0 }).map(function(t){
       return '<button class="chip on" type="button" data-tag="'+esc(t)+'" aria-label="'+
              esc(L.remove(tagLabel(t)))+'">'+esc(tagLabel(t))+'<span class="x" aria-hidden="true">✕</span></button>';
     }).join("") +
@@ -331,13 +336,17 @@ function tbHTML(L, n, total){
         esc(L.remove(SRCMAP[activeSrc][lang==="tr"?"label_tr":"label_en"]))+'">'+
         esc(SRCMAP[activeSrc][lang==="tr"?"label_tr":"label_en"])+'<span class="x" aria-hidden="true">✕</span></button>'
       : "");
+  /* "Buradan basla" seridin ilk ogesi; baska suzgec etkinse onlarin hemen
+     ardinda. Telefonda boylece ust satira Suz, sayi ve siralama sigiyor. */
+  var pick = '<button class="chip pickbtn" type="button" id="pickbtn" aria-pressed="'+onlyPicks+'">'+
+      '<span class="dot" aria-hidden="true">◆</span><span class="lbl">'+esc(L.hStart)+'</span></button>';
+  chips = (onlyPicks ? pick + chips : chips + pick) + quickHTML(L, false);
   return '<div class="tb">'+
     '<button class="chip" type="button" id="filtb" aria-haspopup="dialog" aria-controls="filt" aria-expanded="false">'+
       esc(L.filtN(act))+' <span aria-hidden="true">▾</span></button>'+
-    (chips ? '<span class="tchips" role="group" aria-label="'+esc(L.quick)+'">'+chips+
-             (act ? '<button class="lnk clrf" type="button" data-clrf="1">'+esc(L.clear)+'</button>' : '')+'</span>' : '')+
-    '<button class="chip pickbtn" type="button" id="pickbtn" aria-pressed="'+onlyPicks+'">'+
-      '<span class="dot" aria-hidden="true">◆</span><span class="lbl">'+esc(L.hStart)+'</span></button>'+
+    /* Temizle kayan seridin disinda: telefonda satirin sonunda hep gorunur. */
+    ('<span class="trow"><span class="tchips" role="group" aria-label="'+esc(L.quick)+'">'+chips+'</span>'+
+      (act ? '<button class="lnk clrf" type="button" data-clrf="1">'+esc(L.clear)+'</button>' : '')+'</span>')+
     /* Telefonda yer dar: "12 / 538 baglanti" yerine "12 sonuc". */
     '<span class="sp"><span class="count"><span class="cw">'+esc(L.count(n, total))+'</span>'+
       '<span class="cn">'+esc(L.nRes(n))+'</span></span>'+
@@ -577,8 +586,7 @@ function renderView(){
 
   /* Sakin gorunum (giris, alan, tek kayit, son eklenenler): yalnizca gezinme,
      yan sutun yok. Giris ayrica iri baslik duzenini aciyor. */
-  var browsing = !q && !activeTags.length && !onlyPicks && !activeSrc && sortBy === "cat" &&
-                 !hidePaid && !savedView && !listKeys;
+  var browsing = calmView();
   /* boot.js iskeleti: gorunum ciziliyor, hazir giris artik saklanmiyor. */
   document.documentElement.classList.remove("pending");
   paintSavedBtn(); paintTray();
