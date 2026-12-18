@@ -5,9 +5,16 @@
 <link href="https://latifkedi.github.io/useful-sites/feed/en/web.xml" rel="self" type="application/atom+xml"/>
 <link href="https://latifkedi.github.io/useful-sites/k/en/web.html" rel="alternate" type="text/html"/>
 <id>https://latifkedi.github.io/useful-sites/feed/en/web.xml</id>
-<updated>2026-11-23T00:00:00Z</updated>
+<updated>2026-12-19T04:30:00Z</updated>
 <author><name>latifkedi</name><uri>https://github.com/latifkedi</uri></author>
 <rights>CC BY 4.0</rights>
+<entry>
+  <title>SpokesX Caption &amp; Subtitle Readability Checker</title>
+  <link href="https://latifkedi.github.io/useful-sites/k/en/web.html#spokesx-com-tools-short-form-video-caption-pacing-checker" rel="alternate" type="text/html"/>
+  <id>https://www.spokesx.com/tools/short-form-video-caption-pacing-checker</id>
+  <updated>2026-12-19T04:30:00Z</updated>
+  <content type="html">&lt;p&gt;Audits WebVTT (.vtt) and SubRip (.srt) caption tracks for HTML5 &amp;lt;track kind=&amp;quot;captions&amp;quot;&amp;gt; against characters-per-line (CPL), reading speed (CPS), 0.8–4.5s cue dwell time and 9:16 mobile safe-zone width directly in the browser. Unlike syntax-only VTT parsers, it checks WCAG caption readability pacing and mobile UI overlap locally without uploading media or caption files.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://www.spokesx.com/tools/short-form-video-caption-pacing-checker&quot;&gt;https://www.spokesx.com/tools/short-form-video-caption-pacing-checker&lt;/a&gt;&lt;/p&gt;</content>
+</entry>
 <entry>
   <title>Kitesurf</title>
   <link href="https://latifkedi.github.io/useful-sites/k/en/web.html#github-com-cloudflare-kitesurf" rel="alternate" type="text/html"/>
@@ -280,12 +287,5 @@
   <id>https://react-hook-form.com/</id>
   <updated>2026-09-18T00:00:00Z</updated>
   <content type="html">&lt;p&gt;A library managing React forms with minimal re-renders and built-in validation. Unlike controlled components it keeps performance high and simplifies the code.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://react-hook-form.com/&quot;&gt;https://react-hook-form.com/&lt;/a&gt;&lt;/p&gt;</content>
-</entry>
-<entry>
-  <title>Smashing Magazine</title>
-  <link href="https://latifkedi.github.io/useful-sites/k/en/web.html#smashingmagazine-com" rel="alternate" type="text/html"/>
-  <id>https://www.smashingmagazine.com</id>
-  <updated>2026-09-18T00:00:00Z</updated>
-  <content type="html">&lt;p&gt;In-depth articles, books and practical guides on web design and development. Unlike short blog posts, it publishes long, editor-reviewed articles.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://www.smashingmagazine.com&quot;&gt;https://www.smashingmagazine.com&lt;/a&gt;&lt;/p&gt;</content>
 </entry>
 </feed>
