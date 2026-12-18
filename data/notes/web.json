@@ -1006,5 +1006,20 @@
     "en": "Actionable interface design guidelines from Vercel Labs covering keyboard navigation, focus states, and layouts; emphasizes concrete practical implementation details rather than abstract aesthetic theory.",
     "src": "kedi",
     "added": 1795392000
+  },
+  {
+    "url": "https://www.spokesx.com/tools/short-form-video-caption-pacing-checker",
+    "name": "SpokesX Caption & Subtitle Readability Checker",
+    "tags": [
+      "araç",
+      "frontend",
+      "tarayıcı-içi",
+      "hesap-gerekmez",
+      "ücretsiz"
+    ],
+    "tr": "HTML5 <track kind=\"captions\"> için WebVTT (.vtt) ve SubRip (.srt) altyazı dosyalarını satır başına karakter (CPL), okuma hızı (CPS), ekranda kalma süresi (0,8–4,5 sn) ve 9:16 mobil güvenli alan genişliğine göre tarayıcı içinde denetler. Yalnız biçim sözdizimini doğrulayan VTT ayrıştırıcılarından farkı, WCAG medya erişilebilirliği için okunabilirlik hızını ve mobil arayüz çakışmalarını dosya yüklemeden yerelde ölçmesidir.",
+    "en": "Audits WebVTT (.vtt) and SubRip (.srt) caption tracks for HTML5 <track kind=\"captions\"> against characters-per-line (CPL), reading speed (CPS), 0.8–4.5s cue dwell time and 9:16 mobile safe-zone width directly in the browser. Unlike syntax-only VTT parsers, it checks WCAG caption readability pacing and mobile UI overlap locally without uploading media or caption files.",
+    "src": "community",
+    "added": 1797654600
   }
 ]
