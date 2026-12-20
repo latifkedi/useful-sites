@@ -7,6 +7,7 @@ script existed only as a scratch file for a while, which meant nobody could
 regenerate it -- that is the gap this file closes.
 
     python data/make_og.py
+    python data/make_og.py --readme     # English-only banner for README.md alone
 
 The count is read from links.js rather than passed in, so it cannot drift. The
 title uses the serif the site already ships (fonts/serif-*.woff2). The small
@@ -22,6 +23,9 @@ different images. That makes the images hand-made, not build output:
     instead of falling back to Pillow's bitmap default;
   - run it by hand after adding or removing a heading or a path, and commit
     og.png and og/ (an image no heading or path claims is deleted).
+
+The --readme form draws only .github/readme-banner.png, in English, for the
+README; og.png and og/ stay bilingual and are not touched. Same CI guard.
 
 Needs Pillow, which is not otherwise a dependency:  pip install pillow
 """
@@ -87,10 +91,46 @@ def count(n):
     return '{:,}'.format(f).replace(',', '.') + ('+' if n > f else '')
 
 
-def main():
+def readme_banner():
+    """The README's own banner: English only, one hero line, same design."""
+    guard()
+    rows = readlinks.read(ROOT)
+    n = len(rows)
+    cats = len({r['cat'] for r in rows})
+    host = SITE.split('//', 1)[-1]
+    serif = os.path.join(ROOT, 'fonts', 'serif-%d.woff2')
+    mark = ImageFont.truetype(serif % 600, 30 * S)
+    hero = ImageFont.truetype(serif % 400, 64 * S)
+    mono = system_font(MONO, 23 * S)
+    img = Image.new('RGB', (W * S, H * S), BG)
+    d = ImageDraw.Draw(img)
+    enso(d, (W - 190) * S, 250 * S, 250 * S, 11 * S, mix(RED, BG, WM))
+    enso(d, (PAD + 20) * S, 104 * S, 20 * S, 5 * S, RED)
+    d.text(((PAD + 56) * S, 104 * S), 'Useful Sites', font=mark, fill=FG, anchor='lm')
+    x, y = PAD * S, 236 * S
+    for part, colour in ((count(n).replace('.', ','), RED), (' annotated links.', FG)):
+        d.text((x, y), part, font=hero, fill=colour)
+        x += d.textlength(part, font=hero)
+    d.text((PAD * S, y + 94 * S), 'Each says where it parts ways with its neighbours.',
+           font=ImageFont.truetype(serif % 400, 34 * S), fill=DIM)
+    d.line([PAD * S, 494 * S, (W - PAD) * S, 494 * S], fill=RULE, width=S)
+    d.text((PAD * S, 522 * S), '%d AREAS \u00b7 %d HEADINGS' % (len(GROUPS), cats), font=mono, fill=FAINT)
+    d.text(((W - PAD) * S, 522 * S), host, font=mono, fill=DIM, anchor='ra')
+    img = img.resize((W, H), Image.LANCZOS).quantize(128)
+    out = os.path.join(ROOT, '.github', 'readme-banner.png')
+    img.save(out, 'PNG', optimize=True)
+    print('.github/readme-banner.png: %d records, %s, %.1f KB'
+          % (n, host, os.path.getsize(out) / 1024))
+
+
+def guard():
     if os.environ.get('CI') or os.environ.get('GITHUB_ACTIONS'):
         sys.exit('make_og.py: the images are drawn by hand and committed (see the docstring); '
                  'not in CI, where the monospace face differs.')
+
+
+def main():
+    guard()
     rows = readlinks.read(ROOT)
     n = len(rows)
     cats = len({r['cat'] for r in rows})
@@ -254,4 +294,7 @@ def pages(rows):
 
 
 if __name__ == '__main__':
-    main()
+    if '--readme' in sys.argv[1:]:
+        readme_banner()
+    else:
+        main()

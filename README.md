@@ -12,7 +12,7 @@ no trackers and no analytics.
 
 **Live site: <https://latifkedi.github.io/useful-sites/>**
 
-![Useful Sites: annotated links, each saying where it parts ways with its neighbours](og.png)
+![Useful Sites: an annotated link directory, each entry saying where it parts ways with its neighbours](.github/readme-banner.png)
 
 The directory holds <!-- n -->2,200+<!-- /n --> links across ten areas, from
 software and AI to security, economics and architecture, organised into
@@ -56,16 +56,16 @@ you pick an area, then browse its categories.
 
 | Area | What it holds |
 |------|---------------|
-| **Yazılım · Software** | Languages; C, C++ and Rust; Java and the JVM; web; CSS and UI kits; backend, API and system design; mobile and desktop; databases; testing; games. |
-| **Veri & Yapay Zeka · Data & AI** | Models and assistants, agents and infrastructure, RAG and vectors, applied tools, generative media; data science and ML; data engineering. |
-| **Altyapı & Sistem · Infrastructure & Systems** | DevOps, networking, self-hosting and media servers, hardware and CAD, electronics, wearables. |
-| **Güvenlik · Security** | Privacy; offence, defence and OSINT; CTFs and hands-on labs; certification and career. |
-| **Bilim & Matematik · Science & Mathematics** | Science and academia, mathematics, quantum. |
-| **Ekonomi & Finans · Economics & Finance** | Economic data and research; markets, valuation and crypto. |
-| **Tasarım & Medya · Design & Media** | UI design, colour and type; icons, photos and illustration; media editing, files and diagrams; architecture. |
-| **Öğrenme & Başvuru · Learning & Reference** | Roadmaps and courses; practice and challenges; free books and long reads; cheat sheets and quick reference. |
-| **Geliştirici Araçları & Keşif · Dev Tools & Discovery** | Editors, IDEs and terminals; online playgrounds; converters and checkers; everyday tools; open source; lists and discovery. |
-| **Açık Erişim & Korsan · Open Access & Piracy** | Legal open access and archives, kept apart from piracy meta-hubs and tooling. |
+| **Software** | Languages; C, C++ and Rust; Java and the JVM; web; CSS and UI kits; backend, API and system design; mobile and desktop; databases; testing; games. |
+| **Data & AI** | Models and assistants, agents and infrastructure, RAG and vectors, applied tools, generative media; data science and ML; data engineering. |
+| **Infrastructure & Systems** | DevOps, networking, self-hosting and media servers, hardware and CAD, electronics, wearables. |
+| **Security** | Privacy; offence, defence and OSINT; CTFs and hands-on labs; certification and career. |
+| **Science & Mathematics** | Science and academia, mathematics, quantum. |
+| **Economics & Finance** | Economic data and research; markets, valuation and crypto. |
+| **Design & Media** | UI design, colour and type; icons, photos and illustration; media editing, files and diagrams; architecture. |
+| **Learning & Reference** | Roadmaps and courses; practice and challenges; free books and long reads; cheat sheets and quick reference. |
+| **Dev Tools & Discovery** | Editors, IDEs and terminals; online playgrounds; converters and checkers; everyday tools; open source; lists and discovery. |
+| **Open Access & Piracy** | Legal open access and archives, kept apart from piracy meta-hubs and tooling. |
 
 The design is an index card: ink on cool paper, and one vermilion used only as
 a mark — entry numbers, the area numerals, where you are, where to start, and
