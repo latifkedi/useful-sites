@@ -1295,7 +1295,7 @@ YZ = {
                'narrowing tool permissions and stripping personal data are a must.'),
               ('İstem enjeksiyonu, jailbreak, veri sızıntısı, korkuluk çatıları, kişisel veri ayıklama, OWASP LLM Top 10',
                'Prompt injection, jailbreaks, data leakage, guardrail frameworks, PII redaction, OWASP LLM Top 10'),
-              ['github.com/fonduai/awesome-prompt-injection', 'guardrailsai.com', 'github.com/nvidia/nemo-guardrails',
+              ['github.com/fonduai/awesome-prompt-injection', 'guardrailsai.com/hub', 'github.com/nvidia/nemo-guardrails',
                'microsoft.github.io/presidio', 'lakera.ai', 'promptfoo.dev',
                ('resmi', 'OWASP Top 10 for LLM Applications', 'https://genai.owasp.org/llm-top-10/'),
                ('pratik', 'Gandalf (Lakera)', 'https://gandalf.lakera.ai/')]),
