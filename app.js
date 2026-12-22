@@ -438,7 +438,7 @@ function readURL(){
   var p = new URLSearchParams(location.search);
   /* Bozuk yuzde kodlamasi (%E0%A4%A) cozulunce yerine U+FFFD geliyor: kutuda
      "?" gibi gorunmesin, adres de checkURL ile temizleniyor. */
-  q          = (p.get("q") || "").replace(/�/g, "").trim();
+  q          = Search.clip((p.get("q") || "").replace(/�/g, "").trim());
   activeCat  = p.get("cat") || null;
   sortBy     = p.get("sort") || "cat";
   activeTags = (p.get("tag") || "").split(",").filter(Boolean);
@@ -1455,7 +1455,7 @@ var typeTimer;
 $("#q").addEventListener("input", function(e){
   /* Aciklama dizini bos zamana birakildi; yazmaya baslandiysa beklenmiyor. */
   indexDescs();
-  q = e.target.value.trim(); single = null; recent = false; cmpKeys = []; pages = {}; render();
+  q = Search.clip(e.target.value.trim()); single = null; recent = false; cmpKeys = []; pages = {}; render();
   clearTimeout(typeTimer);
   typeTimer = setTimeout(function(){ writeURL(false) }, 400);   /* do not pollute the history stack */
 });

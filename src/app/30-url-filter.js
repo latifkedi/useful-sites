@@ -37,7 +37,7 @@ function readURL(){
   var p = new URLSearchParams(location.search);
   /* Bozuk yuzde kodlamasi (%E0%A4%A) cozulunce yerine U+FFFD geliyor: kutuda
      "?" gibi gorunmesin, adres de checkURL ile temizleniyor. */
-  q          = (p.get("q") || "").replace(/�/g, "").trim();
+  q          = Search.clip((p.get("q") || "").replace(/�/g, "").trim());
   activeCat  = p.get("cat") || null;
   sortBy     = p.get("sort") || "cat";
   activeTags = (p.get("tag") || "").split(",").filter(Boolean);

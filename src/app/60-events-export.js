@@ -3,7 +3,7 @@ var typeTimer;
 $("#q").addEventListener("input", function(e){
   /* Aciklama dizini bos zamana birakildi; yazmaya baslandiysa beklenmiyor. */
   indexDescs();
-  q = e.target.value.trim(); single = null; recent = false; cmpKeys = []; pages = {}; render();
+  q = Search.clip(e.target.value.trim()); single = null; recent = false; cmpKeys = []; pages = {}; render();
   clearTimeout(typeTimer);
   typeTimer = setTimeout(function(){ writeURL(false) }, 400);   /* do not pollute the history stack */
 });

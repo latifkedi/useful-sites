@@ -46,5 +46,14 @@
   {"q": "kubernets", "must": ["Kubernetes", "Awesome Kubernetes"]},
   {"q": "postgress", "suggest": "postgres"},
   {"q": "güvenlik", "shortcut": "f:guvenlikalan"},
-  {"q": "veritabanı", "shortcut": "c:veritabani"}
+  {"q": "veritabanı", "shortcut": "c:veritabani"},
+  {"q": "C#", "must": ["C#", ".NET Fiddle"], "top": ["C#"], "not": ["C Programming Tutorial"], "max": 30},
+  {"q": "C++", "must": ["cppreference"], "not": ["C#"], "max": 60, "shortcut": "c:c_rust"},
+  {"q": ".net", "must": [".NET Fiddle"], "not": ["Netlify", "Cisco Networking Academy"], "max": 30},
+  {"q": "ekran kaydı", "must": ["ShareX"]},
+  {"q": "veritabanında", "must": ["SQLite"]},
+  {"q": "python'da", "must": ["A Byte of Python"]},
+  {"q": "how to learn python", "must": ["Learn Python"], "top": ["Learn Python"]},
+  {"q": "best vpn", "must": ["Mullvad VPN"]},
+  {"q": "en iyi şifre yöneticisi", "must": ["Bitwarden", "KeePass"]}
 ]

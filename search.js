@@ -41,6 +41,41 @@ var Search = (function(){
   var SPLIT = new RegExp("[" + SEPS + "]+"), SEP = new RegExp("^[" + SEPS + "]$");
   function words(s){ return String(s).split(SPLIT).filter(Boolean) }
   function isSep(c){ return SEP.test(c) }
+  /* C#, C++, F#, .NET: noktalama ayirici oldugu icin "C#" ile "C++" ayni "c"
+     aramasina dusuyordu. Bu kisa liste bolmeden once tek bir kelimeye
+     cevriliyor: sorguda ve kaydin adinda yerine, kaydin metninde ek olarak
+     (alan adina ve baslik adina degil: "example.net" .NET demek degil). */
+  var TECH = {"c++": "cplusplus", "c#": "csharp", "f#": "fsharp", ".net": "dotnet"};
+  var TECHRE = /(^|[^a-z0-9])(asp|vb)?(c\+\+|[cf]#|\.net)(?![a-z0-9]*[+#]|[a-z])/g;
+  var RAW = {};
+  Object.keys(TECH).forEach(function(k){ RAW[TECH[k]] = k });
+  function tech(f){
+    return f.replace(TECHRE, function(m, pre, lead, t){
+      if(lead && t !== ".net") return m;
+      return pre + (lead ? lead + " " : "") + TECH[t];
+    }).replace(/(cplusplus|csharp|fsharp|dotnet)(?=\d)/g, "$1 ");   /* C++11 */
+  }
+  /* Unlu dusmesi: kayit -> kaydi, metin -> metni, resim -> resmini. Ek almis
+     bicimler kokun kendisi olarak da dizine giriyor; "kaydirma" ve "resmi"
+     (resmi belgeler) ayri kelimeler, disarida. */
+  var DROP = [[/^kayd(?:a|i(?:[mn][a-z]*)?)$/, "kayit"], [/^metn(?:e|i(?:[mn][a-z]*)?)$/, "metin"],
+              [/^resm(?:e|i[mn][a-z]*)$/, "resim"]];
+  function root(w){
+    for(var i=0;i<DROP.length;i++) if(DROP[i][0].test(w)) return DROP[i][1];
+    return "";
+  }
+  /* Dizine giren ek kelimeler; f katlanmis ad, etiket ve aciklama. */
+  function extras(f){
+    var out = [], m;
+    if(/[#+]|\.net/.test(f)) while((m = TECHRE.exec(f))) out.push(m[2] && m[3] !== ".net" ? "" : TECH[m[3]]);
+    if(f.indexOf("node.js") >= 0) out.push("nodejs");
+    (f.match(/(?:kayd|metn|resm)[a-z]+/g) || []).forEach(function(w){ out.push(root(w)) });
+    return out.filter(Boolean).join(" ");
+  }
+  /* Kesme isaretinden sonraki Turkce hal eki: "python'da" -> "python". */
+  var CASE = /([a-z0-9])['\u2019](?:[yn]?[iuae]n?|n[iu]n|[dt][ae]n?|[dt][ae]ki|y?l[ae])(?![a-z0-9])/g;
+  function qwords(q){ return words(tech(fold(q || "")).replace(CASE, "$1")) }
+
   /* " a b c ": tekil kelimeler, iki yaninda bosluk. " "+w+" " tam kelime,
      " "+w kelime basi sinamasi oluyor; ikisi de duz indexOf. */
   /* Set: kayit basina bir Object.create(null) sozlugu kurmaktan 3 kat hizli. */
@@ -52,8 +87,13 @@ var Search = (function(){
      olarak araniyor, yani kirpmak bugun bulunan hicbir sonucu kaybettirmiyor. */
   var SUFFIXES = ["lerinden","larindan","lerinde","larinda","lerini","larini",
                   "leri","lari","ler","lar","sini","si","su"];
+  /* Bulunma ve ayrilma eki ("veritabaninda"): Ingilizce kelimeleri
+     ("linda") kirpmasin diye geriye en az 5 harf kalmali. */
+  var LOCATIVE = /^(.{5,}?)(?:s?[iu]n[dt][ae]n?|l[ae]r[dt][ae]n?)$/;
   function stem(t){
     if(t.length < 5) return t;
+    var loc = LOCATIVE.exec(t);
+    if(loc) return loc[1];
     for(var i=0;i<SUFFIXES.length;i++){
       var x = SUFFIXES[i];
       if(t.length - x.length >= 3 && t.slice(-x.length) === x) return t.slice(0, -x.length);
@@ -93,7 +133,7 @@ var Search = (function(){
      kelimeleri imleci, VN/VD/VI yarim oneri sozlugu ve imleci. */
   var WP = null, WI = 0, WJ = 0, VN = null, VD = null, VI = 0;
 
-  function label(s){ return words(fold(s || "")).join(" ") }
+  function label(s){ return words(tech(fold(s || ""))).join(" ") }
   function shortLbl(s){ return String(s || "").replace(/^\S{1,3} · /, "") }
   function tagText(d){
     return (d.tags || []).map(function(t){ var l = TAGL[t]; return l ? t+" "+l[0]+" "+l[1] : t }).join(" ");
@@ -112,8 +152,9 @@ var Search = (function(){
   function prep(d){
     if(d._s !== null && d._s !== undefined) return;
     var c = CATL[d.cat] || {}, a = AREA[d.cat] || {};
-    d._n = fold(d.name);
-    d._s = fold([d.name, tagText(d), d._h, c.tr, c.en, a.tr, a.en, d._xt].filter(Boolean).join(" "));
+    var own = fold([d.name, tagText(d), d._xt].filter(Boolean).join(" ")), ex = extras(own);
+    d._n = tech(fold(d.name));
+    d._s = own + " " + fold([d._h, c.tr, c.en, a.tr, a.en].filter(Boolean).join(" ")) + (ex ? " " + ex : "");
   }
   function wn(d){ prep(d); return d._wn || (d._wn = wordStr(words(d._n))) }
   function wt(d){
@@ -134,7 +175,7 @@ var Search = (function(){
                   labels: [label(c[1]), label(c[2]), label(shortLbl(c[1])), label(shortLbl(c[2]))]});
     });
     SYNG = (o.synonyms || []).map(function(g){
-      return g.map(function(p){ return words(fold(p)) }).filter(function(w){ return w.length });
+      return g.map(function(p){ return words(tech(fold(p))) }).filter(function(w){ return w.length });
     });
     SYNG.forEach(function(g, gi){ g.forEach(function(w){ SYN.push({w: w, g: gi}) }) });
     SYN.sort(function(a, b){ return b.w.length - a.w.length });
@@ -218,6 +259,7 @@ var Search = (function(){
   function term(t, start){
     var st = stem(t), w = {t: t, st: st, sp: " " + st, wh: " " + t + " "};
     if(start) w.start = true;
+    if(RAW[t]) w.mk = [RAW[t], "start"];   /* hl(): ekranda "C#" yaziyor */
     return w;
   }
 
@@ -237,10 +279,26 @@ var Search = (function(){
     return null;
   }
 
+  /* Sonuc yoksa ya da bir taneyse soru kaliplari ("how to", "the best",
+     "en iyi", "nasil") atilip yeniden deneniyor. Tek sonuc tam o adi tasiyan
+     kayitsa ("The Async Book") sorgu zaten buldugunu buldu. */
+  var STOP = {};
+  ("how to the best a an for of in on with what which is are do i my and or good top " +
+   "en iyi nasil icin ile ve bir nedir hangi hangisi ne").split(" ").forEach(function(w){ STOP[w] = 1 });
+  function parse(q){
+    var qws = qwords(q), p = parseWords(qws);
+    if(qws.length < 2) return p;
+    var key = qws.filter(function(w){ return STOP[w] !== 1 });
+    if(!key.length || key.length === qws.length) return p;
+    for(var i=0, n=0, only=null;i<RECS.length;i++) if(match(RECS[i], p)){ only = RECS[i]; if(++n > 1) return p }
+    if(only && words(only._n).join(" ") === qws.join(" ")) return p;
+    var r = parseWords(key);
+    return countAll(r) > n ? r : p;
+  }
   /* Sorgu -> kavramlar. Her kavramin en az bir secenegi eslesmeli (VE);
      secenekler yazildigi hali, esanlamlilar ve bitisik okuma. */
-  function parse(q){
-    var qws = words(fold(q || "")), out = [], i = 0;
+  function parseWords(qws){
+    var out = [], i = 0;
     while(i < qws.length){
       var e = synAt(qws, i);
       if(e){
@@ -256,7 +314,9 @@ var Search = (function(){
                                {ws: [term(qws[i] + qws[i+1])], syn: false}]});
         i += 2; continue;
       }
-      out.push({n: 1, alts: [{ws: [term(qws[i])], syn: false}]});
+      var rt = root(qws[i]), one = term(rt || qws[i]);
+      if(rt) one.mk = [qws[i], "word"];
+      out.push({n: 1, alts: [{ws: [one], syn: false}]});
       i++;
     }
     return out;
@@ -337,6 +397,7 @@ var Search = (function(){
     p.forEach(function(c){ c.alts.forEach(function(a){
       if(a.syn) return;
       a.ws.forEach(function(w){
+        if(w.mk) add(w.mk[0], w.mk[1]);
         if(w.t.length <= 2){ add(w.t, "word"); return }
         add(w.t, "any");
         if(w.st !== w.t) add(w.st, "start");
@@ -408,7 +469,7 @@ var Search = (function(){
     return best ? best.d : null;
   }
   function countAll(s){
-    var p = parse(s), n = 0;
+    var p = typeof s === "string" ? parse(s) : s, n = 0;
     for(var i=0;i<RECS.length;i++) if(match(RECS[i], p)) n++;
     return n;
   }
@@ -449,7 +510,7 @@ var Search = (function(){
       var s = SHORT[i];
       for(var j=0;j<s.labels.length;j++){
         var l = s.labels[j];
-        if(l && (l === f || (f.length >= 4 && l.indexOf(f) === 0))){ out.push({kind: s.kind, key: s.key}); break }
+        if(l && (l === f || (f.length >= 4 && l.indexOf(f) === 0) || (RAW[f] && (" "+l+" ").indexOf(" "+f+" ") >= 0))){ out.push({kind: s.kind, key: s.key}); break }
       }
     }
     return out;
@@ -471,7 +532,12 @@ var Search = (function(){
   }
 
   init({});
-  return {fold: fold, host: host, words: words, isSep: isSep, stem: stem, osa: osa, cmp: cmp, term: term, init: init, index: index,
+  /* Kutuya yapistirilan 7000 karakter her cizimde yeniden taraniyordu
+     (824 ms). Yarim kalan bir vekil cift (emoji) atiliyor. */
+  var Q_MAX = 200;
+  function clip(q){ q = String(q); return q.length > Q_MAX ? q.slice(0, Q_MAX).replace(/[\ud800-\udbff]$/, "") : q }
+
+  return {clip: clip, fold: fold, host: host, words: words, isSep: isSep, stem: stem, osa: osa, cmp: cmp, term: term, init: init, index: index,
           parse: parse, match: match, score: score, rank: rank, marks: marks,
           suggest: suggest, shortcuts: shortcuts, warm: warm};
 })();
