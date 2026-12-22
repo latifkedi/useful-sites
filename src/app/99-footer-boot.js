@@ -161,6 +161,9 @@ needDesc(lang, function(){
   render(); liveReady = true; takeGo(); checkURL();
   idle(function(){ indexDescs(); warmLayout(); warmSearch() });
 });
+/* Suzgec satiri genislige gore cip gizliyor: genislik ya da yazi tipi degisince yeniden. */
+addEventListener("resize", fitRow);
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(fitRow);
 /* Tekrar ziyaretlerde anlik acilis ve cevrimdisi okuma (sw.js). Yukleme
    bittikten sonra: ilk acilisla ag ve islemci icin yarismasin. */
 if("serviceWorker" in navigator){

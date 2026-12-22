@@ -1169,9 +1169,22 @@ function quickHTML(L, on){
     if(on) return '<button class="chip on qf" type="button" '+at+' aria-label="'+esc(L.remove(lbl))+'">'+
                   esc(lbl)+'<span class="x" aria-hidden="true">✕</span></button>';
     var c = shown.filter(function(d){ return (d.tags||[]).indexOf(t) >= 0 }).length;
-    return c ? '<button class="chip qf" type="button" '+at+' aria-pressed="false">'+esc(lbl)+
+    return c ? '<button class="chip qf" type="button" '+at+' data-c="'+c+'" aria-pressed="false">'+esc(lbl)+
                ' <span class="c">'+fmtN(c)+'</span></button>' : "";
   }).join("");
+}
+
+/* Genis ekranda sayi ve siralama ciplerle ayni satirda kalsin: sigmayinca en
+   az sonuclu oneri gizleniyor (Suz panelinde hepsi var). Telefonda serit zaten
+   yana kayiyor, orada hicbiri gizlenmez. */
+function fitRow(){
+  var sp = document.querySelector(".tb .sp"); if(!sp) return;
+  var chips = [].slice.call(document.querySelectorAll(".tb .qf[data-c]"));
+  chips.forEach(function(b){ b.hidden = false });
+  if(matchMedia("(max-width:720px)").matches) return;
+  chips.sort(function(a, b){ return a.dataset.c - b.dataset.c });
+  function mid(n){ var r = n.getBoundingClientRect(); return r.top + r.height / 2 }
+  while(chips.length && mid(sp) - mid($("#filtb")) > 4) chips.shift().hidden = true;
 }
 
 function tbHTML(L, n, total){
@@ -1394,8 +1407,10 @@ function singleHTML(L, d){
   '</div>';
 }
 
-/* Karsilastirma (?cmp=a,b,c): dizinin kendi alanlari yan yana. Ilk sutun
-   (satir adlari) telefonda yapisik, kayit sutunlari yatay kaydirmada yerine oturuyor. */
+/* Karsilastirma (?cmp=a,b,c): dizinin kendi alanlari yan yana. Telefonda satir
+   adi kendi satirinda, hucrelerin ustunde ve yapisik; iki kayit yan yana sigiyor,
+   ucuncusu yana kaydirinca yerine oturuyor. CSS orada tr'yi grid yaptigi icin
+   tablo rolleri acikca yazili. */
 var PRICE = ["ücretsiz", "freemium", "ücretli"];
 function cmpHTML(L){
   var rows = cmpKeys.map(function(k){ return KEYIDX[k] });
@@ -1417,17 +1432,20 @@ function cmpHTML(L){
       return esc((d.tags||[]).filter(function(t){ return PRICE.indexOf(t) < 0 }).map(tagLabel).join(", ")) || none }],
     [R.vs, vsCell]
   ];
+  /* Hicbir kayitta bilgisi olmayan satir cizilmiyor. */
+  line = line.map(function(r){ return [r[0], rows.map(r[1])] }).filter(function(r){
+    return r[1].some(function(c){ return c !== none }) });
   return '<div class="cmppage">'+crumbHTML(L)+'<h1 class="ph">'+esc(L.cmpHead)+'</h1>'+
     (rows.length < 2 ? '<p class="lede">'+esc(L.cmpOne)+'</p>' : '')+
-    '<div class="cmpwrap" role="region" aria-labelledby="cmpcap" tabindex="0"><table class="cmp">'+
+    '<div class="cmpwrap" role="region" aria-labelledby="cmpcap" tabindex="0"><table class="cmp n'+rows.length+'" role="table">'+
     '<caption id="cmpcap" class="vh">'+esc(L.cmpHead)+'</caption>'+
-    '<thead><tr><td></td>'+rows.map(function(d){
-      return '<th scope="col"><a href="?e='+encodeURIComponent(d._k)+'" data-perma="'+esc(d._k)+'">'+esc(d.name)+'</a>'+
+    '<thead role="rowgroup"><tr role="row"><td></td>'+rows.map(function(d){
+      return '<th scope="col" role="columnheader"><a href="?e='+encodeURIComponent(d._k)+'" data-perma="'+esc(d._k)+'">'+esc(d.name)+'</a>'+
              '<span class="host">'+esc(d._h)+'</span>'+
              '<button class="lnk" type="button" data-cmpoff="'+esc(d._k)+'" aria-label="'+esc(L.cmpOff(d.name))+'">✕</button></th>';
-    }).join("")+'</tr></thead><tbody>'+
+    }).join("")+'</tr></thead><tbody role="rowgroup">'+
     line.map(function(r){
-      return '<tr><th scope="row">'+esc(r[0])+'</th>'+rows.map(function(d){ return '<td>'+r[1](d)+'</td>' }).join("")+'</tr>';
+      return '<tr role="row"><th scope="row" role="rowheader">'+esc(r[0])+'</th>'+r[1].map(function(c){ return '<td role="cell">'+c+'</td>' }).join("")+'</tr>';
     }).join("")+'</tbody></table></div></div>';
 }
 
@@ -1538,7 +1556,7 @@ function render(){
   var el = document.activeElement, back = focusSel(el), key = false;
   try{ key = !!back && el.matches(":focus-visible") }catch(e){}
   resultText = "";
-  renderView(); syncFilt();
+  renderView(); fitRow(); syncFilt();
   var was = viewWas;
   viewWas = viewKey();
   if(!liveReady) return;
@@ -2605,6 +2623,9 @@ needDesc(lang, function(){
   render(); liveReady = true; takeGo(); checkURL();
   idle(function(){ indexDescs(); warmLayout(); warmSearch() });
 });
+/* Suzgec satiri genislige gore cip gizliyor: genislik ya da yazi tipi degisince yeniden. */
+addEventListener("resize", fitRow);
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(fitRow);
 /* Tekrar ziyaretlerde anlik acilis ve cevrimdisi okuma (sw.js). Yukleme
    bittikten sonra: ilk acilisla ag ve islemci icin yarismasin. */
 if("serviceWorker" in navigator){
