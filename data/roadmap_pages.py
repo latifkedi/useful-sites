@@ -56,12 +56,7 @@ TX = {
     },
 }
 
-# One script, from the site itself; everything else stays as strict as the
-# other static pages.
-CSP_OLD = "default-src 'none'; style-src 'self';"
-CSP_NEW = "default-src 'none'; script-src 'self'; style-src 'self';"
-
-PAGE = emit.HEAD.replace(CSP_OLD, CSP_NEW) + """<main class="catpage rmpage" data-rm="{slug}">
+PAGE = emit.HEAD + """<main class="catpage rmpage" data-rm="{slug}">
 <p class="crumb"><a href="{hub}">{hub_name}</a><b>/</b><a href="index.html">{head}</a></p>
 <h1 class="ph">{h1}</h1>
 <p class="lede">{intro}</p>

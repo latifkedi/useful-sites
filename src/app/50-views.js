@@ -657,7 +657,7 @@ function renderView(){
             : listKeys ? L.shared : savedView ? L.saved
             : onlyPicks && !activeTags.length && !activeSrc ? L.hStart : L.all);
   $("#skipr").hidden = !$("#list .rec");
-  announce(q ? L.results(q, shown.length) : L.count(shown.length, data.length));
+  resultText = q ? L.results(q, shown.length) : L.count(shown.length, data.length);
 }
 /* Arama ve suzgec sonucu ekranda gorunuyor; ekran okuyucuya ise kimse
    soylemiyordu. Canli bolge yalnizca ilk cizimden sonra, sonuc sayisi
@@ -670,7 +670,55 @@ function announce(text){
 }
 /* Sekme basligi gorunumu soyluyor: "Squoosh — Useful Sites", "“regex” — Useful Sites". */
 function setTitle(L, s){ document.title = s ? s + " — " + L.title : L.title }
-function render(){ renderView(); syncFilt(); }
+
+/* ------------------------------------------------------------ odak ve duyuru
+   Her cizim #list ve #nav'i bastan yaziyor; tiklanan denetim yok olunca odak
+   BODY'ye dusuyor, klavye ve ekran okuyucu sayfanin basina donuyordu. Tek
+   kural: ayni gorunumde odak ayni denetime geri verilir; gorunum degistiyse
+   odak icerige gecer ve yeni baslik okunur. Yazarken (#q) odaga dokunulmaz. */
+var resultText = "", viewWas = null;
+function viewKey(){
+  return single ? "e:" + single : recent ? "new" : cmpKeys.length ? "cmp"
+    : activeCat ? "cat:" + activeCat : calmView() ? (activeField ? "f:" + activeField : "home")
+    : savedView ? "saved" : listKeys ? "shared" : "list";
+}
+var FOCUS_AT = ["pg","save","cmp","cmpoff","tag","src","free","pick","clrf","q","qf","cat","field","perma","rel","vs","wide",
+                "home","all","recent","go","share","saveall","near","olang","suggest","rand"];
+/* Cizimden once: odaktaki ogenin yeniden bulunabilecegi seciciler, dardan
+   genise (ayni kaydin ayni dugmesi, yoksa sayfadaki ilk benzeri). */
+function focusSel(el){
+  var box = el && el.closest && el.closest("#list,#nav,#tray");
+  if(!box || el === box) return null;
+  if(el.id) return ["#" + el.id];
+  var at = FOCUS_AT.filter(function(a){ return el.hasAttribute("data-" + a) })[0];
+  if(!at) return [];
+  var quote = function(v){ return '"' + String(v).replace(/["\\]/g, "\\$&") + '"' };
+  var own = "[data-" + at + "=" + quote(el.getAttribute("data-" + at)) + "]", rec = el.closest(".rec");
+  return (rec ? ["#list .rec[data-k=" + quote(rec.dataset.k) + "] " + own] : []).concat("#" + box.id + " " + own);
+}
+function focusTo(sels, show){
+  for(var i=0;i<sels.length;i++){
+    var n = document.querySelector(sels[i]);
+    if(n && n.getClientRects().length){ n.focus({preventScroll: !show}); if(document.activeElement === n) return }
+  }
+}
+function render(){
+  var el = document.activeElement, back = focusSel(el), key = false;
+  try{ key = !!back && el.matches(":focus-visible") }catch(e){}
+  resultText = "";
+  renderView(); syncFilt();
+  var was = viewWas;
+  viewWas = viewKey();
+  if(!liveReady) return;
+  if(was !== viewWas && el !== $("#q")){
+    focusTo(["#list"]);
+    var h = document.querySelector("#list h1") || $("#hero");
+    say([h ? h.textContent.trim() : "", q ? "" : resultText].filter(Boolean).join(". "));
+    return;
+  }
+  if(back) focusTo(back.concat("#filtb", "#list"), key);
+  if(resultText) announce(resultText);
+}
 
 function update(push){ writeURL(push); render(); }
 function resetView(){

@@ -99,6 +99,16 @@
       d.scrollIntoView({ block: "start" });
     }
   }
+  /* Kagitta kapali konu olmaz: baski suresince hepsi acik, sonra eski hali. */
+  var closed = [];
+  window.addEventListener("beforeprint", function () {
+    closed = topics.filter(function (d) { return !d.open; });
+    closed.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener("afterprint", function () {
+    closed.forEach(function (d) { d.open = false; });
+    closed = [];
+  });
   paint();
   follow();
   window.addEventListener("hashchange", follow);

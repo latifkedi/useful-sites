@@ -566,6 +566,13 @@ def main():
             kotu.append(os.path.relpath(p, ROOT))
     check(sayfalar and not kotu, 'static pages link style.css, allow only self styles, carry no inline style'
           + (' -- %s' % kotu[:3] if kotu else ''))
+    tema_v = hashlib.sha1(io.open(os.path.join(ROOT, 'tema.js'), 'rb').read()).hexdigest()[:8]
+    kotu = [os.path.relpath(p, ROOT) for p in sayfalar
+            for t in [io.open(p, encoding='utf-8').read()]
+            if not p.replace(os.sep, '/').endswith('k/en/index.html')
+            and not ("script-src 'self';" in t and 0 < t.find('tema.js?v=%s"></script>' % tema_v) < t.find('style.css?v='))]
+    check(not kotu, 'static pages load the current tema.js, the app\'s theme choice, before their styles'
+          + (' -- %s' % kotu[:3] if kotu else ''))
     # The pre-rendered homepage must describe the same fields app.js would draw,
     # and its strings must still be the ones app.js uses (they are copies).
     on = ix[ix.index('<main id="list"'):ix.index('</main>')]

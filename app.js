@@ -144,6 +144,7 @@ var T = {
     otherLang:"İngilizce açıklamalarda da ara",
     suggest:function(x){ return "“"+x+"” için bir site öner" },
     visit:"Siteyi aç ↗", another:"Başka bir rastgele kayıt",
+    oneKey:"Tek tuşlu kısayollar açık (/, r, j, k, ?)",
     palLabel:"Komut paleti", palPh:"Bir kayda, başlığa ya da komuta git…", palNone:"Eşleşen yok",
     gAct:"Komutlar", gField:"Alanlar", gCat:"Başlıklar", gRec:"Kayıtlar",
     aRand:"Rastgele kayıt", aHome:"Fihrist (giriş)", aKeys:"Klavye kısayolları",
@@ -265,6 +266,7 @@ var T = {
     otherLang:"Search the Turkish descriptions too",
     suggest:function(x){ return "Suggest a site for “"+x+"”" },
     visit:"Open the site ↗", another:"Another random entry",
+    oneKey:"Single-key shortcuts on (/, r, j, k, ?)",
     palLabel:"Command palette", palPh:"Jump to an entry, heading or action…", palNone:"Nothing matches",
     gAct:"Actions", gField:"Areas", gCat:"Headings", gRec:"Entries",
     aRand:"Random entry", aHome:"Index (home)", aKeys:"Keyboard shortcuts",
@@ -690,8 +692,9 @@ function itemHTML(d, n, o){
      ucretli ve freemium farki gosteriyor. Suzgecte duruyor. */
   var tags = (d.tags||[]).filter(function(t){ return t !== "ücretsiz" }).sort(function(a, b){
     return (TAG_KIND[a] ? TAG_KIND[a] === "tp" ? 0 : 1 : 2) - (TAG_KIND[b] ? TAG_KIND[b] === "tp" ? 0 : 1 : 2);
-  }).map(function(t){
-    return '<span data-tag="'+esc(t)+'"'+(TAG_KIND[t] ? ' class="'+TAG_KIND[t]+'"' : '')+'>'+esc(tagLabel(t))+'</span>' }).join("");
+  }).map(function(t, i){
+    return '<a href="?tag='+encodeURIComponent(t)+'" data-tag="'+esc(t)+'"'+(TAG_KIND[t] ? ' class="'+TAG_KIND[t]+'"' : '')+
+           (activeTags.indexOf(t) >= 0 ? ' aria-current="true"' : '')+(i ? ' tabindex="-1"' : '')+'>'+esc(tagLabel(t))+'</a>' }).join("");
   /* Benzerleri tek bir Tab duragi: ilki sirada, digerlerine ok tuslariyla
      (roving tabindex, 60-events). */
   var nrel = 0;
@@ -814,13 +817,14 @@ function toggleCmp(k){
   cmpPick.push(k);
   return true;
 }
-function paintTray(){
+/* full: dorduncu secildi; neden eklenmedigi tepside yaziyor. */
+function paintTray(full){
   var t = $("#tray"), L = T[lang];
   if(!t) return;
   var show = cmpPick.length && !cmpKeys.length;
   t.hidden = !show;
   if(!show){ t.innerHTML = ""; return }
-  t.innerHTML = '<a class="btn primary" href="?cmp='+cmpPick.map(encodeURIComponent).join(",")+'" data-cmpgo="1">'+
+  t.innerHTML = (full ? '<span class="tray-m">'+esc(L.cmpMax)+'</span>' : '')+'<a class="btn primary" href="?cmp='+cmpPick.map(encodeURIComponent).join(",")+'" data-cmpgo="1">'+
       esc(L.cmpGo(cmpPick.length))+'</a>'+
     '<button class="btn" type="button" data-cmpclear="1">'+esc(L.cmpClear)+'</button>';
 }
@@ -1485,7 +1489,7 @@ function renderView(){
             : listKeys ? L.shared : savedView ? L.saved
             : onlyPicks && !activeTags.length && !activeSrc ? L.hStart : L.all);
   $("#skipr").hidden = !$("#list .rec");
-  announce(q ? L.results(q, shown.length) : L.count(shown.length, data.length));
+  resultText = q ? L.results(q, shown.length) : L.count(shown.length, data.length);
 }
 /* Arama ve suzgec sonucu ekranda gorunuyor; ekran okuyucuya ise kimse
    soylemiyordu. Canli bolge yalnizca ilk cizimden sonra, sonuc sayisi
@@ -1498,7 +1502,55 @@ function announce(text){
 }
 /* Sekme basligi gorunumu soyluyor: "Squoosh — Useful Sites", "“regex” — Useful Sites". */
 function setTitle(L, s){ document.title = s ? s + " — " + L.title : L.title }
-function render(){ renderView(); syncFilt(); }
+
+/* ------------------------------------------------------------ odak ve duyuru
+   Her cizim #list ve #nav'i bastan yaziyor; tiklanan denetim yok olunca odak
+   BODY'ye dusuyor, klavye ve ekran okuyucu sayfanin basina donuyordu. Tek
+   kural: ayni gorunumde odak ayni denetime geri verilir; gorunum degistiyse
+   odak icerige gecer ve yeni baslik okunur. Yazarken (#q) odaga dokunulmaz. */
+var resultText = "", viewWas = null;
+function viewKey(){
+  return single ? "e:" + single : recent ? "new" : cmpKeys.length ? "cmp"
+    : activeCat ? "cat:" + activeCat : calmView() ? (activeField ? "f:" + activeField : "home")
+    : savedView ? "saved" : listKeys ? "shared" : "list";
+}
+var FOCUS_AT = ["pg","save","cmp","cmpoff","tag","src","free","pick","clrf","q","qf","cat","field","perma","rel","vs","wide",
+                "home","all","recent","go","share","saveall","near","olang","suggest","rand"];
+/* Cizimden once: odaktaki ogenin yeniden bulunabilecegi seciciler, dardan
+   genise (ayni kaydin ayni dugmesi, yoksa sayfadaki ilk benzeri). */
+function focusSel(el){
+  var box = el && el.closest && el.closest("#list,#nav,#tray");
+  if(!box || el === box) return null;
+  if(el.id) return ["#" + el.id];
+  var at = FOCUS_AT.filter(function(a){ return el.hasAttribute("data-" + a) })[0];
+  if(!at) return [];
+  var quote = function(v){ return '"' + String(v).replace(/["\\]/g, "\\$&") + '"' };
+  var own = "[data-" + at + "=" + quote(el.getAttribute("data-" + at)) + "]", rec = el.closest(".rec");
+  return (rec ? ["#list .rec[data-k=" + quote(rec.dataset.k) + "] " + own] : []).concat("#" + box.id + " " + own);
+}
+function focusTo(sels, show){
+  for(var i=0;i<sels.length;i++){
+    var n = document.querySelector(sels[i]);
+    if(n && n.getClientRects().length){ n.focus({preventScroll: !show}); if(document.activeElement === n) return }
+  }
+}
+function render(){
+  var el = document.activeElement, back = focusSel(el), key = false;
+  try{ key = !!back && el.matches(":focus-visible") }catch(e){}
+  resultText = "";
+  renderView(); syncFilt();
+  var was = viewWas;
+  viewWas = viewKey();
+  if(!liveReady) return;
+  if(was !== viewWas && el !== $("#q")){
+    focusTo(["#list"]);
+    var h = document.querySelector("#list h1") || $("#hero");
+    say([h ? h.textContent.trim() : "", q ? "" : resultText].filter(Boolean).join(". "));
+    return;
+  }
+  if(back) focusTo(back.concat("#filtb", "#list"), key);
+  if(resultText) announce(resultText);
+}
 
 function update(push){ writeURL(push); render(); }
 function resetView(){
@@ -1550,12 +1602,7 @@ document.addEventListener("click", function(e){
     paintSavedBtn();
     say(on ? L0.save(d0.name) + " ✓" : L0.unsave(d0.name) + " ✓");
     /* Kayitli gorunumde cikarilan kart listeden dusuyor; baska yerde yerinde guncelleniyor ki odak kaybolmasin. */
-    if(savedView){
-      render();
-      var nx = $("#list .name") || $("#list");
-      if(nx){ if(!nx.hasAttribute("tabindex") && nx.id === "list") nx.setAttribute("tabindex", "-1"); nx.focus() }
-      return;
-    }
+    if(savedView){ render(); focusTo(["#list .name", "#list"], true); return }
     svb.setAttribute("aria-pressed", String(on));
     svb.title = on ? L0.unsave(d0.name) : L0.save(d0.name);
     svb.firstChild.textContent = on ? "★" : "☆";
@@ -1563,8 +1610,9 @@ document.addEventListener("click", function(e){
   }
   var cb = e.target.closest("[data-cmp]");
   if(cb){
-    if(toggleCmp(cb.dataset.cmp)) cb.setAttribute("aria-pressed", String(cmpPick.indexOf(cb.dataset.cmp) >= 0));
-    paintTray();
+    var took = toggleCmp(cb.dataset.cmp);
+    if(took) cb.setAttribute("aria-pressed", String(cmpPick.indexOf(cb.dataset.cmp) >= 0));
+    paintTray(!took);
     return;
   }
   if(e.target.closest("[data-cmpgo]")){
@@ -1576,7 +1624,7 @@ document.addEventListener("click", function(e){
   if(e.target.closest("[data-cmpclear]")){
     cmpPick = [];
     document.querySelectorAll("[data-cmp]").forEach(function(b){ b.setAttribute("aria-pressed", "false") });
-    paintTray();
+    paintTray(); focusTo(["#list"]);
     return;
   }
   var co = e.target.closest("[data-cmpoff]");
@@ -1611,8 +1659,7 @@ document.addEventListener("click", function(e){
   /* Arac cubugundaki "Suzgecleri temizle": sorgu ve baslik kaliyor, suzgecler gidiyor. */
   if(e.target.closest("[data-clrf]")){
     activeTags = []; activeSrc = null; hidePaid = false; onlyPicks = false; pages = {};
-    update(true);
-    var fb0 = $("#filtb"); if(fb0) fb0.focus();
+    update(true); focusTo(["#filtb"], true);
     return;
   }
   if(e.target.closest("#palb")){ hideMenu(); openPal(); return }
@@ -1642,7 +1689,7 @@ document.addEventListener("click", function(e){
      acsin (href'ler gercek adresler), uygulama araya girmesin. */
   var al = e.target.closest("a[href]");
   if(al && (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) &&
-     al.matches("[data-home],[data-recent],[data-all],[data-perma],[data-vs],[data-rel],[data-field],[data-cat],[data-q],[data-wide]")) return;
+     al.matches("[data-home],[data-recent],[data-all],[data-perma],[data-vs],[data-rel],[data-field],[data-cat],[data-q],[data-wide],[data-tag]")) return;
   if(e.target.closest("[data-wide]")){
     e.preventDefault();
     activeCat = null; activeField = null; pages = {}; update(true);
@@ -1653,7 +1700,7 @@ document.addEventListener("click", function(e){
   var ex = e.target.closest("[data-exp]");
   if(ex){ exportAs(ex.dataset.exp); return }
   var mr = e.target.closest("[data-more]");
-  if(mr){ var ld = mr.previousElementSibling; if(ld) ld.classList.add("open"); mr.remove(); return }
+  if(mr){ var ld = mr.previousElementSibling; if(ld){ ld.classList.add("open"); ld.tabIndex = -1; ld.focus({preventScroll: true}) } mr.remove(); return }
   var pg = e.target.closest("[data-pg]");
   if(pg){
     var parts = pg.dataset.pg.split(":");
@@ -1716,6 +1763,7 @@ document.addEventListener("click", function(e){
   }
   var tg = e.target.closest("[data-tag]");
   if(tg){
+    e.preventDefault();
     var t = tg.dataset.tag, i = activeTags.indexOf(t);
     if(t === "ücretsiz") hidePaid = !hidePaid;
     else if(i >= 0) activeTags.splice(i,1); else activeTags.push(t);
@@ -1783,9 +1831,9 @@ $("#skipr").addEventListener("click", function(e){
   e.preventDefault();
   first.focus();
 });
-/* Benzerleri (.rel) tek Tab duragi; aralarinda ok tuslariyla geziliyor. */
+/* Benzerleri (.rel) ve etiketler (.itags) birer Tab duragi; aralarinda ok tuslariyla geziliyor. */
 document.addEventListener("keydown", function(e){
-  var a = e.target.closest && e.target.closest(".rel a");
+  var a = e.target.closest && e.target.closest(".rel a, .itags a");
   if(!a || !/^Arrow(Left|Right|Up|Down)$/.test(e.key)) return;
   var all = Array.prototype.slice.call(a.parentNode.querySelectorAll("a"));
   var i = all.indexOf(a) + (/Right|Down/.test(e.key) ? 1 : -1);
@@ -1915,6 +1963,9 @@ function toggleTheme(){
 }
 function applyTheme(){
   document.documentElement.setAttribute("data-theme", theme === "dark" ? "dark" : "light");
+  /* Telefonda tarayici cubugu da kagidin renginde (--bg). */
+  var tc = document.querySelector('meta[name="theme-color"]');
+  if(tc) tc.content = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
 }
 $("#theme").addEventListener("click", function(){
   hideMenu(); toggleTheme();
@@ -1963,8 +2014,10 @@ document.addEventListener("keydown", function(e){
     return;
   }
   var typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
-  if(e.key === "/" && !typing){ e.preventDefault(); $("#q").focus() }
-  var plain = !typing && !e.ctrlKey && !e.metaKey && !e.altKey;
+  /* Tek tuslu kisayollar "?" penceresinden kapatilabiliyor (WCAG 2.1.4: sesle
+     yazanlar istemeden tetikliyor). Ctrl/Cmd+K ve Esc kaliyor. */
+  var plain = !typing && !e.ctrlKey && !e.metaKey && !e.altKey && store.get("keys") !== "off";
+  if(e.key === "/" && plain){ e.preventDefault(); $("#q").focus() }
   if(e.key === "r" && plain){ openRandom() }
   if(e.key === "?" && plain){ e.preventDefault(); openKeys() }
   if((e.key === "j" || e.key === "k") && plain){ e.preventDefault(); stepRec(e.key === "j" ? 1 : -1) }
@@ -2153,8 +2206,11 @@ function openKeys(){
   $("#kbh-list").innerHTML = L.keys.map(function(k){
     return '<dt>'+k[0].split(" · ").map(function(x){ return '<kbd>'+esc(x)+'</kbd>' }).join(" ")+'</dt><dd>'+esc(k[1])+'</dd>';
   }).join("");
+  $("#kbh-on-t").textContent = L.oneKey;
+  $("#kbh-on").checked = store.get("keys") !== "off";
   kbh.showModal(); $("#kbh-close").focus();
 }
+$("#kbh-on").addEventListener("change", function(){ store.set("keys", this.checked ? "on" : "off") });
 $("#kbh-close").addEventListener("click", function(){ kbh.close() });
 
 /* j/k: listedeki kayitlar arasinda, kaydin adina odaklanarak. */

@@ -98,8 +98,9 @@ function itemHTML(d, n, o){
      ucretli ve freemium farki gosteriyor. Suzgecte duruyor. */
   var tags = (d.tags||[]).filter(function(t){ return t !== "ücretsiz" }).sort(function(a, b){
     return (TAG_KIND[a] ? TAG_KIND[a] === "tp" ? 0 : 1 : 2) - (TAG_KIND[b] ? TAG_KIND[b] === "tp" ? 0 : 1 : 2);
-  }).map(function(t){
-    return '<span data-tag="'+esc(t)+'"'+(TAG_KIND[t] ? ' class="'+TAG_KIND[t]+'"' : '')+'>'+esc(tagLabel(t))+'</span>' }).join("");
+  }).map(function(t, i){
+    return '<a href="?tag='+encodeURIComponent(t)+'" data-tag="'+esc(t)+'"'+(TAG_KIND[t] ? ' class="'+TAG_KIND[t]+'"' : '')+
+           (activeTags.indexOf(t) >= 0 ? ' aria-current="true"' : '')+(i ? ' tabindex="-1"' : '')+'>'+esc(tagLabel(t))+'</a>' }).join("");
   /* Benzerleri tek bir Tab duragi: ilki sirada, digerlerine ok tuslariyla
      (roving tabindex, 60-events). */
   var nrel = 0;

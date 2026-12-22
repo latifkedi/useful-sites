@@ -66,7 +66,7 @@ HEAD = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>{title}</title>
 <meta name="description" content="{desc}">
@@ -88,6 +88,7 @@ HEAD = """<!doctype html>
 <link rel="alternate" hreflang="en" href="{alt_en}">
 <link rel="alternate" hreflang="x-default" href="{alt_x}">
 <script type="application/ld+json">{jsonld}</script>
+<script src="{tema}"></script>
 <link rel="stylesheet" href="{css}">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'><path d='M43 12A22 22 0 1 0 51 30' fill='none' stroke='%23b0301a' stroke-width='6' stroke-linecap='round'/></svg>">
 </head>
@@ -122,6 +123,13 @@ def _css_href(out_dir, L, sub=False):
     """sub: the page sits one folder below its language's root (k/yol/, k/en/tag/)."""
     h = hashlib.sha1(io.open(os.path.join(out_dir, 'style.css'), 'rb').read()).hexdigest()[:8]
     return ('../../' if L['dir'] else '../') + ('../' if sub else '') + 'style.css?v=' + h
+
+
+def _assets(out_dir, L, sub=False):
+    """The stylesheet and tema.js (the theme chosen in the app), for HEAD."""
+    css = _css_href(out_dir, L, sub)
+    h = hashlib.sha1(io.open(os.path.join(out_dir, 'tema.js'), 'rb').read()).hexdigest()[:8]
+    return {'css': css, 'tema': css.split('style.css')[0] + 'tema.js?v=' + h}
 
 
 def _og(out_dir, name):
@@ -463,7 +471,7 @@ def write_all(core, cats, intros, taglbl, out_dir, en_desc, scanned=None, real=N
                         other_lang='%s/k/%s%s.html' % (SITE, '' if L['li'] else 'en/', esc(k)),
                         other_word=esc(L['other_word']),
                         hub=_home(L), hub_name=esc(L['hub_name']),
-                        intro=_intro_links(intro, core, yer), css=_css_href(out_dir, L),
+                        intro=_intro_links(intro, core, yer), **_assets(out_dir, L),
                         count=len(rows), word_links=esc(L['links']),
                         feed_title=esc('%s — %s' % (label[k], L['name'])),
                         feed_url='%s/feed/%s%s.xml' % (SITE, L['dir'], k),
@@ -572,7 +580,7 @@ def _sub_page(L, out_dir, path_tr, path_en, **kw):
     """The fields every page one folder below k/ or k/en/ shares."""
     tr, en = '%s/k/%s' % (SITE, path_tr), '%s/k/en/%s' % (SITE, path_en)
     base = dict(lang=L['code'], site_name=esc(L['name']), site=SITE,
-                canon=en if L['li'] else tr, css=_css_href(out_dir, L, sub=True),
+                canon=en if L['li'] else tr, **_assets(out_dir, L, sub=True),
                 home=SITE + ('/?lang=en' if L['li'] else '/?lang=tr'),
                 app_link=esc(L['app_link']),
                 other_lang=tr if L['li'] else en, other_word=esc(L['other_word']),
@@ -847,7 +855,7 @@ def _credits(core, out_dir):
             home=home, app=home, app_link=esc(L['app_link']),
             other_lang=alt_en if lang == 'tr' else alt_tr, other_word=esc(L['other_word']),
             hub=_home(L), hub_name=esc(L['hub_name']),
-            intro=T['intro'], css=_css_href(out_dir, L),
+            intro=T['intro'], **_assets(out_dir, L),
             count=len([1 for k in order if count.get(k)]),
             word_links=esc('kaynak' if lang == 'tr' else 'sources'),
             feed_title=esc(L['feed_name']), feed_url='%s/%s' % (SITE, L['feed']),
@@ -938,7 +946,7 @@ def _hubs(core, cats, intros, out_dir, tags, taglbl):
     io.open(os.path.join(out_dir, 'k', 'index.html'), 'w', encoding='utf-8', newline='\n').write(HUB.format(
         lang=L['code'], site_name=esc(L['name']), title=esc(L['name']), h1=esc(L['name']),
         desc=esc(L['hub_desc']), intro=esc(L['hub_desc']),
-        canon=canon, site=SITE, css=_css_href(out_dir, L),
+        canon=canon, site=SITE, **_assets(out_dir, L),
         home=SITE + '/?lang=tr', app=SITE + '/?lang=tr', app_link=esc(L['app_link']),
         other_lang=SITE + '/', other_word=esc(L['other_word']),
         feed_title=esc(L['feed_name']), feed_url='%s/%s' % (SITE, L['feed']),

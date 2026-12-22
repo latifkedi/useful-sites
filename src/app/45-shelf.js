@@ -63,13 +63,14 @@ function toggleCmp(k){
   cmpPick.push(k);
   return true;
 }
-function paintTray(){
+/* full: dorduncu secildi; neden eklenmedigi tepside yaziyor. */
+function paintTray(full){
   var t = $("#tray"), L = T[lang];
   if(!t) return;
   var show = cmpPick.length && !cmpKeys.length;
   t.hidden = !show;
   if(!show){ t.innerHTML = ""; return }
-  t.innerHTML = '<a class="btn primary" href="?cmp='+cmpPick.map(encodeURIComponent).join(",")+'" data-cmpgo="1">'+
+  t.innerHTML = (full ? '<span class="tray-m">'+esc(L.cmpMax)+'</span>' : '')+'<a class="btn primary" href="?cmp='+cmpPick.map(encodeURIComponent).join(",")+'" data-cmpgo="1">'+
       esc(L.cmpGo(cmpPick.length))+'</a>'+
     '<button class="btn" type="button" data-cmpclear="1">'+esc(L.cmpClear)+'</button>';
 }

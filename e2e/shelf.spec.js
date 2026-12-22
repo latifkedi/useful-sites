@@ -103,7 +103,7 @@ test("export from the saved view writes only what is saved", async ({ page }) =>
   await page.goto("/?saved=1");
   await ready(page);
   const [dl] = await Promise.all([page.waitForEvent("download"), page.locator('[data-exp="json"]').click()]);
-  expect(dl.suggestedFilename()).toBe("baglantilar-kayitli.json");
+  expect(dl.suggestedFilename()).toBe("links-saved.json");
   const j = JSON.parse(require("fs").readFileSync(await dl.path(), "utf8"));
   expect(j.count).toBe(3);
 });

@@ -331,7 +331,7 @@ def _og_copy(src):
     # both numbers had moved. It is written from the data now.
     line = ('%s links, %d areas, %d headings. Every entry says what it does and '
             'where it parts ways with its neighbours.'
-            % (_count(len(core)), len(GROUPS), len({r['cat'] for r in core})))
+            % (_count(len(core)).replace('.', ','), len(GROUPS), len({r['cat'] for r in core})))
     return re.sub(r'(<meta property="og:description" content=")[^"]*(">)',
                   lambda m: m.group(1) + line + m.group(2), src, count=1)
 

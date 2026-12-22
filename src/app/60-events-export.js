@@ -34,12 +34,7 @@ document.addEventListener("click", function(e){
     paintSavedBtn();
     say(on ? L0.save(d0.name) + " ✓" : L0.unsave(d0.name) + " ✓");
     /* Kayitli gorunumde cikarilan kart listeden dusuyor; baska yerde yerinde guncelleniyor ki odak kaybolmasin. */
-    if(savedView){
-      render();
-      var nx = $("#list .name") || $("#list");
-      if(nx){ if(!nx.hasAttribute("tabindex") && nx.id === "list") nx.setAttribute("tabindex", "-1"); nx.focus() }
-      return;
-    }
+    if(savedView){ render(); focusTo(["#list .name", "#list"], true); return }
     svb.setAttribute("aria-pressed", String(on));
     svb.title = on ? L0.unsave(d0.name) : L0.save(d0.name);
     svb.firstChild.textContent = on ? "★" : "☆";
@@ -47,8 +42,9 @@ document.addEventListener("click", function(e){
   }
   var cb = e.target.closest("[data-cmp]");
   if(cb){
-    if(toggleCmp(cb.dataset.cmp)) cb.setAttribute("aria-pressed", String(cmpPick.indexOf(cb.dataset.cmp) >= 0));
-    paintTray();
+    var took = toggleCmp(cb.dataset.cmp);
+    if(took) cb.setAttribute("aria-pressed", String(cmpPick.indexOf(cb.dataset.cmp) >= 0));
+    paintTray(!took);
     return;
   }
   if(e.target.closest("[data-cmpgo]")){
@@ -60,7 +56,7 @@ document.addEventListener("click", function(e){
   if(e.target.closest("[data-cmpclear]")){
     cmpPick = [];
     document.querySelectorAll("[data-cmp]").forEach(function(b){ b.setAttribute("aria-pressed", "false") });
-    paintTray();
+    paintTray(); focusTo(["#list"]);
     return;
   }
   var co = e.target.closest("[data-cmpoff]");
@@ -95,8 +91,7 @@ document.addEventListener("click", function(e){
   /* Arac cubugundaki "Suzgecleri temizle": sorgu ve baslik kaliyor, suzgecler gidiyor. */
   if(e.target.closest("[data-clrf]")){
     activeTags = []; activeSrc = null; hidePaid = false; onlyPicks = false; pages = {};
-    update(true);
-    var fb0 = $("#filtb"); if(fb0) fb0.focus();
+    update(true); focusTo(["#filtb"], true);
     return;
   }
   if(e.target.closest("#palb")){ hideMenu(); openPal(); return }
@@ -126,7 +121,7 @@ document.addEventListener("click", function(e){
      acsin (href'ler gercek adresler), uygulama araya girmesin. */
   var al = e.target.closest("a[href]");
   if(al && (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) &&
-     al.matches("[data-home],[data-recent],[data-all],[data-perma],[data-vs],[data-rel],[data-field],[data-cat],[data-q],[data-wide]")) return;
+     al.matches("[data-home],[data-recent],[data-all],[data-perma],[data-vs],[data-rel],[data-field],[data-cat],[data-q],[data-wide],[data-tag]")) return;
   if(e.target.closest("[data-wide]")){
     e.preventDefault();
     activeCat = null; activeField = null; pages = {}; update(true);
@@ -137,7 +132,7 @@ document.addEventListener("click", function(e){
   var ex = e.target.closest("[data-exp]");
   if(ex){ exportAs(ex.dataset.exp); return }
   var mr = e.target.closest("[data-more]");
-  if(mr){ var ld = mr.previousElementSibling; if(ld) ld.classList.add("open"); mr.remove(); return }
+  if(mr){ var ld = mr.previousElementSibling; if(ld){ ld.classList.add("open"); ld.tabIndex = -1; ld.focus({preventScroll: true}) } mr.remove(); return }
   var pg = e.target.closest("[data-pg]");
   if(pg){
     var parts = pg.dataset.pg.split(":");
@@ -200,6 +195,7 @@ document.addEventListener("click", function(e){
   }
   var tg = e.target.closest("[data-tag]");
   if(tg){
+    e.preventDefault();
     var t = tg.dataset.tag, i = activeTags.indexOf(t);
     if(t === "ücretsiz") hidePaid = !hidePaid;
     else if(i >= 0) activeTags.splice(i,1); else activeTags.push(t);
@@ -267,9 +263,9 @@ $("#skipr").addEventListener("click", function(e){
   e.preventDefault();
   first.focus();
 });
-/* Benzerleri (.rel) tek Tab duragi; aralarinda ok tuslariyla geziliyor. */
+/* Benzerleri (.rel) ve etiketler (.itags) birer Tab duragi; aralarinda ok tuslariyla geziliyor. */
 document.addEventListener("keydown", function(e){
-  var a = e.target.closest && e.target.closest(".rel a");
+  var a = e.target.closest && e.target.closest(".rel a, .itags a");
   if(!a || !/^Arrow(Left|Right|Up|Down)$/.test(e.key)) return;
   var all = Array.prototype.slice.call(a.parentNode.querySelectorAll("a"));
   var i = all.indexOf(a) + (/Right|Down/.test(e.key) ? 1 : -1);

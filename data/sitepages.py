@@ -27,7 +27,7 @@ import os
 import re
 
 import emit
-from emit import SITE, LANGS, HEAD, esc, ld_json, _css_href, _anchors, _places, _home, site_foot, trust
+from emit import SITE, LANGS, HEAD, esc, ld_json, _assets, _anchors, _places, _home, site_foot, trust
 from emit import _item_short, _first, _host, _code, _day, _prune, newest, atom, REPO
 from axes import AXES
 from sources import SOURCES
@@ -150,7 +150,7 @@ def _kw(L, out_dir, tr, en, sub, **kw):
     """The HEAD fields of a page at k/<tr> and k/en/<en>."""
     trs, ens = '%s/k/%s' % (SITE, tr), '%s/k/en/%s' % (SITE, en)
     base = dict(lang=L['code'], site_name=esc(L['name']), canon=ens if L['li'] else trs,
-                css=_css_href(out_dir, L, sub=sub), home=SITE + ('/?lang=en' if L['li'] else '/?lang=tr'),
+                **_assets(out_dir, L, sub=sub), home=SITE + ('/?lang=en' if L['li'] else '/?lang=tr'),
                 app_link=esc(L['app_link']), other_lang=trs if L['li'] else ens,
                 other_word=esc(L['other_word']), feed_title=esc(L['feed_name']),
                 feed_url='%s/%s' % (SITE, L['feed']), alt_tr=trs, alt_en=ens, alt_x=ens,
