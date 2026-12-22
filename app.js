@@ -410,7 +410,12 @@ data.forEach(function(d, i){
    yanlis kayda gidiyordu. Eski ?e=<ad> baglantilari icin ad dizini de duruyor. */
 var NAMEIDX = dict(), KEYIDX = dict();
 data.forEach(function(d){ NAMEIDX[d.name] = d; KEYIDX[d._k] = d });
-function byPerma(v){ return KEYIDX[v] || NAMEIDX[v] || null }
+/* Adresi degisen kayitlar: eski anahtar bugunku kayda gidiyor. Paylasilan ?e=,
+   ?list=, ?cmp= baglantilari ve tarayicidaki raf (45-shelf) bosa dusmesin.
+   Kaynak: data/removed.txt'teki "re-addressed to" satirlari. */
+var MOVED = dict(window.MOVED);
+function liveKey(k){ return KEYIDX[k] ? k : MOVED[k] || k }
+function byPerma(v){ return KEYIDX[liveKey(v)] || NAMEIDX[v] || null }
 
 /* ------------------------------------------------------------ URL state */
 /* Sayfa numarasinin hangi listeye ait oldugu: yalnizca bir kategorinin kendi
@@ -429,7 +434,7 @@ function keyList(v, max){
   if(!v || v.length > LIST_CHARS) return [];
   var out = [];
   v.split(",").forEach(function(k){
-    var d = KEYIDX[k];
+    var d = KEYIDX[liveKey(k)];
     if(d && out.indexOf(d._k) < 0 && out.length < max) out.push(d._k);
   });
   return out;
@@ -761,7 +766,10 @@ var SHELF_KEY = "shelf", SEEN_MAX = 500;
 function readShelf(){
   var v = null;
   try{ v = JSON.parse(store.get(SHELF_KEY) || "null") }catch(e){}
-  var ok = function(a){ return Array.isArray(a) ? a.filter(function(k){ return typeof k === "string" }) : [] };
+  var ok = function(a){
+    return Array.isArray(a) ? a.filter(function(k){ return typeof k === "string" }).map(liveKey)
+      .filter(function(k, i, all){ return all.indexOf(k) === i }) : [];
+  };
   return { s: ok(v && v.s), v: ok(v && v.v) };
 }
 var shelf = readShelf();
@@ -2275,7 +2283,8 @@ function bare(k){ return k.replace(/[?#].*$/, "").replace(/\/+$/, "") }
 /* Index of what is already here. Both the full and the query-stripped
    form, so the same page arriving with "?utm_source=..." is not counted
    as something new. */
-var HAVE = {};
+var HAVE = dict();
+Object.keys(MOVED).forEach(function(k){ HAVE[k] = KEYIDX[MOVED[k]].name });
 data.forEach(function(d){
   var k = nkey(d.url);
   HAVE[k] = d.name;

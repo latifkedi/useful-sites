@@ -289,6 +289,107 @@ def main():
     check(linkstate.may_write([], {'GITHUB_ACTIONS': 'true'}), 'the weekly workflow refreshes them')
     check(not linkstate.may_write([], {'GITHUB_ACTIONS': 'false'}), 'only a real Actions run counts')
 
+    print('ci_check: a link that answers from somewhere else')
+    M = linkstate.moved
+    check(M('https://windsurf.com/', 'https://devin.ai/desktop') == 'domain'
+          and M('https://a.github.io/x', 'https://b.github.io/x') == 'domain'
+          and M('https://www.a.co.uk/', 'https://b.co.uk/') == 'domain', 'another registered domain is a move')
+    check(M('https://kandi.openweaver.com/', 'https://openweaver.com:443/') == 'root', 'so is a subdomain sent to its bare domain')
+    check(M('https://junit.org/junit5/', 'https://junit.org/') == 'home', 'and a deep page sent to the front door')
+    check(not any((M('http://www.a.com', 'https://a.com/'), M('https://a.com', 'https://docs.a.com/en/'),
+                   M('https://a.com/x', 'https://a.com/en/x/'), M('https://a.com/#t', 'https://a.com/'),
+                   M('https://notes.google.com/', 'https://accounts.google.com/signin'), M('https://a.com/', ''))),
+          'https, www, a language folder, a sign-in page or no final address are not')
+
+    class Answer(object):
+        def __init__(self, status, url, text=''):
+            self.status_code, self.url, self.text = status, url, text
+
+        def close(self):
+            pass
+    pages = {'https://windsurf.example/': (200, 'https://devin.example/desktop'),
+             'https://same.example/': (200, 'https://www.same.example/'),
+             'https://gone.example/': (404, 'https://elsewhere.example/')}
+    old_req = ci_check.requests.request
+    ci_check.requests.request = lambda method, url, **kw: Answer(*pages[url])
+    try:
+        got = {u: ci_check.check({'name': 'n', 'url': u, 'cat_tr': 'c'}) for u in pages}
+    finally:
+        ci_check.requests.request = old_req
+    mv = got['https://windsurf.example/']
+    check(mv['moved'] == 'domain' and mv['to'] == 'https://devin.example/desktop' and got['https://same.example/'] is None,
+          'the scan reports a move with where it went, and nothing for the same site')
+    check('moved' not in got['https://gone.example/'] and linkstate.classify(got['https://gone.example/']) == 'dead',
+          'a 404 behind a redirect is a failure, not a move')
+
+    def report_of(manual):
+        tmp = tempfile.mkdtemp()
+        old_root, old_out = ci_check.ROOT, sys.stdout
+        ci_check.ROOT, sys.stdout = tmp, io.StringIO()
+        try:
+            code = ci_check.report([{'name': 'n', 'cat_tr': 'c', 'url': mv['url']}], {}, {mv['url']: 'ok'}, manual, '2026-12-22', None, [mv])
+            p = os.path.join(tmp, 'rapor.md')
+            return code, io.open(p, encoding='utf-8').read() if os.path.exists(p) else ''
+        finally:
+            sys.stdout, ci_check.ROOT = old_out, old_root
+            shutil.rmtree(tmp, ignore_errors=True)
+    code, body = report_of({})
+    check(code == 0 and 'something else now (1)' in body and 'https://devin.example/desktop' in body and '0 dead' in body,
+          'the report lists it apart and does not call it dead')
+    held = {'windsurf.example': {'s': 'ok', 'd': '2026-12-01', 'r': '2027-06-01'}}
+    check(report_of(held)[1] == '', 'a move a person has already looked at is left out until its date to look again')
+
+    import ci_fresh
+    old_get = ci_fresh.get
+    try:
+        flags = []
+        for t in ('Domain for sale', 'A working search engine'):
+            ci_fresh.get = lambda url, **kw: Answer(200, url, '<title>%s</title><p>text</p>' % t)
+            flags.append(ci_fresh.fetch({'name': 'Zed', 'url': 'https://zed.example/', 'src': 'kedi', 'tr': '', 'en': ''})['flags'])
+    finally:
+        ci_fresh.get = old_get
+    check(flags == [['park'], []], 'a "Domain for sale" title at the same address is flagged by the freshness scan')
+
+    print('linkstate.aliases, readdress')
+    al = linkstate.aliases(['# note', 'https://a.example/\tre-addressed to https://b.example (x)', 'https://b.example\tre-addressed to https://www.c.example/ (y)',
+                            'https://d.example\tre-addressed to https://gone.example', 'https://e.example\tnews, out of scope',
+                            'https://f.example\tre-addressed to https://c.example', 'https://x.example\tre-addressed to https://y.example',
+                            'https://y.example\tre-addressed to https://x.example'], {'c.example', 'f.example'}, notes.key)
+    check(al == {'a.example': 'c.example', 'b.example': 'c.example'},
+          'an old address follows its moves to a live entry; a dead end, a plain removal, a loop and a live address get none')
+    import readdress
+    tmpd = tempfile.mkdtemp()
+    try:
+        os.mkdir(os.path.join(tmpd, 'notes'))
+        def put(f, s):
+            io.open(os.path.join(tmpd, f), 'w', encoding='utf-8', newline='\n').write(s)
+        def got(f):
+            return io.open(os.path.join(tmpd, f), encoding='utf-8').read()
+        put('notes/a.json', '[{"url": "https://www.old.example/", "tr": "old.example güzel"}, {"url": "https://old.example/deep"}]')
+        put('notes/b.json', '[{"url": "https://other.example", "vs": [{"u": "https://old.example", "a": "x"}]}]')
+        put('picks.py', "P = {\n    'https://www.old.example/',  # Old\n}\n")
+        put('paths.py', '')
+        put('roadmaps.py', "R = ['old.example', 'other.example']\n")
+        put('verified.json', '{\n "scanned": "2026-12-21",\n "old.example": {\n  "s": "ok"\n },\n "old.example/deep": {\n  "s": "ok"\n }\n}')
+        put('removed.txt', '# x')
+        readdress.readdress('https://old.example', 'https://new.example/', 'renamed', d=tmpd)
+        check([r['url'] for r in json.loads(got('notes/a.json'))] == ['https://new.example/', 'https://old.example/deep']
+              and json.loads(got('notes/a.json'))[0]['tr'] == 'old.example güzel'
+              and json.loads(got('notes/b.json'))[0]['vs'][0]['u'] == 'https://new.example/', 'the note and the comparisons move; text and longer addresses stay')
+        check("'https://new.example/',  # Old" in got('picks.py') and "['new.example', 'other.example']" in got('roadmaps.py')
+              and sorted(json.loads(got('verified.json'))) == ['new.example', 'old.example/deep', 'scanned'],
+              'so do the picks, the roadmap keys and the check date')
+        check(got('removed.txt') == '# x\nhttps://www.old.example/\tre-addressed to https://new.example/ (renamed)\n', 'removed.txt records the move')
+        refused = 0
+        for a, b in (('https://nowhere.example', 'https://z.example'), ('https://new.example', 'https://other.example/')):
+            try:
+                readdress.readdress(a, b, d=tmpd)
+            except ValueError:
+                refused += 1
+        check(refused == 2 and 'z.example' not in got('removed.txt'), 'an unknown entry, or a target already listed, is refused')
+    finally:
+        shutil.rmtree(tmpd, ignore_errors=True)
+
     print('linkstate.classify')
     check(linkstate.classify(None) == 'ok', 'no failure is ok')
     check(linkstate.classify({'status': 404}) == 'dead', '404 is dead')

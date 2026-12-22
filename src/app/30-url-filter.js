@@ -15,7 +15,7 @@ function keyList(v, max){
   if(!v || v.length > LIST_CHARS) return [];
   var out = [];
   v.split(",").forEach(function(k){
-    var d = KEYIDX[k];
+    var d = KEYIDX[liveKey(k)];
     if(d && out.indexOf(d._k) < 0 && out.length < max) out.push(d._k);
   });
   return out;

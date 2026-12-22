@@ -79,6 +79,7 @@ overwrites it.
 | `intros.py` | Category introduction texts |
 | `from_issue.py` | Turns an approved GitHub issue into a record (source `community`, `added` = approval time; refuses an issue whose CC BY 4.0 box is not ticked) |
 | `ci_check.py` | Link scan and report, for GitHub Actions |
+| `readdress.py` | Moves an entry to its new address with everything tied to the old one (comparisons, picks, paths, roadmaps, check date, old `?e=` links, saved lists) |
 | `linkstate.py` | The scan rules (what counts as dead, how a record moves between scans), kept network-free so they are unit-tested |
 | `ci_github.py` | Archive and staleness audit for linked GitHub repositories; writes `health.json` |
 | `ci_fresh.py` | Asks whether a link is still the thing we described — takeovers, parked domains, dated claims, and perishable claims (free, beta, waitlist) on records whose freshness tier falls due: every 90 days in the AI categories and finance, 365 elsewhere, at most 25 a week (what does not fit heads next week's list; the queue is replayed from the rules, nothing is stored) |
@@ -131,7 +132,7 @@ as plain HTML with no JavaScript.
 | `verified.json` | `"scanned"`: the date of the last scan; per record its status, and `d` only where the date differs (a dead record's last good date). An unchanged record is written identically each week, so the weekly commit shows only what moved |
 | `health.json` | Repository state per record (archived / dormant / deleted) and last push date |
 | `manual.json` | Decisions made by hand after checking a link in a browser; the weekly scan cannot override them |
-| `removed.txt` | URLs taken out on purpose, with the reason (one per line, tab-separated); `from_issue.py` refuses a submission listed there, so a pruned link is not re-imported |
+| `removed.txt` | URLs taken out on purpose, with the reason (one per line, tab-separated); `from_issue.py` refuses a submission listed there, so a pruned link is not re-imported. A reason that starts `re-addressed to <url>` also makes the old address follow the entry (`window.MOVED`) |
 
 The build used to merge the notes with metadata extracted from the owner's
 personal bookmark export (`meta.json`, `ext_meta.json`, `added.json`). The
@@ -202,6 +203,7 @@ shows:
 | Dead | 404/410 or the domain no longer resolves, on two consecutive scans | Dead badge + archive link |
 | Failed once | The same, on this scan only — sites go down for an afternoon | nothing yet |
 | Suspect | Any other error, a timeout or a refused connection — usually bot blocking | a note in the source tooltip |
+| Moved, or something else now | Answers, but from another registered domain, a bare domain or the site's front door | nothing; a person decides |
 | Held by manual.json | Still failing, but a person checked it and recorded a decision | as decided |
 | Archived / Stale | The GitHub repository is read-only, or has had no pushes in two years | repository badge |
 

@@ -15,6 +15,14 @@ and showed up on the site as a Dead badge. Eleven live entries carried one.
              failures -- the usual signature of bot blocking or a slow server,
              not of a page that is gone
 
+A link that answers is still reported, apart from the failures, when it answers
+from somewhere else (linkstate.moved): another registered domain, a subdomain's
+bare domain, or a deep page's front door. Nine entries once read "checked 21
+December" while their addresses showed the products that had replaced them.
+Nothing is marked on the site; a person looks, then data/readdress.py or a new
+description. (A page put up for sale at its own address answers without moving:
+data/ci_fresh.py reads the titles for that.)
+
 An entry is marked "olu" (the Dead badge on the site) only after DEAD_AFTER
 consecutive dead scans; a first dead scan counts as suspect. Sites go down
 for an afternoon, and a directory that removes a link on one bad Monday
@@ -43,7 +51,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import readlinks  # noqa: E402
 from notes import key  # noqa: E402
 from linkstate import (classify, is_bot_block, next_state, may_write, recheck_due, orphan_keys,  # noqa: E402
-                       scan_changes, DEAD_AFTER)
+                       scan_changes, moved, DEAD_AFTER)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UA = ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
@@ -66,10 +74,12 @@ DNS_SIGNS = ('NameResolutionError', 'getaddrinfo failed', 'Name or service not k
              'nodename nor servname', 'No address associated', 'Temporary failure in name')
 
 MANUAL_STATES = ('ok', 'engel')
+MOVED = {'domain': 'other domain', 'root': 'subdomain gone', 'home': 'page gone'}
 
 
 def check(rec):
-    """None when the link is fine, otherwise what went wrong."""
+    """None when the link is fine, otherwise what went wrong -- or, for a link
+    that answers from another address, {"moved": kind, "to": address}."""
     try:
         return _check(rec)
     except Exception as e:             # one odd URL must not abort the whole scan
@@ -96,7 +106,8 @@ def _check(rec):
             out.pop('error', None)
             out.pop('dns', None)
             if r.status_code < 400:
-                return None
+                kind = moved(url, r.url)
+                return dict(out, moved=kind, to=r.url) if kind else None
             if method == 'head':
                 continue                # never trust a failed HEAD; ask again with GET
             return out
@@ -166,7 +177,7 @@ def _row(r, extra=''):
     return '| %s | %s | `%s`%s | %s |' % (r['name'], r['cat'], st, extra, r['url'])
 
 
-def report(links, results, final, manual, today, changes=None):
+def report(links, results, final, manual, today, changes=None, gone_to=()):
     failing = [r for r in results.values()]
     due = [{'name': l['name'], 'cat': l.get('cat_tr', ''), 'url': l['url'],
             'status': 'd=%s r=%s' % (manual[key(l['url'])].get('d'), manual[key(l['url'])].get('r', '-'))}
@@ -178,6 +189,8 @@ def report(links, results, final, manual, today, changes=None):
     suspect_all = [r for r in rest if classify(r) == 'suspect' and final.get(r['url']) != 'olu']
     botwall = [r for r in suspect_all if is_bot_block(r)]
     suspect = [r for r in suspect_all if not is_bot_block(r)]
+    # A decision in manual.json covers this too, until its date to look again.
+    gone_to = [r for r in gone_to if key(r['url']) not in manual or recheck_due(manual[key(r['url'])], today)]
     changes = changes or {'newly_dead': [], 'newly_failing': [], 'recovered': []}
 
     print('scanned: %d | dead: %d | first dead scan: %d | suspect: %d | bot-blocked: %d | manual: %d'
@@ -186,7 +199,9 @@ def report(links, results, final, manual, today, changes=None):
           % tuple(len(changes[k]) for k in ('newly_dead', 'newly_failing', 'recovered')))
 
     path = os.path.join(ROOT, 'rapor.md')
-    if not failing and not due and not changes['recovered']:
+    if gone_to:
+        print('answering from another address: %d' % len(gone_to))
+    if not failing and not due and not gone_to and not changes['recovered']:
         if os.path.exists(path):
             os.remove(path)             # a clean week reads as clean
         return 0
@@ -229,6 +244,11 @@ def report(links, results, final, manual, today, changes=None):
         L += ['Nothing changed since the last scan.', '']
 
     sections = [
+        ([dict(r, error='%s -> %s' % (MOVED[r['moved']], re.split(r'[?#]', r['to'])[0])) for r in gone_to],
+         'Moved, or something else now (%d)' % len(gone_to),
+         'These answer, but from another address. Open each: the same product at a new address -> '
+         '`python data/readdress.py OLD NEW` (old links and saved lists keep working); a different '
+         'product -> rewrite or remove the entry; fine as it is -> `python data/mark_ok.py ADDRESS`.'),
         (dead, 'Dead (%d)' % len(dead),
          'Dead on %d consecutive scans (404/410 or the domain no longer '
          'resolves). Marked dead on the site. Replace or remove.' % DEAD_AFTER),
@@ -263,9 +283,11 @@ def main():
     manual = load_manual()
     today = datetime.date.today().isoformat()
     with cf.ThreadPoolExecutor(max_workers=16) as ex:
-        results = {r['url']: r for r in ex.map(check, links) if r}
+        found = [r for r in ex.map(check, links) if r]
+    results = {r['url']: r for r in found if 'moved' not in r}      # what failed
+    gone_to = [r for r in found if 'moved' in r]
     final, changes = write_verified(links, results, manual, today)
-    return report(links, results, final, manual, today, changes)
+    return report(links, results, final, manual, today, changes, gone_to)
 
 
 if __name__ == '__main__':

@@ -7,7 +7,10 @@ var SHELF_KEY = "shelf", SEEN_MAX = 500;
 function readShelf(){
   var v = null;
   try{ v = JSON.parse(store.get(SHELF_KEY) || "null") }catch(e){}
-  var ok = function(a){ return Array.isArray(a) ? a.filter(function(k){ return typeof k === "string" }) : [] };
+  var ok = function(a){
+    return Array.isArray(a) ? a.filter(function(k){ return typeof k === "string" }).map(liveKey)
+      .filter(function(k, i, all){ return all.indexOf(k) === i }) : [];
+  };
   return { s: ok(v && v.s), v: ok(v && v.v) };
 }
 var shelf = readShelf();

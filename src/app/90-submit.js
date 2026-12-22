@@ -25,7 +25,8 @@ function bare(k){ return k.replace(/[?#].*$/, "").replace(/\/+$/, "") }
 /* Index of what is already here. Both the full and the query-stripped
    form, so the same page arriving with "?utm_source=..." is not counted
    as something new. */
-var HAVE = {};
+var HAVE = dict();
+Object.keys(MOVED).forEach(function(k){ HAVE[k] = KEYIDX[MOVED[k]].name });
 data.forEach(function(d){
   var k = nkey(d.url);
   HAVE[k] = d.name;

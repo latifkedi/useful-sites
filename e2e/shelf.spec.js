@@ -129,3 +129,31 @@ test("broken JSON in the shelf key is treated as an empty shelf", async ({ page 
   await expect(page.locator("#list .lede")).toContainText("Nothing saved yet");
   expect(errors).toEqual([]);
 });
+
+test("an entry that changed its address keeps its old links and its place in saved lists", async ({ page }) => {
+  await page.goto("/");
+  await ready(page);
+  const [old, now, name] = await page.evaluate(() => {
+    const [o, n] = Object.entries(window.MOVED)[0];
+    return [o, n, window.LINKS.find(d => d._k === n).name];
+  });
+  await page.evaluate(([o, n]) => localStorage.setItem("shelf", JSON.stringify({ s: [o, "python.swaroopch.com", n], v: [o] })), [old, now]);
+  /* the old ?e= opens the entry */
+  await page.goto("/?e=" + encodeURIComponent(old));
+  await ready(page);
+  await expect(page.locator(".one .rec").first()).toHaveAttribute("data-k", now);
+  await expect(page.locator(".one .rec").first()).toContainText(name);
+  /* saved once under either address: counted once, shown once, still saved and seen */
+  await expect(page.locator("#savedb .c")).toHaveText("2");
+  await page.goto("/?saved=1");
+  await ready(page);
+  await expect(page.locator("#list .rec")).toHaveCount(2);
+  await expect(page.locator('#list .rec.seen[data-k="' + now + '"] .save')).toHaveAttribute("aria-pressed", "true");
+  /* removing it removes it for good, not only the new spelling */
+  await page.locator('#list .rec[data-k="' + now + '"] .save').click();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("shelf")).s)).toEqual(["python.swaroopch.com"]);
+  /* shared lists and comparisons too */
+  await page.goto("/?cmp=" + encodeURIComponent(old) + ",python.swaroopch.com");
+  await ready(page);
+  await expect(page.locator(".cmp thead th")).toHaveCount(2);
+});

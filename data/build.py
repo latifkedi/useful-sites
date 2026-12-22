@@ -32,6 +32,7 @@ from sources import SOURCES           # noqa: E402
 import synonyms                       # noqa: E402
 from intros import INTROS             # noqa: E402
 import emit                           # noqa: E402
+import linkstate                      # noqa: E402
 
 
 def _base(k):
@@ -236,6 +237,10 @@ ROUTES = {
     'alts': [[a['slug'], core[a['i']]['name']] for a in _alts[:5]],
 }
 
+# Old address -> today's, for ?e= links and saved lists made before an entry moved.
+with io.open(os.path.join(D, 'removed.txt'), encoding='utf-8') as _f:
+    MOVED = linkstate.aliases(_f.read().splitlines(), {key(r['url']) for r in core}, key)
+
 J = dict(ensure_ascii=False, separators=(',', ':'))
 groups = [{'key': k, 'tr': tr, 'en': en_, 'cats': cats,
            'note_tr': FIELD_NOTES[k][0], 'note_en': FIELD_NOTES[k][1]}
@@ -254,6 +259,7 @@ io.open(os.path.join(D, '..', 'links.js'), 'w', encoding='utf-8', newline='\n').
     'window.INTROS=' + json.dumps(INTROS, **J) + ';\n'
     'window.SYNONYMS=' + json.dumps(synonyms.GROUPS, **J) + ';\n'
     'window.ROUTES=' + json.dumps(ROUTES, **J) + ';\n'
+    'window.MOVED=' + json.dumps(MOVED, **J) + ';\n'
     'window.LINKS=' + json.dumps([{k: v for k, v in r.items() if k != 'tr'} for r in core], **J) + ';\n')
 # The descriptions are the bulk of the data and a visitor reads one language,
 # so each language is its own file, parallel to LINKS by position, and the

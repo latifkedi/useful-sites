@@ -49,6 +49,10 @@ SHARED_HOSTS = ('github.io', 'gitlab.io', 'readthedocs.io', 'codeberg.page', 'so
                 'netlify.app', 'vercel.app', 'pages.dev')
 
 
+# example.co.uk: the second label belongs to the country's registry.
+SECOND_LEVEL = ('co', 'com', 'org', 'ac', 'gov', 'edu', 'net')
+
+
 def site_stem(url):
     """The word a project's address is built on: docs.vllm.ai -> 'vllm',
     argoproj.github.io -> 'argoproj', scala-lang.org -> 'scalalang'."""
@@ -58,9 +62,82 @@ def site_stem(url):
         if host.endswith('.' + h):
             return _squash(host[:-len(h) - 1].split('.')[-1])
     parts = host.split('.')
-    if len(parts) > 2 and len(parts[-1]) == 2 and parts[-2] in ('co', 'com', 'org', 'ac', 'gov', 'edu', 'net'):
+    if len(parts) > 2 and len(parts[-1]) == 2 and parts[-2] in SECOND_LEVEL:
         parts = parts[:-1]                        # example.co.uk
     return _squash(parts[-2] if len(parts) > 1 else parts[0])
+
+
+def _host(url):
+    host = re.sub(r'^[a-z]+://', '', (url or '').strip().lower())
+    host = re.split(r'[/?#]', host)[0].rsplit('@', 1)[-1]
+    return re.sub(r'^www\.', '', re.sub(r':\d+$', '', host))
+
+
+def registered(url):
+    """The domain somebody registered: docs.example.co.uk -> example.co.uk.
+    On a shared host the project's label counts: a.github.io is not b.github.io."""
+    host = _host(url)
+    for h in SHARED_HOSTS:
+        if host.endswith('.' + h):
+            return '.'.join(host.split('.')[-len(h.split('.')) - 1:])
+    parts = host.split('.')
+    second = len(parts) > 2 and len(parts[-1]) == 2 and parts[-2] in SECOND_LEVEL
+    return '.'.join(parts[-3 if second else -2:])
+
+
+# A sign-in page is where the address led, not where the entry moved to.
+SIGN_IN = ('accounts.google.com', 'login.microsoftonline.com', 'login.live.com')
+
+
+def moved(url, final):
+    """How the page that answered is no longer the address in the directory:
+
+      'domain'  another registered domain (windsurf.com -> devin.ai)
+      'root'    a subdomain sent to its bare domain (kandi.example.com -> example.com)
+      'home'    a page inside a site sent to the site's front door
+      None      the same place
+
+    None of these is dead: a product that changed its address and one that was
+    bought and replaced both answer 200. A person looks and decides.
+    """
+    if not final or _host(final) in SIGN_IN:
+        return None
+    if registered(url) != registered(final):
+        return 'domain'
+    path = lambda u: re.sub(r'^[a-z]+://[^/?#]*', '', u.strip()).split('#')[0].rstrip('/')  # noqa: E731
+    if _host(url) != _host(final) and _host(final) == registered(final):
+        return 'root'
+    if path(url) and not path(final):
+        return 'home'
+    return None
+
+
+READDRESSED = re.compile(r'^re-addressed to (https?://\S+)')
+
+
+def aliases(removed_lines, live, keyfn):
+    """{old key: today's key} from the "re-addressed to" lines of removed.txt.
+
+    An entry's identity is its address, so shared ?e= links and the list saved
+    in a visitor's browser hold the old one. Chains are followed (a -> b -> c);
+    an address that is in the directory again, or whose target has since left
+    it, gets no alias.
+    """
+    to = {}
+    for line in removed_lines:
+        old, _, why = line.partition('\t')
+        m = READDRESSED.match(why)
+        if m and not line.startswith('#'):
+            to[keyfn(old)] = keyfn(m.group(1))
+    out = {}
+    for old in to:
+        k, seen = old, set()
+        while k in to and k not in live and k not in seen:
+            seen.add(k)
+            k = to[k]
+        if k in live and k != old:
+            out[old] = k
+    return out
 
 
 def pick_repo(url, name, html):

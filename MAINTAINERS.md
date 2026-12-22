@@ -65,16 +65,20 @@ check, start it: Actions → Build check → Run workflow → pick the branch.
 
 1. Open the pinned `link-check` issue and read the newest comment. The top is
    only what changed since last week.
-2. **Newly dead:** replace the address, or remove the record (add it to
+2. **Newly dead:** replace the address (`python data/readdress.py OLD NEW`, so
+   old links and saved lists follow), or remove the record (add it to
    `data/removed.txt` with the reason so it is not re-imported).
 3. **Newly failing:** open each in a browser. Opens fine → `mark_ok.py`.
    Gone → wait for next week's scan to confirm, or remove it now.
 4. **Newly archived / stale / deleted repositories:** say so in the
    description, or remove the record.
-5. **Description freshness** (the Turkish section): fix any taken-over or
+5. **Moved, or something else now** (folded): open each. Same product, new
+   address → `readdress.py`. A different product → rewrite or remove. Fine as
+   it is → `mark_ok.py`.
+6. **Description freshness** (the Turkish section): fix any taken-over or
    parked domain at once; check perishable claims (free, beta, waitlist).
-6. Merge or close Dependabot pull requests once their Build check is green.
-7. Triage new issues: `broken-entry` fixes, `new-link` approvals.
+7. Merge or close Dependabot pull requests once their Build check is green.
+8. Triage new issues: `broken-entry` fixes, `new-link` approvals.
 
 ## Quarterly
 
