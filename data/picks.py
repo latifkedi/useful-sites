@@ -163,7 +163,7 @@ PICKS = {
     # --- mimari
     'https://www.archdaily.com/',                                                    # ArchDaily
     'https://ocw.mit.edu/courses/architecture/',                                     # MIT OCW · Mimarlık
-    'https://www.sketchup.com/',                                                     # SketchUp
+    'https://sketchup.trimble.com/',                                                     # SketchUp
     # --- korsan
     'https://fmhy.net/',                                                             # FMHY
     'https://www.reddit.com/r/Piracy/wiki/megathread/',                              # r/Piracy Megathread
@@ -186,7 +186,7 @@ PICKS = {
     'https://jakevdp.github.io/PythonDataScienceHandbook/',                          # Python Data Science Handbook
     # --- koleksiyon
     'https://alternativeto.net/',                                                    # AlternativeTo
-    'https://libraries.io/',                                                         # Libraries.io
+    'https://www.libhunt.com/',                                                      # LibHunt
     # --- acik_kaynak
     'https://www.firsttimersonly.com',                                               # First Timers Only
     'https://opensource.guide/',                                                     # Open Source Guides

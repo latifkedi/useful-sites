@@ -774,6 +774,16 @@ def extra_checks(rows, kullanilan):
     rem = [l.split('\t')[0] for l in io.open(os.path.join(D, 'removed.txt'), encoding='utf-8')
            if l.strip() and not l.startswith('#')]
     check(all(esc_html(u) in ch for u in rem), 'the changes page lists every removal in removed.txt (%d)' % len(rem))
+    # An entry that moved: its old address must lead to a live entry, or a saved
+    # list quietly loses it. (Moved and later removed is fine: a plain line says so.)
+    moved = json.loads(re.search(r'window\.MOVED=(\{.*?\});', io.open(os.path.join(ROOT, 'links.js'), encoding='utf-8').read()).group(1))
+    live = {notes_key(r['url']) for r in rows}
+    lines = [l.rstrip('\n').split('\t') for l in io.open(os.path.join(D, 'removed.txt'), encoding='utf-8') if '\t' in l]
+    plain = {notes_key(u) for u, w in lines if not w.startswith('re-addressed to ')}
+    lost = [u for u, w in lines if w.startswith('re-addressed to ') and notes_key(u) not in live
+            and notes_key(u) not in moved and notes_key(w.split()[2]) not in plain]
+    check(moved and set(moved.values()) <= live and not set(moved) & live and not lost,
+          'every address an entry moved from leads to that entry (%d)%s' % (len(moved), ' -- lost: %s' % lost[:3] if lost else ''))
     alts = sitepages.alt_clusters(rows)
     check(len([p for p in pages if p.startswith('k/alt/')]) == len(alts)
           == len([p for p in pages if p.startswith('k/en/alt/')])
