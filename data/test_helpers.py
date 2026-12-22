@@ -113,6 +113,53 @@ def main():
     check(gt('https://github.com/topics/rust') is None and gt('https://example.com/x') is None,
           'GitHub feature pages and other sites are neither')
 
+    check(any('"repo"' in p for p in notes.validate(dict(good, repo='https://github.com/a/b'), src))
+          and any('"repo"' in p for p in notes.validate(dict(good, url='https://github.com/a/b', repo='a/b'), src))
+          and notes.validate(dict(good, repo='a-b/c.d_e'), src) == [],
+          '"repo" is owner/name, and only for an entry hosted outside GitHub')
+
+    print('linkstate.pick_repo')
+    def page(*rs):
+        return ' '.join('<a href="https://github.com/%s">x</a>' % r for r in rs)
+    check(linkstate.pick_repo('https://pocketbase.io/', 'PocketBase', page('marcusolsson/gophers')) is None
+          and linkstate.pick_repo('https://dart.dev/', 'Dart', page('timsneath/time')) is None,
+          "a page whose only repository is a stranger's gives none, not the first link")
+    check(linkstate.pick_repo('https://docs.vllm.ai/', 'vLLM', page('squidfunk/mkdocs-material', 'vllm-project/vllm'))
+          == ('vllm-project', 'vllm'), 'docs. is not the name of the project')
+    check(linkstate.pick_repo('https://www.chartjs.org/', 'Chart.js', page('chartjs/awesome', 'chartjs/Chart.js'))
+          == ('chartjs', 'Chart.js'), "the repository named like the project beats the owner's other ones")
+    check(linkstate.pick_repo('https://orangedatamining.com/', 'Orange', page('biolab/orange3')) == ('biolab', 'orange3')
+          and linkstate.pick_repo('https://argoproj.github.io', 'Argo', page('sindresorhus/modern-normalize')) is None,
+          'the entry name counts too; a shared host (github.io) does not')
+    check(linkstate.site_stem('https://a.example.co.uk/x') == 'example'
+          and linkstate.site_stem('https://libredirect.codeberg.page/') == 'libredirect', 'site_stem reads the registered name')
+
+    print('linkstate.weekly_slice')
+    seen = set()
+    for w in (2950, 2951):
+        part = linkstate.weekly_slice(range(403), 240, w)
+        check(len(part) == 240 and len(set(part)) == 240, 'a week takes 240 different rows')
+        seen |= set(part)
+    check(len(seen) == 403, 'two weeks cover all 403')
+    check(linkstate.weekly_slice([1, 2], 240, 7) == [1, 2], 'a short list is taken whole')
+
+    print('ci_github.targets')
+    import ci_github
+    rows = [{'name': n, 'url': u, 'tags': ['açık-kaynak']} for n, u in (
+        ('Dart', 'https://dart.dev/'), ('PocketBase', 'https://pocketbase.io/'), ('Redis', 'https://redis.io/'),
+        ('Down', 'https://down.example/'), ('Direct', 'https://github.com/a/b'))]
+    old_err, sys.stderr = sys.stderr, io.StringIO()
+    try:
+        got, skipped = ci_github.targets(
+            rows, {'dart.dev': 'dart-lang/sdk'}, {'redis.io': 'redis/redis', 'pocketbase.io': 'marcusolsson/gophers'}, 0,
+            lambda r: (None, r['name'] != 'Down'))
+    finally:
+        sys.stderr = old_err
+    check(sorted('%s/%s' % (t[2], t[3]) for t in got) == ['a/b', 'dart-lang/sdk', 'redis/redis'],
+          'the "repo" field is used without a page read; an earlier find that is plainly its own is kept')
+    check(skipped == ['https://pocketbase.io/'],
+          "a stranger's repository from an older run is dropped; an unreachable page drops nothing")
+
     print('linkstate: name check, recheck, orphans')
     check(not linkstate.name_check_applies('https://www.youtube.com/@abdul_bari/videos', 'Abdul Bari'),
           'a YouTube page cannot be judged by its words')

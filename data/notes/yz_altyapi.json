@@ -725,7 +725,8 @@
     "tr": "JSON-RPC üzerine kurulu, modellere araç ve veri kaynağı açmak için açık protokol. Her modele ayrı eklenti yazmaktan farkı, sunucuyu bir kez yazman ve MCP konuşan her istemcinin onu kullanabilmesi.",
     "en": "An open protocol over JSON-RPC for exposing tools and data sources to models. Unlike writing a plugin per model, you write the server once and any MCP-speaking client can use it.",
     "src": "kedi",
-    "added": 1787000000
+    "added": 1787000000,
+    "repo": "modelcontextprotocol/modelcontextprotocol"
   },
   {
     "url": "https://github.com/NVIDIA/NeMo-Guardrails",

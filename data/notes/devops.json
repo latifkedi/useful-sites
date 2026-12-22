@@ -49,7 +49,8 @@
     "tr": "Veri boru hatlarını Python’la tanımlanan yönlü grafik (DAG) olarak zamanlayan orkestratör. Cron’dan farkı bağımlılık, yeniden deneme ve geçmiş çalıştırma görünürlüğü sunması.",
     "en": "An orchestrator scheduling data pipelines as Python-defined directed graphs (DAGs). Unlike cron it offers dependencies, retries and visibility into historical runs.",
     "src": "dataeng",
-    "added": 1787000000
+    "added": 1787000000,
+    "repo": "apache/airflow"
   },
   {
     "url": "https://httpd.apache.org/docs/",
@@ -650,7 +651,8 @@
         "u": "https://httpd.apache.org/docs/",
         "a": "yaklasim"
       }
-    ]
+    ],
+    "repo": "nginx/nginx"
   },
   {
     "url": "https://njal.la/",
@@ -766,7 +768,8 @@
         "u": "https://airflow.apache.org/",
         "a": "yaklasim"
       }
-    ]
+    ],
+    "repo": "PrefectHQ/prefect"
   },
   {
     "url": "https://git-scm.com/book/tr/v2",

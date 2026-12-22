@@ -25,6 +25,14 @@ Optional fields: `added` (unix time the link arrived; without it the date is
 derived from the source) and `review` (a note that the entry still needs a
 human pass — `test_build.py` fails while one is present).
 
+`repo` is the project's GitHub repository, `"repo": "owner/name"`, for an
+open-source entry whose URL is not on GitHub. The weekly health audit
+(`ci_github.py`) otherwise looks for it on the homepage and accepts only a
+repository named like the project or its address; write the field when the page
+does not link it, or links a website or side repository first. Leave it out
+when development happens somewhere other than GitHub: the archived mirror left
+behind (PocketBase) would put "Repo archived" on a living project.
+
 `vs` is the curated comparison: `"vs": [{"u": "https://rival.example", "a": "lisans"}]`
 names the entry this one is most naturally weighed against (it must be in the
 directory — the build refuses one that is not) and the one thing on which they

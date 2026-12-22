@@ -22,6 +22,7 @@ import requests
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import readlinks  # noqa: E402
 import linkstate  # noqa: E402
+import notes  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TOKEN = os.environ.get('GITHUB_TOKEN') or os.environ.get('GH_TOKEN')
@@ -38,44 +39,35 @@ STALE_DAYS = 730          # iki yil
 # truth -- Foundation for Sites is exactly that case: the site was reachable and
 # advertising a webinar from 2017, and only the repository showed the last
 # release was September 2024. Scanning only github.com URLs misses those, so
-# open-source entries hosted elsewhere get their homepage read once to find the
-# repository they point at.
+# open-source entries hosted elsewhere get their homepage read to find the
+# repository they point at (linkstate.pick_repo), a different stretch of them
+# each week (linkstate.weekly_slice). A note's "repo" field settles it outright.
 HOMEPAGE_LIMIT = 240          # bounded: this runs weekly
 
 
-def _find_repo(url):
-    """Reads a project homepage and returns its github.com/owner/repo,
-    preferring a repository whose owner or name matches the domain stem over
-    incidental links (testimonials, CSS resets, analytics agents) that happen
-    to appear higher on the page."""
+def _find_repo(rec):
+    """((owner, repo) or None, whether the homepage could be read at all)."""
     try:
-        r = requests.get(url, headers={'User-Agent': HEADERS['User-Agent']},
+        r = requests.get(rec['url'], headers={'User-Agent': HEADERS['User-Agent']},
                          timeout=(6, 15), allow_redirects=True)
     except requests.exceptions.RequestException:
-        return None
-    host = re.sub(r'^https?://(www\.)?', '', url.lower()).split('/')[0]
-    stem = re.sub(r'[^a-z0-9]', '', host.split('.')[0])
-    first = None
-    for m in re.finditer(r'https?://github\.com/[A-Za-z0-9._-]+/[A-Za-z0-9._-]+',
-                         r.text[:200000]):
-        t = linkstate.github_target(m.group(0))
-        if not t or t[0] != 'repo':
-            continue                     # GitHub's own pages, a user page, a tab
-        if t[2].lower().endswith(('.png', '.svg', '.jpg', '.css', '.js')):
-            continue
-        if first is None:
-            first = (t[1], t[2])
-        o = re.sub(r'[^a-z0-9]', '', t[1].lower())
-        n = re.sub(r'[^a-z0-9]', '', t[2].lower())
-        if stem and len(stem) >= 3 and (stem in o or stem in n or o in stem or n in stem):
-            return t[1], t[2]
-    return first
+        return None, False
+    if r.status_code >= 400:
+        return None, False
+    return linkstate.pick_repo(rec['url'], rec['name'], r.text[:200000]), True
 
 
-def repos():
+def targets(rows, repo_of, known, week, find):
     """(name, cat, owner, repo, url) to audit, and the URLs deliberately left
-    out: user and organisation pages have no single repository to judge."""
-    rows = readlinks.read(ROOT)
+    out: user and organisation pages have no single repository to judge, and a
+    homepage that was read and names no repository of its own must not keep an
+    older run's guess.
+
+    repo_of: {key: "owner/name"} from the notes' "repo" field, which beats any
+    guess and costs no page read. known: the same from health.json; an earlier
+    find that still reads as the project's own is audited again when today's
+    page does not show it. find: _find_repo, or a stand-in in the tests.
+    """
     out, dolayli, skipped = [], [], []
     for r in rows:
         t = linkstate.github_target(r['url'])
@@ -83,18 +75,36 @@ def repos():
             out.append((r['name'], r.get('cat_tr', ''), t[1], t[2], r['url']))
         elif t and t[0] == 'page':
             skipped.append(r['url'])
+        elif repo_of.get(_key(r['url'])):
+            o, n = repo_of[_key(r['url'])].split('/')
+            out.append((r['name'], r.get('cat_tr', ''), o, n, r['url']))
         elif 'açık-kaynak' in (r.get('tags') or []) and not re.match(r'https?://(www\.)?github\.com/', r['url']):
             dolayli.append(r)
 
-    dolayli = dolayli[:HOMEPAGE_LIMIT]
+    dolayli = linkstate.weekly_slice(dolayli, HOMEPAGE_LIMIT, week)
     if dolayli:
         print('proje sayfasindan depo aranan kayit: %d' % len(dolayli),
               file=sys.stderr)
         with cf.ThreadPoolExecutor(max_workers=8) as ex:
-            bulunan = list(ex.map(lambda r: (r, _find_repo(r['url'])), dolayli))
-        for r, hit in bulunan:
+            bulunan = list(ex.map(lambda r: (r, find(r)), dolayli))
+        for r, (hit, read) in bulunan:
+            hit = hit or linkstate.pick_repo(r['url'], r['name'],
+                                             'https://github.com/' + (known.get(_key(r['url'])) or ''))
             if hit:
                 out.append((r['name'], r.get('cat_tr', ''), hit[0], hit[1], r['url']))
+            elif read:
+                skipped.append(r['url'])
+    return out, skipped
+
+
+def repos():
+    rows = readlinks.read(ROOT)
+    repo_of = {_key(r['url']): r['repo'] for r in notes.load_records() if r.get('repo')}
+    known = {}
+    path = os.path.join(ROOT, 'data', 'health.json')
+    if os.path.exists(path):
+        known = {k: v.get('r') for k, v in json.load(io.open(path, encoding='utf-8')).items()}
+    out, skipped = targets(rows, repo_of, known, datetime.date.today().toordinal() // 7, _find_repo)
     return out, skipped, [r['url'] for r in rows]
 
 
@@ -148,8 +158,9 @@ def write_health(results, skipped=(), current=None):
     Existing entries are kept when a run cannot reach them (rate limit, network
     error), so a bad run degrades to stale data rather than to no data. Two
     kinds are dropped: entries for URLs the audit now skips on purpose (user
-    and organisation pages, once misread as deleted repositories), and
-    entries for records that are no longer in the directory.
+    and organisation pages, once misread as deleted repositories, and homepages
+    that name no repository of their own), and entries for records that are no
+    longer in the directory.
     """
     path = os.path.join(ROOT, 'data', 'health.json')
     out = {}

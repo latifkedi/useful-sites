@@ -13,8 +13,10 @@ moving an entry is moving an object from one file to another.
       "en":   "What it does, how it differs.", required
       "src":  "kedi",                       required, a key of sources.py
       "added": 1763065356,                  optional, unix time it arrived
-      "review": "..."                       optional, a note that the entry
+      "review": "...",                      optional, a note that the entry
                                             still needs a human pass
+      "repo": "owner/name"                  optional, its GitHub repository, for
+                                            an entry whose URL is not on GitHub
     }
 
 What the tr/en fields aim at: "what this is for" plus "where it parts ways
@@ -161,7 +163,7 @@ FIELD_NOTES = {
 NOTES_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'notes')
 
 REQUIRED = ('url', 'name', 'tags', 'tr', 'en', 'src')
-OPTIONAL = ('added', 'review', 'vs')
+OPTIONAL = ('added', 'review', 'vs', 'repo')
 
 
 class NoteError(ValueError):
@@ -210,6 +212,11 @@ def validate(rec, sources):
         out.append('"added" must be an integer unix time')
     if 'review' in rec and not _text(rec['review']):
         out.append('"review" must be non-empty text')
+    if 'repo' in rec:
+        if not (isinstance(rec['repo'], str) and re.match(r'^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$', rec['repo'])):
+            out.append('"repo" must be "owner/name" on GitHub: %r' % (rec['repo'],))
+        elif isinstance(url, str) and re.match(r'https?://(www\.)?github\.com/', url, re.I):
+            out.append('"repo" is for entries hosted elsewhere; this URL already names a repository')
     if 'vs' in rec:
         out.extend(_validate_vs(rec))
     return out

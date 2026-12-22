@@ -40,6 +40,75 @@ def github_target(url):
     return ('repo', owner, re.sub(r'\.git$', '', name).rstrip('.'))
 
 
+def _squash(s):
+    return re.sub(r'[^a-z0-9]', '', (s or '').lower())
+
+
+# Hosts where the project is the label in front, not the registered name.
+SHARED_HOSTS = ('github.io', 'gitlab.io', 'readthedocs.io', 'codeberg.page', 'sourceforge.io',
+                'netlify.app', 'vercel.app', 'pages.dev')
+
+
+def site_stem(url):
+    """The word a project's address is built on: docs.vllm.ai -> 'vllm',
+    argoproj.github.io -> 'argoproj', scala-lang.org -> 'scalalang'."""
+    host = re.sub(r'^https?://(www\.)?', '', (url or '').lower())
+    host = re.split(r'[/:?#]', host)[0]
+    for h in SHARED_HOSTS:
+        if host.endswith('.' + h):
+            return _squash(host[:-len(h) - 1].split('.')[-1])
+    parts = host.split('.')
+    if len(parts) > 2 and len(parts[-1]) == 2 and parts[-2] in ('co', 'com', 'org', 'ac', 'gov', 'edu', 'net'):
+        parts = parts[:-1]                        # example.co.uk
+    return _squash(parts[-2] if len(parts) > 1 else parts[0])
+
+
+def pick_repo(url, name, html):
+    """The project's own github.com (owner, repo) among a homepage's links, or None.
+
+    A repository counts only when its owner or name matches the entry's address
+    or its name. The page's first GitHub link used to stand in when nothing
+    matched, and that put "Repo archived" on PocketBase (a drawing of gophers it
+    credits) and "Repo dormant" on Dart (one engineer's side project). No badge
+    is better than a stranger's: an entry whose page does not name its own
+    repository carries "repo" in its note instead.
+    """
+    words = [w for w in (site_stem(url), _squash(name)) if len(w) >= 3]
+    best, best_score = None, 0
+    for m in re.finditer(r'https?://github\.com/[A-Za-z0-9._-]+/[A-Za-z0-9._-]+', html or ''):
+        t = github_target(m.group(0))
+        if not t or t[0] != 'repo' or t[2].lower().endswith(('.png', '.svg', '.jpg', '.css', '.js')) \
+                and _squash(t[2]) not in words:
+            continue
+        o, n = _squash(t[1]), _squash(t[2])
+        score = 0
+        for w in words:
+            # the repository named like the project, then the owner, then a part of either
+            for s, hit in ((4, n == w), (3, o == w and len(o) >= 3),
+                           (2, w in n or (len(n) >= 3 and n in w)),
+                           (1, w in o or (len(o) >= 3 and o in w))):
+                if hit:
+                    score = max(score, s)
+                    break
+        if score > best_score:
+            best, best_score = (t[1], t[2]), score
+    return best
+
+
+def weekly_slice(rows, limit, week):
+    """`limit` rows, a different stretch each week, wrapping round.
+
+    The audit reads a bounded number of homepages a week. It used to take the
+    first 240 of 403 every time, so 163 projects were never looked at; now
+    consecutive weeks take consecutive stretches and every row comes up within
+    ceil(len / limit) weeks.
+    """
+    if len(rows) <= limit:
+        return list(rows)
+    at = (week * limit) % len(rows)
+    return (list(rows) + list(rows))[at:at + limit]
+
+
 # A YouTube page is a JavaScript shell: the scan sees an empty or generic title
 # and almost no text, so "is the recorded name still on the page" has no answer.
 YOUTUBE = re.compile(r'https?://(?:[a-z0-9-]+\.)?(?:youtube\.com|youtu\.be)/', re.I)
