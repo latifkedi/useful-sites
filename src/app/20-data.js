@@ -4,7 +4,8 @@ var data  = window.LINKS || [];
    birakiyordu. Tercihler yalnizca bir kolaylik: okunamazsa varsayilanla devam. */
 var store = {
   get: function(k){ try{ return localStorage.getItem(k) }catch(e){ return null } },
-  set: function(k, v){ try{ localStorage.setItem(k, v) }catch(e){} }
+  /* Yazilip yazilamadigini donduruyor (raf, 45-shelf). */
+  set: function(k, v){ try{ localStorage.setItem(k, v); return true }catch(e){ return false } }
 };
 var theme = store.get("theme");
 var lang, q, activeTags, activeCat, sortBy, pages, onlyPicks, activeSrc, single, recent, activeField;
@@ -15,6 +16,8 @@ var fmtN = function(n){ return String(n).replace(/\B(?=(\d{3})+$)/g, lang === "t
 var esc = function(s){return String(s).replace(/[&<>"]/g,function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
 
+/* Metindeki `kod` parcalari <code> olarak (emit._code ile ayni); kacis once. */
+var ticks = function(h){ return h.replace(/`([^`<>]+)`/g, "<code>$1</code>") };
 /* Arama motoru search.js'te; buradaki adlar eski cagrilar icin. */
 var fold = Search.fold, host = Search.host;
 function ukey(u){
@@ -23,7 +26,10 @@ function ukey(u){
 }
 /* Kategori etiketleri kayit basina degil, links.js'te bir kez (window.CATS)
    geliyor. */
-var CATLBL = {};
+/* Adresten gelen anahtarlarla bakilan sozluklerin hepsi prototipsiz:
+   ?f=constructor ya da ?lang=toString Object.prototype'a dusmesin. */
+function dict(o){ var r = Object.create(null); Object.keys(o || {}).forEach(function(k){ r[k] = o[k] }); return r }
+var CATLBL = dict();
 (window.CATS || []).forEach(function(c){ CATLBL[c[0]] = {tr:c[1], en:c[2]} });
 function catLbl(k, l){ return (CATLBL[k] || {})[l] || k }
 
@@ -84,12 +90,12 @@ var GROUPS = window.GROUPS || [];
 
 /* Ust kategori (alan) <-> kategori eslemeleri. Giris artik alanlari
    gosteriyor; bir alana girilince alt kategorileri, oradan kayitlar geliyor. */
-var FIELDBYKEY = {}, CATFIELD = {};
+var FIELDBYKEY = dict(), CATFIELD = dict();
 GROUPS.forEach(function(g){
   FIELDBYKEY[g.key] = g;
   (g.cats || []).forEach(function(k){ CATFIELD[k] = g.key; });
 });
-var CATBYKEY = {};
+var CATBYKEY = dict();
 CATS.forEach(function(c){ CATBYKEY[c.key] = c; });
 function catName(k){ return CATBYKEY[k] ? CATBYKEY[k][lang] : k; }
 /* Alanin icinde gosterilen baslik adi: "YZ · Modeller" -> "Modeller"; alanin
@@ -98,20 +104,20 @@ function catName(k){ return CATBYKEY[k] ? CATBYKEY[k][lang] : k; }
 function shortCat(k){ return catName(k).replace(/^\S{1,3} · /, "") }
 
 /* Kategori basina kayitlar: sayilar ve orneklem icin bir kez turetilir; veri sabit. */
-var BYCAT = {};
+var BYCAT = dict();
 data.forEach(function(d){ (BYCAT[d.cat] = BYCAT[d.cat] || []).push(d); });
 
-var TAGCOUNT = {};
+var TAGCOUNT = dict();
 data.forEach(function(d){ (d.tags||[]).forEach(function(t){ TAGCOUNT[t]=(TAGCOUNT[t]||0)+1 }) });
-var TAGLBL = window.TAGLABELS || {};
+var TAGLBL = dict(window.TAGLABELS);
 function tagLabel(t){
   var l = TAGLBL[t];
   return l ? l[lang === "tr" ? 0 : 1] : t;
 }
-var SRCMAP = window.SOURCES || {};
-var SRCCOUNT = {};
+var SRCMAP = dict(window.SOURCES);
+var SRCCOUNT = dict();
 data.forEach(function(d){ SRCCOUNT[d.src] = (SRCCOUNT[d.src]||0) + 1 });
-var INTROS = window.INTROS || {};
+var INTROS = dict(window.INTROS);
 /* Kuratorlu karsilastirma: kayit basina [rakibin sirasi, eksen]. Bir yonde yazilmis ama iki
    yonde gosteriliyor: A "B'ye karsi" diyorsa B'nin sayfasinda da A cikiyor. */
 var AXES = window.AXES || [];
@@ -125,8 +131,7 @@ data.forEach(function(d, i){
 /* Kalici baglanti URL anahtarina bagli (sema, www ve sondaki / atilmis adres).
    Ilk surum kayit adini kullaniyordu; ayni adli iki kayit oldugunda baglanti
    yanlis kayda gidiyordu. Eski ?e=<ad> baglantilari icin ad dizini de duruyor. */
-/* Object.create(null): ?cmp=constructor / ?e=toString must not hit Object.prototype */
-var NAMEIDX = Object.create(null), KEYIDX = Object.create(null);
+var NAMEIDX = dict(), KEYIDX = dict();
 data.forEach(function(d){ NAMEIDX[d.name] = d; KEYIDX[d._k] = d });
 function byPerma(v){ return KEYIDX[v] || NAMEIDX[v] || null }
 

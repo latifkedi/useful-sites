@@ -126,7 +126,12 @@ document.addEventListener("click", function(e){
      acsin (href'ler gercek adresler), uygulama araya girmesin. */
   var al = e.target.closest("a[href]");
   if(al && (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) &&
-     al.matches("[data-home],[data-recent],[data-all],[data-perma],[data-vs],[data-rel],[data-field],[data-cat],[data-q]")) return;
+     al.matches("[data-home],[data-recent],[data-all],[data-perma],[data-vs],[data-rel],[data-field],[data-cat],[data-q],[data-wide]")) return;
+  if(e.target.closest("[data-wide]")){
+    e.preventDefault();
+    activeCat = null; activeField = null; pages = {}; update(true);
+    return;
+  }
   var hm = e.target.closest("[data-home]");
   if(hm){ e.preventDefault(); goHome(); return }
   var ex = e.target.closest("[data-exp]");
@@ -208,8 +213,7 @@ document.addEventListener("click", function(e){
   var fv = e.target.closest("[data-field]");
   if(fv){
     e.preventDefault();
-    var fk = fv.dataset.field;
-    resetView(); activeField = fk; update(true); scrollTop();
+    openField(fv.dataset.field);
     return;
   }
   var nv = e.target.closest("[data-cat]");
@@ -282,7 +286,7 @@ function exportRows(){
             tags:(d.tags||[]).map(tagLabel),
             source:srcLabel(d),
             added:new Date(d.added*1000).toISOString().slice(0,7),
-            verified:d.ver || "",
+            verified:d.verw ? "" : d.ver || "",
             description:descOf(d)};
   });
 }
@@ -326,7 +330,7 @@ function download(name, text, mime){
   setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove() }, 4000);
 }
 function exportAs(kind){
-  var base = "baglantilar-" + (savedView ? "kayitli" : listKeys ? "liste" : activeCat || "tumu");
+  var L = T[lang], base = L.fAll + "-" + (savedView ? L.fSaved : listKeys ? L.fList : activeCat || activeField || L.fTumu);
   if(kind === "bookmarks"){
     download(base + ".html", bookmarksHTML(), "text/html;charset=utf-8");
     return;
@@ -334,8 +338,8 @@ function exportAs(kind){
   var rows = exportRows();
   if(kind === "json"){
     download(base + ".json", JSON.stringify({
-      source:"Kullanışlı Siteler", checked:CHECKED, lang:lang,
-      filter:{q:q||null, category:activeCat, tags:activeTags, source:activeSrc,
+      source:L.title, checked:CHECKED, lang:lang,
+      filter:{q:q||null, area:activeField, category:activeCat, tags:activeTags, source:activeSrc,
               picksOnly:onlyPicks, hidePaid:hidePaid, saved:savedView, sort:sortBy},
       count:rows.length, links:rows
     }, null, 2), "application/json");

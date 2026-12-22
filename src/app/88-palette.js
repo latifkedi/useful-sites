@@ -31,12 +31,12 @@ function palBuild(text){
     ].forEach(function(a){ add(L.gGo, a[0], go(a[1])) });
     GROUPS.forEach(function(g){
       var n = g.cats.reduce(function(s, k){ return s + (BYCAT[k] ? BYCAT[k].length : 0) }, 0);
-      if(n) add(L.gField, g[lang], function(){ resetView(); activeField = g.key; update(true); scrollTop() }, fmtN(n));
+      if(n) add(L.gField, g[lang], function(){ openField(g.key) }, fmtN(n));
     });
     return out;
   }
   GROUPS.filter(function(g){ return hit(g[lang]) }).slice(0, 4).forEach(function(g){
-    add(L.gField, g[lang], function(){ resetView(); activeField = g.key; update(true); scrollTop() });
+    add(L.gField, g[lang], function(){ openField(g.key) });
   });
   CATS.filter(function(c){ return hit(c[lang]) }).slice(0, 6).forEach(function(c){
     add(L.gCat, c[lang], function(){ resetView(); activeCat = c.key; activeField = CATFIELD[c.key] || null; update(true); scrollTop() },

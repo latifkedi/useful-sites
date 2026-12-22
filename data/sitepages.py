@@ -27,7 +27,7 @@ import os
 import re
 
 import emit
-from emit import SITE, LANGS, HEAD, esc, _css_href, _anchors, _places, _home, site_foot, trust
+from emit import SITE, LANGS, HEAD, esc, ld_json, _css_href, _anchors, _places, _home, site_foot, trust
 from emit import _item_short, _first, _host, _code, _day, _prune, newest, atom, REPO
 from axes import AXES
 from sources import SOURCES
@@ -322,9 +322,9 @@ def _alt_pages(core, cats, en_desc, alts, out_dir):
             lede = T['alt_lede'].format(x=d['name'], n=len(rows))
             ld = ('{"@context":"https://schema.org","@type":"ItemList","name":%s,"url":%s,"inLanguage":"%s",'
                   '"numberOfItems":%d,"itemListElement":[%s]}'
-                  % (json.dumps(title, ensure_ascii=False), json.dumps(kw['canon']), L['code'], len(rows),
+                  % (ld_json(title), ld_json(kw['canon']), L['code'], len(rows),
                      ','.join('{"@type":"ListItem","position":%d,"url":%s,"name":%s}'
-                              % (n, json.dumps(kw['canon'] + '#' + aid), json.dumps(r['name'], ensure_ascii=False))
+                              % (n, ld_json(kw['canon'] + '#' + aid), ld_json(r['name']))
                               for n, ((_, r), aid) in enumerate(zip(rows, ids), 1))))
             _page(out_dir, L, path, TEXT.format(
                 title=esc('%s — %s' % (title, L['name'])), h1=esc(title), desc=esc(lede[:180]),
@@ -354,8 +354,8 @@ def _tag_index(core, tags, taglbl, out_dir):
             desc=esc(lede[:180]), intro=esc(lede), crumb=_crumb(L, True),
             body='<p class="count">%d %s</p>\n<ol class="toc">\n%s</ol>' % (len(tags), esc(T['ntags']), toc),
             jsonld=('{"@context":"https://schema.org","@type":"CollectionPage","name":%s,"url":%s,'
-                    '"inLanguage":"%s"}' % (json.dumps(T['tags_title'], ensure_ascii=False),
-                                            json.dumps(kw['canon']), L['code'])),
+                    '"inLanguage":"%s"}' % (ld_json(T['tags_title']),
+                                            ld_json(kw['canon']), L['code'])),
             foot=site_foot(L, sub=True), **kw))
     rows = [(i, d) for i, d in enumerate(core) if any(t in d['tags'] for t, _, _ in tags)]
     pairs.append(('%s/k/t/index.html' % SITE, '%s/k/en/tag/index.html' % SITE, newest(rows)))
@@ -395,11 +395,11 @@ def _about(core, alts, out_dir, scanned):
                    '<a href="%s/index.html">%s</a>' % (L['tdir'], esc(L['tags_head'])),
                    esc(T['changes']), _home(L), esc(L['hub_name'])))
         kw = _kw(L, out_dir, 'about.html', 'about.html', False)
-        ld = json.dumps({'@context': 'https://schema.org', '@type': 'AboutPage', 'name': T['about'],
+        ld = ld_json({'@context': 'https://schema.org', '@type': 'AboutPage', 'name': T['about'],
                          'url': kw['canon'], 'inLanguage': L['code'],
                          'maintainer': {'@type': 'Person', 'name': 'latifkedi',
                                         'url': 'https://github.com/latifkedi'},
-                         'license': 'https://creativecommons.org/licenses/by/4.0/'}, ensure_ascii=False)
+                         'license': 'https://creativecommons.org/licenses/by/4.0/'})
         _page(out_dir, L, 'about.html', TEXT.format(
             title=esc('%s — %s' % (T['about'], L['name'])), h1=esc(T['about']),
             desc=esc(T['about_lede'][:180]), intro=esc(T['about_lede']), body=body, jsonld=ld,
@@ -486,8 +486,8 @@ def _changes(core, cats, en_desc, out_dir, real, scanned):
                 title=esc('%s — %s' % (title, L['name'])), h1=esc(title), desc=esc(lede[:180]),
                 intro=esc(lede), body=body,
                 jsonld=('{"@context":"https://schema.org","@type":"CollectionPage","name":%s,"url":%s,'
-                        '"inLanguage":"%s"}' % (json.dumps(title, ensure_ascii=False),
-                                                json.dumps(kw['canon']), L['code'])),
+                        '"inLanguage":"%s"}' % (ld_json(title),
+                                                ld_json(kw['canon']), L['code'])),
                 crumb=_crumb(L, True, ('../changes.html', T['changes'])),
                 foot=site_foot(L, sub=True), **kw))
             names = ', '.join(d['name'] for _, d in rows[:30]) + (' …' if len(rows) > 30 else '')
@@ -527,8 +527,8 @@ def _changes(core, cats, en_desc, out_dir, real, scanned):
             title=esc('%s — %s' % (T['changes'], L['name'])), h1=esc(T['changes']),
             desc=esc(T['changes_lede'][:180]), intro=esc(T['changes_lede']), body=body,
             jsonld=('{"@context":"https://schema.org","@type":"CollectionPage","name":%s,"url":%s,'
-                    '"inLanguage":"%s"}' % (json.dumps(T['changes'], ensure_ascii=False),
-                                            json.dumps(kw['canon']), L['code'])),
+                    '"inLanguage":"%s"}' % (ld_json(T['changes']),
+                                            ld_json(kw['canon']), L['code'])),
             crumb=_crumb(L, False), foot=site_foot(L), **kw))
     pairs.insert(0, ('%s/k/changes.html' % SITE, '%s/k/en/changes.html' % SITE,
                      newest(dated) if dated else scanned))

@@ -45,7 +45,7 @@ var T = {
     by:"Ekleyen",
     rel:"Benzerleri",
     verified:function(d){ return "Son doğrulama: " + d },
-    verwarn:"(Bot engeli — elle bakılmalı)",
+    blockedB:"Bot engeli", blocked:function(d){ return "Bot engeli, son deneme " + d },
     pickTip:"Bu alana ilk girenin gitmesi gereken yer",
     page:function(a,b){return a+" / "+b+" Sayfa"},
     prev:"Önceki", next:"Sonraki",
@@ -53,7 +53,8 @@ var T = {
     sortLbl:"Sırala:", sortAria:"Sıralama", more:"devamını oku",
     sib:"Bu alandaki diğer başlıklar", allAreas:"← Tüm alanlar",
     remove:function(x){ return x+" süzgecini kaldır" },
-    results:function(q,n){ return "“"+q+"” için "+n+" sonuç" },
+    results:function(q,n){ return "“"+q+"” için "+fmtN(n)+" sonuç" },
+    wide:function(n){ return "Bütün dizinde ara ("+fmtN(n)+")" },
     didYouMean:"Bunu mu demek istedin:", scArea:"Alan", scCat:"Başlık",
     relevance:"Alakaya göre",
     all:"Tüm bağlantılar",
@@ -118,6 +119,8 @@ var T = {
     tooBig:function(n){ return n+" bağlantı issue adresine sığmaz. Dosyayı indir, issue'ya ekle." },
     bIssue:"GitHub'da aç", bCopy:"Kopyala", bJson:"JSON indir", bCsv:"CSV indir",
     copied:"Kopyalandı",
+    fAll:"baglantilar", fSaved:"kayitli", fList:"liste", fTumu:"tumu", fNew:"yeni-baglantilar",
+    bulkT:function(n){ return "[toplu] "+n+" bağlantı önerisi" }, bulkB:"Dizinde bulunmayan bağlantılar:",
     kb:'<span><kbd>/</kbd> Ara</span><span><kbd>Ctrl K</kbd> Komutlar</span><span><kbd>r</kbd> Rastgele</span><span><kbd>?</kbd> Kısayollar</span><span><kbd>Esc</kbd> Temizle</span>',
     proof:function(n, d, a){ return n+" bağlantı, son kontrol "+d+". "+a+" kayıt arşiv ya da durgun diye işaretli. İzleyici yok, çevrimdışı çalışır." },
     tryLbl:"Dene:", tryQs:["llm", "postgres", "regex", "self-hosted", "diyagram", "renk paleti"],
@@ -163,7 +166,7 @@ var T = {
     by:"Added by",
     rel:"Similar",
     verified:function(d){ return "Last verified: " + d },
-    verwarn:"(Bot-blocked — needs a manual look)",
+    blockedB:"Bot-blocked", blocked:function(d){ return "Bot-blocked, last try " + d },
     pickTip:"Where to go first in this area",
     page:function(a,b){return "Page "+a+" / "+b},
     prev:"Prev", next:"Next"      ,
@@ -171,7 +174,8 @@ var T = {
     sortLbl:"Sort:", sortAria:"Sort order", more:"read more",
     sib:"Other headings in this area", allAreas:"← All areas",
     remove:function(x){ return "Remove filter: "+x },
-    results:function(q,n){ return n+" results for “"+q+"”" },
+    results:function(q,n){ return fmtN(n)+(n === 1 ? " result" : " results")+" for “"+q+"”" },
+    wide:function(n){ return "Search the whole index ("+fmtN(n)+")" },
     didYouMean:"Did you mean:", scArea:"Area", scCat:"Heading",
     relevance:"By relevance",
     all:"All links",
@@ -198,7 +202,7 @@ var T = {
     quick:"Quick filters",
     srcLess:"− Hide sources",
     srcShow:function(n){ return "Show "+n+" sources" },
-    fShow:function(n){ return "Show "+n+" results" },
+    fShow:function(n){ return "Show "+n+(n === 1 ? " result" : " results") },
     listsHead:"Lists & collections",
     backCat:"← Other entries under this heading", permaTip:"Link to this entry", perma:"link",
     recent:"Recently added", recentLead:function(n){ return "The "+n+" newest entries, by month." },
@@ -236,18 +240,20 @@ var T = {
     tooBig:function(n){ return n+" links will not fit in an issue URL. Download the file and attach it." },
     bIssue:"Open on GitHub", bCopy:"Copy", bJson:"Download JSON", bCsv:"Download CSV",
     copied:"Copied",
+    fAll:"links", fSaved:"saved", fList:"list", fTumu:"all", fNew:"new-links",
+    bulkT:function(n){ return "[bulk] "+n+" link suggestion"+(n === 1 ? "" : "s") }, bulkB:"Links not in the directory:",
     kb:'<span><kbd>/</kbd> Search</span><span><kbd>Ctrl K</kbd> Commands</span><span><kbd>r</kbd> Random</span><span><kbd>?</kbd> Shortcuts</span><span><kbd>Esc</kbd> Clear</span>',
     proof:function(n, d, a){ return n+" links, last checked "+d+". "+a+" flagged archived or dormant. No trackers, works offline." },
     tryLbl:"Try:", tryQs:["llm", "postgres", "regex", "self-hosted", "diagram", "color palette"],
     filtN:function(n){ return "Filter" + (n ? " (" + n + ")" : "") },
-    nRes:function(n){ return fmtN(n)+" results" },
+    nRes:function(n){ return fmtN(n)+(n === 1 ? " result" : " results") },
     noPaid:"Hide paid & freemium", noPaidShort:"Free only",
     saved:"Saved", savedEmpty:"Nothing saved yet. Use ☆ on any entry to keep it here; the list lives in this browser only, no account.",
     save:function(x){ return "Save "+x }, unsave:function(x){ return "Remove "+x+" from saved" },
     share:"Copy share link", shared:"Shared list",
     sharedLead:"Someone shared this list with you. Nothing is stored unless you save it.",
     sharedBad:"This shared list names no entry this directory knows.",
-    saveAll:"Save all", savedAll:function(n){ return "Saved "+n+" entries" },
+    saveAll:"Save all", savedAll:function(n){ return "Saved "+n+(n === 1 ? " entry" : " entries") },
     cmp:"Compare", cmpA:function(x){ return "Compare "+x }, cmpHead:"Comparison", cmpMax:"Up to 3 entries can be compared",
     cmpGo:function(n){ return "Compare ("+n+")" }, cmpClear:"Clear",
     cmpOff:function(x){ return "Remove "+x+" from the comparison" },
@@ -273,7 +279,8 @@ var data  = window.LINKS || [];
    birakiyordu. Tercihler yalnizca bir kolaylik: okunamazsa varsayilanla devam. */
 var store = {
   get: function(k){ try{ return localStorage.getItem(k) }catch(e){ return null } },
-  set: function(k, v){ try{ localStorage.setItem(k, v) }catch(e){} }
+  /* Yazilip yazilamadigini donduruyor (raf, 45-shelf). */
+  set: function(k, v){ try{ localStorage.setItem(k, v); return true }catch(e){ return false } }
 };
 var theme = store.get("theme");
 var lang, q, activeTags, activeCat, sortBy, pages, onlyPicks, activeSrc, single, recent, activeField;
@@ -284,6 +291,8 @@ var fmtN = function(n){ return String(n).replace(/\B(?=(\d{3})+$)/g, lang === "t
 var esc = function(s){return String(s).replace(/[&<>"]/g,function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
 
+/* Metindeki `kod` parcalari <code> olarak (emit._code ile ayni); kacis once. */
+var ticks = function(h){ return h.replace(/`([^`<>]+)`/g, "<code>$1</code>") };
 /* Arama motoru search.js'te; buradaki adlar eski cagrilar icin. */
 var fold = Search.fold, host = Search.host;
 function ukey(u){
@@ -292,7 +301,10 @@ function ukey(u){
 }
 /* Kategori etiketleri kayit basina degil, links.js'te bir kez (window.CATS)
    geliyor. */
-var CATLBL = {};
+/* Adresten gelen anahtarlarla bakilan sozluklerin hepsi prototipsiz:
+   ?f=constructor ya da ?lang=toString Object.prototype'a dusmesin. */
+function dict(o){ var r = Object.create(null); Object.keys(o || {}).forEach(function(k){ r[k] = o[k] }); return r }
+var CATLBL = dict();
 (window.CATS || []).forEach(function(c){ CATLBL[c[0]] = {tr:c[1], en:c[2]} });
 function catLbl(k, l){ return (CATLBL[k] || {})[l] || k }
 
@@ -353,12 +365,12 @@ var GROUPS = window.GROUPS || [];
 
 /* Ust kategori (alan) <-> kategori eslemeleri. Giris artik alanlari
    gosteriyor; bir alana girilince alt kategorileri, oradan kayitlar geliyor. */
-var FIELDBYKEY = {}, CATFIELD = {};
+var FIELDBYKEY = dict(), CATFIELD = dict();
 GROUPS.forEach(function(g){
   FIELDBYKEY[g.key] = g;
   (g.cats || []).forEach(function(k){ CATFIELD[k] = g.key; });
 });
-var CATBYKEY = {};
+var CATBYKEY = dict();
 CATS.forEach(function(c){ CATBYKEY[c.key] = c; });
 function catName(k){ return CATBYKEY[k] ? CATBYKEY[k][lang] : k; }
 /* Alanin icinde gosterilen baslik adi: "YZ · Modeller" -> "Modeller"; alanin
@@ -367,20 +379,20 @@ function catName(k){ return CATBYKEY[k] ? CATBYKEY[k][lang] : k; }
 function shortCat(k){ return catName(k).replace(/^\S{1,3} · /, "") }
 
 /* Kategori basina kayitlar: sayilar ve orneklem icin bir kez turetilir; veri sabit. */
-var BYCAT = {};
+var BYCAT = dict();
 data.forEach(function(d){ (BYCAT[d.cat] = BYCAT[d.cat] || []).push(d); });
 
-var TAGCOUNT = {};
+var TAGCOUNT = dict();
 data.forEach(function(d){ (d.tags||[]).forEach(function(t){ TAGCOUNT[t]=(TAGCOUNT[t]||0)+1 }) });
-var TAGLBL = window.TAGLABELS || {};
+var TAGLBL = dict(window.TAGLABELS);
 function tagLabel(t){
   var l = TAGLBL[t];
   return l ? l[lang === "tr" ? 0 : 1] : t;
 }
-var SRCMAP = window.SOURCES || {};
-var SRCCOUNT = {};
+var SRCMAP = dict(window.SOURCES);
+var SRCCOUNT = dict();
 data.forEach(function(d){ SRCCOUNT[d.src] = (SRCCOUNT[d.src]||0) + 1 });
-var INTROS = window.INTROS || {};
+var INTROS = dict(window.INTROS);
 /* Kuratorlu karsilastirma: kayit basina [rakibin sirasi, eksen]. Bir yonde yazilmis ama iki
    yonde gosteriliyor: A "B'ye karsi" diyorsa B'nin sayfasinda da A cikiyor. */
 var AXES = window.AXES || [];
@@ -394,8 +406,7 @@ data.forEach(function(d, i){
 /* Kalici baglanti URL anahtarina bagli (sema, www ve sondaki / atilmis adres).
    Ilk surum kayit adini kullaniyordu; ayni adli iki kayit oldugunda baglanti
    yanlis kayda gidiyordu. Eski ?e=<ad> baglantilari icin ad dizini de duruyor. */
-/* Object.create(null): ?cmp=constructor / ?e=toString must not hit Object.prototype */
-var NAMEIDX = Object.create(null), KEYIDX = Object.create(null);
+var NAMEIDX = dict(), KEYIDX = dict();
 data.forEach(function(d){ NAMEIDX[d.name] = d; KEYIDX[d._k] = d });
 function byPerma(v){ return KEYIDX[v] || NAMEIDX[v] || null }
 
@@ -426,6 +437,23 @@ function keyList(v, max){
    duzeltilir. Ekim 2026: 'verialan' (Veri) Veri & Yapay Zeka'ya katildi. */
 var OLD_FIELDS = {verialan: "yapayzeka"};
 
+/* p=2 listenin kendisi. Cok bolumlu listede (?tag=python basliklara ayriliyor)
+   her bolumun sayfasi ayri: p=web.2, birden coksa p=web.2-diller.3. Yalnizca
+   ilki adrese yaziliyordu; bir kayda gidip donunce hepsi birinci sayfadaydi. */
+function readPages(v){
+  pages = {};
+  v.split("-").forEach(function(s){
+    var m = /^(?:([a-z0-9_]+)\.)?(\d{1,6})$/.exec(s);
+    if(!m || +m[2] < 2) return;
+    if(m[1] && !CATBYKEY[m[1].replace(/_l$/, "")]) return;
+    pages[m[1] || pageKey()] = +m[2];
+  });
+}
+function pageParam(){
+  var main = pageKey(), out = pages[main] > 1 ? [String(pages[main])] : [];
+  Object.keys(pages).forEach(function(k){ if(k !== main && pages[k] > 1) out.push(k + "." + pages[k]) });
+  return out.join("-");
+}
 function pageKey(){ return (activeCat && sortBy === "cat" && !q) ? activeCat : "_" }
 /* Sakin gezinme: arama/suzgec yok. Giris ve alan gorunumu sayfalanmiyor. */
 function calmView(){
@@ -447,7 +475,7 @@ function readURL(){
   single     = p.get("e") || null;
   recent     = p.get("new") === "1";
   activeField = p.get("f") || null;
-  var oldField = OLD_FIELDS.hasOwnProperty(activeField);
+  var oldField = Object.prototype.hasOwnProperty.call(OLD_FIELDS, activeField);
   if(oldField) activeField = OLD_FIELDS[activeField];
   hidePaid   = p.get("free") === "1";
   /* Eski ?tag=ucretsiz baglantilari: ayni sonucu veren anahtara. */
@@ -459,14 +487,13 @@ function readURL(){
   if(activeField && !FIELDBYKEY[activeField]) activeField = null;
   if(activeSrc && !SRCMAP[activeSrc]) activeSrc = null;
   lang       = p.get("lang") || store.get("lang") || "en";
-  if(!T[lang]) lang = "en";
-  if(!T.tr.sorts[sortBy]) sortBy = "cat";
+  if(lang !== "tr") lang = "en";
+  if(Object.keys(T.tr.sorts).indexOf(sortBy) < 0) sortBy = "cat";
+  if(single && !byPerma(single)) single = null;
   if(activeCat && !CATS.some(function(c){return c.key === activeCat})) activeCat = null;
   if(activeCat) activeField = CATFIELD[activeCat] || activeField;
   activeTags = activeTags.filter(function(t){ return TAGCOUNT[t] });
-  pages = {};
-  var pg = parseInt(p.get("p"), 10);
-  if(pg > 1) pages[pageKey()] = pg;
+  readPages(p.get("p") || "");
   if(oldField) writeURL(false);
 }
 
@@ -490,8 +517,7 @@ function urlQuery(){
   if(recent) p.set("new", "1");
   if(sortBy !== "cat") p.set("sort", sortBy);
   if(lang !== "en") p.set("lang", lang);
-  var pg = pages[pageKey()];
-  if(pg > 1 && pagedView()) p.set("p", pg);
+  if(pagedView() && pageParam()) p.set("p", pageParam());
   return p.toString();
 }
 
@@ -508,8 +534,8 @@ function checkURL(){
     var w = want.get(k);
     if(/^(utm_[a-z]+|fbclid|gclid)$/.test(k)){ dirty = true; return }
     if(w === null){
-      /* Bos arama (?q=, ?q=%20) ve sayfasiz gorunumdeki p not gerektirmiyor. */
-      if(URL_DEFAULT[k] === v || (k === "q" && !v.trim()) || (k === "p" && !pagedView()) ||
+      /* Bos deger (?q=, ?tag=, ?sort=) ve sayfasiz gorunumdeki p not gerektirmiyor. */
+      if(URL_DEFAULT[k] === v || !v.trim() || (k === "p" && !pagedView()) ||
          (k === "f" && activeCat && CATFIELD[activeCat] === v)) dirty = true;
       else bad = true;
     } else if(w !== v){
@@ -542,7 +568,9 @@ function passes(d, ignoreCat){
   if(savedView && !isSaved(d._k)) return false;
   if(listKeys && listKeys.indexOf(d._k) < 0) return false;
   if(activeSrc && d.src !== activeSrc) return false;
-  if(!ignoreCat && activeCat && d.cat !== activeCat) return false;
+  /* Bir alanin icindeki arama ve suzgec o alanda kaliyor (?cat= gibi); yan sutun
+     da o alani gosteriyor. Butun dizine cikis: wideHTML. */
+  if(!ignoreCat && (activeCat ? d.cat !== activeCat : activeField && CATFIELD[d.cat] !== activeField)) return false;
   for(var i=0;i<activeTags.length;i++){
     if((d.tags||[]).indexOf(activeTags[i]) < 0) return false;
   }
@@ -607,12 +635,16 @@ function srcLabel(d){
 }
 function srcNote(d){
   var s = SRCMAP[d.src], n = s ? s[lang === "tr" ? "note_tr" : "note_en"] : "";
-  if(d.ver) n += (n ? " · " : "") + T[lang].verified(d.ver) + (d.verw ? " " + T[lang].verwarn : "");
+  if(d.ver) n += (n ? " · " : "") + (d.verw ? checkText(d) : T[lang].verified(d.ver));
   return n;
 }
+/* Son kontrolun tek cumlesi: kart, karsilastirma ve emit.trust ayni seyi soyluyor.
+   verw: site taramayi geri cevirdi; tarih bir dogrulama degil, son deneme. */
+function checkText(d){
+  return !d.ver ? T[lang].unchecked : d.verw ? T[lang].blocked(fmtDay(d.ver)) : fmtDay(d.ver);
+}
 
-/* Aciklamalardaki `kod` parcalari kod olarak gorunsun. */
-function descPart(t){ return hl(t).replace(/`([^`<>]+)`/g, "<code>$1</code>") }
+function descPart(t){ return ticks(hl(t)) }
 /* Aciklamalarin cogu iki cumle: ilki ne yaptigi, ikincisi komsusundan farki
    ("Unlike X ...", "X'ten farki ..."). Iki parca ayri tasiniyor ki fark, dizinin
    asil soyledigi sey, tek bakista ayrilsin. Ayirma kurali emit._split ile ayni. */
@@ -643,6 +675,7 @@ function itemHTML(d, n, o){
   var chk = "";
   if(!d.dead){
     if(!d.ver) chk = '<span class="badge chk" title="'+esc(L.uncheckedTip)+'">'+esc(L.unchecked)+'</span>';
+    else if(d.verw) chk = '<span class="badge chk" title="'+esc(checkText(d))+'">'+esc(o.big ? checkText(d) : L.blockedB)+'</span>';
     else if(CHECKED_ISO && (Date.parse(CHECKED_ISO) - Date.parse(d.ver)) / 864e5 > STALE_DAYS)
       chk = '<span class="badge chk" title="'+esc(L.staleTip(d.ver))+'">'+esc(L.stale)+'</span>';
   }
@@ -730,13 +763,15 @@ function readShelf(){
 }
 var shelf = readShelf();
 /* Baska sekme kaydettiyse onun yazdigini ez(me): her degisiklikten once diskten tazele. */
-function freshShelf(){ shelf = readShelf() }
+var shelfKept = true;   /* son yazma tuttu mu; tutmadiysa bellekteki raf tek kopya */
+function freshShelf(){ if(shelfKept) shelf = readShelf() }
 if(window.addEventListener) window.addEventListener("storage", function(e){
   if(e.key !== SHELF_KEY) return;
+  shelfKept = true;
   freshShelf();
   if(typeof paintSavedBtn === "function") paintSavedBtn();
 });
-function saveShelf(){ store.set(SHELF_KEY, JSON.stringify(shelf)) }
+function saveShelf(){ shelfKept = store.set(SHELF_KEY, JSON.stringify(shelf)) }
 function isSaved(k){ return shelf.s.indexOf(k) >= 0 }
 function savedCount(){ return shelf.s.filter(function(k){ return KEYIDX[k] }).length }
 function toggleSave(k){
@@ -906,7 +941,7 @@ function tocItem(key){
   }
   return '<li><a class="tt" href="?cat='+esc(key)+'" data-cat="'+esc(key)+'">'+
            '<span class="tn">'+esc(shortCat(key))+'</span><span class="ld"></span><span class="n">'+rows.length+'</span></a>'+
-         (intro ? '<p class="td">'+esc(firstSentence(intro))+'</p>' : '')+
+         (intro ? '<p class="td">'+ticks(esc(firstSentence(intro)))+'</p>' : '')+
          '<p class="ts">'+esc(sec.map(function(d){ return d.name }).join(", "))+'</p></li>';
 }
 
@@ -987,7 +1022,7 @@ function homeHTML(L){
       ? '<section class="hsec hp"><h2 class="k">'+esc(L.hStart)+'</h2><ol class="hpicks">'+
         strip.map(function(d){
           return '<li><a href="'+esc(d.url)+'" target="_blank" rel="noopener noreferrer">'+esc(d.name)+'</a>'+
-                 '<p>'+esc(firstSentence(descOf(d)))+'</p></li>';
+                 '<p>'+ticks(esc(firstSentence(descOf(d))))+'</p></li>';
         }).join("")+'</ol></section>'
       : "")+
     '<section class="hsec"><h2 class="k">'+esc(L.fxHead)+'<span>'+esc(L.fxNote(nf, CATS.length))+'</span></h2>'+
@@ -1030,12 +1065,16 @@ function fieldHTML(fk, L){
 
 
 
+/* Bu cizimde ekrana gelen listeler: adreste kalan baska bir sayfa numarasi
+   (?tag=rust&p=web.9, o bolum yokken) cizimden sonra dusuyor. */
+var drawnPages = {};
 /* Numarali liste. Sira numarasi sayfalar boyunca surer: ikinci sayfanin ilk
    kaydi 21. Baslik yalnizca verildiyse (listeler bolumu, ay, kategori). */
 function listBlock(key, heading, items, L, o){
   var total = Math.max(1, Math.ceil(items.length / PER_PAGE));
   var page  = Math.min(Math.max(pages[key]||1, 1), total);
   pages[key] = page;
+  drawnPages[key] = 1;
   var off = (page-1)*PER_PAGE;
   return '<section id="c-'+key+'">'+
     (heading ? '<h2 class="sh">'+esc(heading)+'<span class="n">'+items.length+'</span></h2>' : '')+
@@ -1073,9 +1112,22 @@ function qHelpHTML(L, n){
     return CATBYKEY[s.key] ? '<a href="?cat='+esc(s.key)+'" data-cat="'+esc(s.key)+'" data-noq="1">'+
                              esc(L.scCat)+': '+esc(catName(s.key))+'</a>' : "";
   }).filter(Boolean);
+  links.unshift(wideHTML(L, n));
+  links = links.filter(Boolean);
   if(links.length) out += '<p class="qhelp">'+links.join("")+'</p>';
   if(n < 3){ out += '<p class="qhelp" id="qsug"></p>'; askSuggest(q, n) }
   return out;
+}
+/* Alan ya da baslik icindeki aramadan butun dizine: sorgu ve suzgecler kaliyor.
+   Orada daha cok sonuc yoksa baglanti da yok. */
+function wideHTML(L, n){
+  if(!activeCat && !activeField) return "";
+  var c = activeCat, f = activeField, p = qParsed();
+  activeCat = activeField = null;
+  var all = data.filter(function(d){ return passes(d, false) && Search.match(d, p) }).length;
+  var href = "?" + urlQuery();
+  activeCat = c; activeField = f;
+  return all > n ? '<a href="'+esc(href)+'" data-wide="1">'+esc(L.wide(all))+'</a>' : "";
 }
 /* Oneri pahali (sozlukte en yakin kelime + bir tarama daha); her tus
    vurusunda degil, yazmaya 200 ms ara verilince hesaplaniyor ve cizimin
@@ -1280,7 +1332,10 @@ var chromeLang = null;
 function listPageHTML(L, shown){
   var h = q ? L.results(q, shown.length)
             : listKeys ? L.shared : savedView ? L.saved
+            : activeField ? FIELDBYKEY[activeField][lang]
             : (onlyPicks && !activeTags.length && !activeSrc ? L.hStart : L.all);
+  var total = !activeField ? data.length
+    : FIELDBYKEY[activeField].cats.reduce(function(s, k){ return s + (BYCAT[k] ? BYCAT[k].length : 0) }, 0);
   var body, lead = "";
   if(listKeys){
     lead = '<p class="lede">'+esc(listKeys.length ? L.sharedLead : L.sharedBad)+'</p>'+
@@ -1301,8 +1356,8 @@ function listPageHTML(L, shown){
   } else {
     body = listBlock("_", null, sorted(shown), L, {year: sortBy === "new", path: true});
   }
-  return '<div class="catpage">'+crumbHTML(L)+'<h1 class="ph">'+esc(h)+'</h1>'+lead+
-    tbHTML(L, shown.length, data.length)+qHelpHTML(L, shown.length)+body+'</div>';
+  return '<div class="catpage">'+crumbHTML(L, activeField)+'<h1 class="ph">'+esc(h)+'</h1>'+lead+
+    tbHTML(L, shown.length, total)+qHelpHTML(L, shown.length)+body+'</div>';
 }
 
 /* Tek kayit: yol izi, kaydin kendisi buyuk (ad h1), benzerleri, geri donus. */
@@ -1347,12 +1402,12 @@ function cmpHTML(L){
     return out.filter(function(x, i){ return out.indexOf(x) === i }).join("<br>") || none;
   }
   var line = [
-    [R.what, function(d){ return esc(firstSentence(descOf(d))) }],
+    [R.what, function(d){ return ticks(esc(firstSentence(descOf(d)))) }],
     [R.price, function(d){
       var p = (d.tags||[]).filter(function(t){ return PRICE.indexOf(t) >= 0 });
       return p.length ? esc(tagLabel(p[0])) : none }],
     [R.src, function(d){ return esc(srcLabel(d)) }],
-    [R.ver, function(d){ return esc(d.ver ? fmtDay(d.ver) : L.unchecked) }],
+    [R.ver, function(d){ return esc(checkText(d)) }],
     [R.repo, function(d){ return d.hs ? esc(L.repo[d.hs]) : none }],
     [R.tags, function(d){
       return esc((d.tags||[]).filter(function(t){ return PRICE.indexOf(t) < 0 }).map(tagLabel).join(", ")) || none }],
@@ -1409,7 +1464,10 @@ function renderView(){
        yeniden yazmak belirme animasyonunu ikinci kez oynatirdi. */
     var pre = document.querySelector("#list [data-pre]");
     if(pre && lang === "en"){ pre.removeAttribute("data-pre"); return; }
-    $("#list").innerHTML = homeHTML(L); return;
+    $("#list").innerHTML = homeHTML(L);
+    /* Turkcede hazir giris yerine yenisi geliyor: icerik zaten ekranda, bir daha belirmesin. */
+    if(pre) $("#list").firstChild.classList.add("still");
+    return;
   }
   if(browsing && !activeCat){
     $("#list").innerHTML = fieldHTML(activeField, L);
@@ -1418,9 +1476,12 @@ function renderView(){
   }
 
   var shown = data.filter(keep);
+  drawnPages = {};
   $("#list").innerHTML = activeCat ? catPageHTML(L, shown) : listPageHTML(L, shown);
-  setTitle(L, q ? "“" + q + "”" + (activeCat ? " · " + shortCat(activeCat) : "")
-            : activeCat ? shortCat(activeCat)
+  Object.keys(pages).forEach(function(k){ if(!drawnPages[k]) delete pages[k] });
+  var here = activeCat ? shortCat(activeCat) : activeField ? FIELDBYKEY[activeField][lang] : "";
+  setTitle(L, q ? "“" + q + "”" + (here ? " · " + here : "")
+            : here ? here
             : listKeys ? L.shared : savedView ? L.saved
             : onlyPicks && !activeTags.length && !activeSrc ? L.hStart : L.all);
   $("#skipr").hidden = !$("#list .rec");
@@ -1444,6 +1505,9 @@ function resetView(){
   q = ""; activeTags = []; activeCat = null; activeField = null; onlyPicks = false; activeSrc = null;
   single = null; recent = false; hidePaid = false; savedView = false; listKeys = null; cmpKeys = []; pages = {};
 }
+/* Bir alanin sayfasi her zaman icindekiler gorunumu: "Tum baglantilar"dan
+   kalan A-Z siralamasi onu butun dizinin listesine ceviriyordu. */
+function openField(k){ resetView(); sortBy = "cat"; activeField = k; update(true); scrollTop() }
 function clearAll(){ resetView(); update(true) }
 /* Logo ve yol izinin "Fihrist" halkasi: her seyi birakip girise don. */
 function goHome(){
@@ -1578,7 +1642,12 @@ document.addEventListener("click", function(e){
      acsin (href'ler gercek adresler), uygulama araya girmesin. */
   var al = e.target.closest("a[href]");
   if(al && (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) &&
-     al.matches("[data-home],[data-recent],[data-all],[data-perma],[data-vs],[data-rel],[data-field],[data-cat],[data-q]")) return;
+     al.matches("[data-home],[data-recent],[data-all],[data-perma],[data-vs],[data-rel],[data-field],[data-cat],[data-q],[data-wide]")) return;
+  if(e.target.closest("[data-wide]")){
+    e.preventDefault();
+    activeCat = null; activeField = null; pages = {}; update(true);
+    return;
+  }
   var hm = e.target.closest("[data-home]");
   if(hm){ e.preventDefault(); goHome(); return }
   var ex = e.target.closest("[data-exp]");
@@ -1660,8 +1729,7 @@ document.addEventListener("click", function(e){
   var fv = e.target.closest("[data-field]");
   if(fv){
     e.preventDefault();
-    var fk = fv.dataset.field;
-    resetView(); activeField = fk; update(true); scrollTop();
+    openField(fv.dataset.field);
     return;
   }
   var nv = e.target.closest("[data-cat]");
@@ -1734,7 +1802,7 @@ function exportRows(){
             tags:(d.tags||[]).map(tagLabel),
             source:srcLabel(d),
             added:new Date(d.added*1000).toISOString().slice(0,7),
-            verified:d.ver || "",
+            verified:d.verw ? "" : d.ver || "",
             description:descOf(d)};
   });
 }
@@ -1778,7 +1846,7 @@ function download(name, text, mime){
   setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove() }, 4000);
 }
 function exportAs(kind){
-  var base = "baglantilar-" + (savedView ? "kayitli" : listKeys ? "liste" : activeCat || "tumu");
+  var L = T[lang], base = L.fAll + "-" + (savedView ? L.fSaved : listKeys ? L.fList : activeCat || activeField || L.fTumu);
   if(kind === "bookmarks"){
     download(base + ".html", bookmarksHTML(), "text/html;charset=utf-8");
     return;
@@ -1786,8 +1854,8 @@ function exportAs(kind){
   var rows = exportRows();
   if(kind === "json"){
     download(base + ".json", JSON.stringify({
-      source:"Kullanışlı Siteler", checked:CHECKED, lang:lang,
-      filter:{q:q||null, category:activeCat, tags:activeTags, source:activeSrc,
+      source:L.title, checked:CHECKED, lang:lang,
+      filter:{q:q||null, area:activeField, category:activeCat, tags:activeTags, source:activeSrc,
               picksOnly:onlyPicks, hidePaid:hidePaid, saved:savedView, sort:sortBy},
       count:rows.length, links:rows
     }, null, 2), "application/json");
@@ -1998,12 +2066,12 @@ function palBuild(text){
     ].forEach(function(a){ add(L.gGo, a[0], go(a[1])) });
     GROUPS.forEach(function(g){
       var n = g.cats.reduce(function(s, k){ return s + (BYCAT[k] ? BYCAT[k].length : 0) }, 0);
-      if(n) add(L.gField, g[lang], function(){ resetView(); activeField = g.key; update(true); scrollTop() }, fmtN(n));
+      if(n) add(L.gField, g[lang], function(){ openField(g.key) }, fmtN(n));
     });
     return out;
   }
   GROUPS.filter(function(g){ return hit(g[lang]) }).slice(0, 4).forEach(function(g){
-    add(L.gField, g[lang], function(){ resetView(); activeField = g.key; update(true); scrollTop() });
+    add(L.gField, g[lang], function(){ openField(g.key) });
   });
   CATS.filter(function(c){ return hit(c[lang]) }).slice(0, 6).forEach(function(c){
     add(L.gCat, c[lang], function(){ resetView(); activeCat = c.key; activeField = CATFIELD[c.key] || null; update(true); scrollTop() },
@@ -2223,9 +2291,9 @@ function bulkURL(list){
     return "- [ ] " + (x.name ? x.name + " — " : "") + x.url;
   }).join("\n");
   var u = new URLSearchParams();
-  u.set("title", "[toplu] " + list.length + " bağlantı önerisi");
+  u.set("title", T[lang].bulkT(list.length));
   u.set("labels", "new-link");
-  u.set("body", "Dizinde bulunmayan bağlantılar:\n\n" + body);
+  u.set("body", T[lang].bulkB + "\n\n" + body);
   return REPO + "/issues/new?" + u.toString();
 }
 
@@ -2245,10 +2313,13 @@ function asText(f){
 }
 
 function copy(text, btn){
-  var old = btn.textContent;
+  /* Asil metin dugmenin kendisinde: 1,4 sn icinde ikinci basista "Kopyalandi"
+     eski metin saniliyor ve kalici oluyordu. */
   var done = function(){
+    if(!btn.dataset.old) btn.dataset.old = btn.textContent;
     btn.textContent = T[lang].copied;
-    setTimeout(function(){ btn.textContent = old }, 1400);
+    clearTimeout(btn._t);
+    btn._t = setTimeout(function(){ btn.textContent = btn.dataset.old; delete btn.dataset.old }, 1400);
   };
   var manual = function(){
     var t = document.createElement("textarea");
@@ -2348,12 +2419,12 @@ function paintFoot(){
   });
   if(n){
     $("#b-json").addEventListener("click", function(){
-      download("yeni-baglantilar.json", JSON.stringify(bulkNew, null, 2), "application/json");
+      download(L.fNew + ".json", JSON.stringify(bulkNew, null, 2), "application/json");
     });
     $("#b-csv").addEventListener("click", function(){
       var NL = String.fromCharCode(10), BOM = String.fromCharCode(0xFEFF);
       var q2 = function(v){ return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"' };
-      download("yeni-baglantilar.csv",
+      download(L.fNew + ".csv",
         BOM + "name,url" + NL +
         bulkNew.map(function(x){ return q2(x.name) + "," + q2(x.url) }).join(NL),
         "text/csv;charset=utf-8");

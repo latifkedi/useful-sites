@@ -43,12 +43,16 @@ function srcLabel(d){
 }
 function srcNote(d){
   var s = SRCMAP[d.src], n = s ? s[lang === "tr" ? "note_tr" : "note_en"] : "";
-  if(d.ver) n += (n ? " · " : "") + T[lang].verified(d.ver) + (d.verw ? " " + T[lang].verwarn : "");
+  if(d.ver) n += (n ? " · " : "") + (d.verw ? checkText(d) : T[lang].verified(d.ver));
   return n;
 }
+/* Son kontrolun tek cumlesi: kart, karsilastirma ve emit.trust ayni seyi soyluyor.
+   verw: site taramayi geri cevirdi; tarih bir dogrulama degil, son deneme. */
+function checkText(d){
+  return !d.ver ? T[lang].unchecked : d.verw ? T[lang].blocked(fmtDay(d.ver)) : fmtDay(d.ver);
+}
 
-/* Aciklamalardaki `kod` parcalari kod olarak gorunsun. */
-function descPart(t){ return hl(t).replace(/`([^`<>]+)`/g, "<code>$1</code>") }
+function descPart(t){ return ticks(hl(t)) }
 /* Aciklamalarin cogu iki cumle: ilki ne yaptigi, ikincisi komsusundan farki
    ("Unlike X ...", "X'ten farki ..."). Iki parca ayri tasiniyor ki fark, dizinin
    asil soyledigi sey, tek bakista ayrilsin. Ayirma kurali emit._split ile ayni. */
@@ -79,6 +83,7 @@ function itemHTML(d, n, o){
   var chk = "";
   if(!d.dead){
     if(!d.ver) chk = '<span class="badge chk" title="'+esc(L.uncheckedTip)+'">'+esc(L.unchecked)+'</span>';
+    else if(d.verw) chk = '<span class="badge chk" title="'+esc(checkText(d))+'">'+esc(o.big ? checkText(d) : L.blockedB)+'</span>';
     else if(CHECKED_ISO && (Date.parse(CHECKED_ISO) - Date.parse(d.ver)) / 864e5 > STALE_DAYS)
       chk = '<span class="badge chk" title="'+esc(L.staleTip(d.ver))+'">'+esc(L.stale)+'</span>';
   }

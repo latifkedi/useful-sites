@@ -91,7 +91,8 @@
   }
 
   function follow() {
-    var id = decodeURIComponent(location.hash.slice(1));
+    var id = "";
+    try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) { /* bozuk #%E0%A4%A */ }
     var d = id && document.getElementById(id);
     if (d && d.tagName === "DETAILS") {
       d.open = true;

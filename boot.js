@@ -19,12 +19,34 @@
   d.documentElement.classList.add("js");
   /* Giris disi bir adres (?cat=, ?q=, ?e= ...): veri gelene kadar hazir giris
      sayfasi yerine bir iskelet. app.js ilk cizimde "pending"i kaldiriyor. */
-  try{ if(/[?&](?!lang=)[a-z]+=/.test(location.search)) d.documentElement.classList.add("pending") }catch(e){}
+  try{
+    var u = location.search;
+    if(/[?&](?!lang=)[a-z]+=/.test(u)) d.documentElement.classList.add("pending");
+    /* Yan sutunlu bir gorunum geliyorsa yeri simdiden ayriliyor: iskelet tam
+       genislikte cizilip veri gelince saga kaymasin. */
+    if(/[?&](cat|q|tag|src|pick|free|saved|list|sort)=[^&]/.test(u) && !/[?&](e|new|cmp)=[^&]/.test(u))
+      d.documentElement.classList.add("wside");
+  }catch(e){}
   var lang = null;
   try{ lang = new URLSearchParams(location.search).get("lang") }catch(e){}
   lang = lang || pref("lang") || "en";
   if(lang !== "tr") lang = "en";
   B.lang = lang;
+  /* Ust satirin metinleri index.html'de hazir (Ingilizce); Turkcesi ogenin
+     data-trh ozniteliginde. Ayristirici ogeyi bitirir bitirmez, boyanmadan once
+     degisiyor: app.js'i bekleyince dugmeler buyuyup basligi itiyordu (CLS).
+     Icerik bu dosyanin kardesi index.html'den, kullanicidan degil. */
+  if(lang === "tr" && window.MutationObserver){
+    var swap = function(all){
+      [].forEach.call(d.querySelectorAll("[data-trh]"), function(e){
+        if(all !== true && !e.nextSibling && !(e.parentNode && e.parentNode.nextSibling)) return;
+        e.innerHTML = e.getAttribute("data-trh"); e.removeAttribute("data-trh");
+      });
+    };
+    var mo = new MutationObserver(swap);
+    mo.observe(d.documentElement, {childList: true, subtree: true});
+    d.addEventListener("DOMContentLoaded", function(){ mo.disconnect(); swap(true) });
+  }
   var src = s && s.getAttribute("data-" + lang);
   if(!src){ B.done = true; return }
   var el = d.createElement("script");

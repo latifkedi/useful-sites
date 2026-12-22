@@ -17,6 +17,7 @@ directory grows; never lower it to make a red build green.
 """
 import collections
 import hashlib
+import html as html_mod
 import io
 import json
 import os
@@ -576,6 +577,18 @@ def main():
     kopya = [k for k, v in HOME_TX.items() if not all(p in app for p in _parcalar(v))]
     check(not kopya, 'pre-render strings still match app.js'
           + (' -- drifted: %s' % kopya if kopya else ''))
+    # The header's words are in index.html before any script runs: English in
+    # the elements, Turkish in data-trh (boot.js swaps them in). Both are copies
+    # of app.js strings, and an empty one is a layout shift when app.js fills it.
+    ek = []
+    for i in ('t-title', 'hero', 'savedb', 'addbtn', 'rand', 'palb', 'langbtn'):
+        m = re.search(r'<(\w+)[^>]*\bid="%s"[^>]*\bdata-trh="([^"]+)"[^>]*>(.*?)</\1>' % i, ix, re.S)
+        for t in ([html_mod.unescape(m.group(2)), m.group(3)] if m else [None]):
+            t = t and re.sub(r'<(span|kbd|em)\b[^>]*>.*?</\1>', '\0', t).strip('\0 ')
+            if not t or not all('"%s' % p.strip() in app or p in app for p in t.split('\0')):
+                ek.append(i)
+    check(not ek, "index.html carries the header's words in both languages, as app.js has them"
+          + (' -- %s' % ek if ek else ''))
     check('app.js?v=' in ix and 'app.js?v=0"' not in ix, 'app.js carries a real cache stamp')
     parts = sorted(f for f in os.listdir(os.path.join(ROOT, 'src', 'app')) if f.endswith('.js'))
     joined = ''.join(io.open(os.path.join(ROOT, 'src', 'app', f), encoding='utf-8', newline='').read() for f in parts)

@@ -12,13 +12,15 @@ function readShelf(){
 }
 var shelf = readShelf();
 /* Baska sekme kaydettiyse onun yazdigini ez(me): her degisiklikten once diskten tazele. */
-function freshShelf(){ shelf = readShelf() }
+var shelfKept = true;   /* son yazma tuttu mu; tutmadiysa bellekteki raf tek kopya */
+function freshShelf(){ if(shelfKept) shelf = readShelf() }
 if(window.addEventListener) window.addEventListener("storage", function(e){
   if(e.key !== SHELF_KEY) return;
+  shelfKept = true;
   freshShelf();
   if(typeof paintSavedBtn === "function") paintSavedBtn();
 });
-function saveShelf(){ store.set(SHELF_KEY, JSON.stringify(shelf)) }
+function saveShelf(){ shelfKept = store.set(SHELF_KEY, JSON.stringify(shelf)) }
 function isSaved(k){ return shelf.s.indexOf(k) >= 0 }
 function savedCount(){ return shelf.s.filter(function(k){ return KEYIDX[k] }).length }
 function toggleSave(k){

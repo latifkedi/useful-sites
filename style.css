@@ -20,7 +20,7 @@
 @font-face{
   font-family:"Sans Fallback";
   src:local("Segoe UI"),local("Arial"),local("Helvetica Neue"),local("Roboto");
-  size-adjust:101%;ascent-override:102%;descent-override:27%;line-gap-override:0%;
+  size-adjust:104%;ascent-override:99%;descent-override:26%;line-gap-override:0%;
 }
 @font-face{font-family:"Source Serif 4";font-style:normal;font-weight:400;font-display:swap;
   src:url("fonts/serif-400.woff2") format("woff2")}
@@ -103,6 +103,7 @@ mark{background:var(--mark);color:inherit;padding:0;border-radius:2px;box-shadow
 .skip:focus{left:0}
 @keyframes fadeup{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 .home,.fieldpage,.catpage,.one,.recentpage,.cmppage{animation:fadeup .16s var(--step) both}
+.home.still{animation:none}
 
 /* ---------------------------------------------------------------- dugmeler */
 .lnk{display:inline-flex;align-items:center;gap:6px;background:none;border:0;border-radius:var(--r2);
@@ -555,6 +556,11 @@ html.pending #list::before{content:"";display:block;height:max(520px,100vh);bord
    (telefonda CLS 0.135 buradan geliyordu). Asagidaki dar ekran kurallari da ayni. */
 html.pending body.at-home header.top{grid-template-columns:auto minmax(0,1fr) auto;
   grid-template-areas:"logo search acts";row-gap:14px;padding:16px 0}
+html.pending body.at-home .cols{margin-top:34px}
+@media (min-width:901px){
+  html.pending.wside body.calm .cols{grid-template-columns:208px minmax(0,1fr)}
+  html.pending.wside body.calm .side{display:block}
+}
 html.pending body.at-home .hero,html.pending body.at-home .wm{display:none}
 /* Alt bilgi iskeletin altinda, ekran disinda: liste gelince kaymasin. */
 html.pending #foot{visibility:hidden}
@@ -579,7 +585,7 @@ html:not(.js) #foot-x,html:not(.js) #foot-kb,html:not(.js) #top{display:none}
 .nf-links{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:15px;line-height:2.2}
 .nf-links a{color:var(--red)}
 /* Adresin anlasilmayan kismi atildi (?e=yok, ?cat=zzz ...). */
-.urlnote{margin:14px 0 0;padding:10px 14px;border-left:3px solid var(--red);background:var(--panel);
+.urlnote{margin:0 0 24px;padding:10px 14px;border-left:3px solid var(--red);background:var(--panel);
   font-size:14.5px;line-height:1.5;color:var(--dim)}
 
 /* ---------------------------------------------------------------- dar ekran */
@@ -592,6 +598,7 @@ html:not(.js) #foot-x,html:not(.js) #foot-kb,html:not(.js) #top{display:none}
 }
 @media (max-width:900px){
   .cols{grid-template-columns:minmax(0,1fr);gap:0;margin-top:20px}
+  html.pending body.at-home .cols{margin-top:20px}
   .side{display:none}
   .fx{grid-template-columns:minmax(0,1fr)}
 }

@@ -330,6 +330,17 @@ def main():
 
     # The same three cases as test_search.js checks against app.js
     # firstSentence(); the pre-rendered home depends on the two agreeing.
+    print('emit.trust, ld_json, home_html')
+    for L, once, engel in ((emit.LANGS['en'], 'checked 2026-12-21', 'Bot-blocked, last try 2026-12-21'),
+                           (emit.LANGS['tr'], 'doğrulandı 2026-12-21', 'Bot engeli, son deneme 2026-12-21')):
+        ok_, bl = {'url': 'https://a.example', 'ver': '2026-12-21'}, {'url': 'https://a.example', 'ver': '2026-12-21', 'verw': 1}
+        check(once in emit.trust(ok_, L) and engel in emit.trust(bl, L) and once not in emit.trust(bl, L),
+              'a bot-blocked entry shows a try, not a check (%s)' % L['code'])
+    ld = emit._jsonld('</script><b>', 'https://a.example', [(0, {'name': 'x</script>', 'url': 'https://a.example/</script>'})],
+                      emit.LANGS['en'], ['a'])
+    check('</' not in ld and json.loads(ld)['itemListElement'][0]['name'] == 'x</script>',
+          'a name with </script> in it cannot end the JSON-LD block, and reads back unchanged')
+
     print('emit._first')
     check(linkstate.is_bot_block({'status': 403}) and linkstate.is_bot_block({'status': 429}),
           '403 and 429 are bot walls')

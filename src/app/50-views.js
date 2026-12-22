@@ -113,7 +113,7 @@ function tocItem(key){
   }
   return '<li><a class="tt" href="?cat='+esc(key)+'" data-cat="'+esc(key)+'">'+
            '<span class="tn">'+esc(shortCat(key))+'</span><span class="ld"></span><span class="n">'+rows.length+'</span></a>'+
-         (intro ? '<p class="td">'+esc(firstSentence(intro))+'</p>' : '')+
+         (intro ? '<p class="td">'+ticks(esc(firstSentence(intro)))+'</p>' : '')+
          '<p class="ts">'+esc(sec.map(function(d){ return d.name }).join(", "))+'</p></li>';
 }
 
@@ -194,7 +194,7 @@ function homeHTML(L){
       ? '<section class="hsec hp"><h2 class="k">'+esc(L.hStart)+'</h2><ol class="hpicks">'+
         strip.map(function(d){
           return '<li><a href="'+esc(d.url)+'" target="_blank" rel="noopener noreferrer">'+esc(d.name)+'</a>'+
-                 '<p>'+esc(firstSentence(descOf(d)))+'</p></li>';
+                 '<p>'+ticks(esc(firstSentence(descOf(d))))+'</p></li>';
         }).join("")+'</ol></section>'
       : "")+
     '<section class="hsec"><h2 class="k">'+esc(L.fxHead)+'<span>'+esc(L.fxNote(nf, CATS.length))+'</span></h2>'+
@@ -237,12 +237,16 @@ function fieldHTML(fk, L){
 
 
 
+/* Bu cizimde ekrana gelen listeler: adreste kalan baska bir sayfa numarasi
+   (?tag=rust&p=web.9, o bolum yokken) cizimden sonra dusuyor. */
+var drawnPages = {};
 /* Numarali liste. Sira numarasi sayfalar boyunca surer: ikinci sayfanin ilk
    kaydi 21. Baslik yalnizca verildiyse (listeler bolumu, ay, kategori). */
 function listBlock(key, heading, items, L, o){
   var total = Math.max(1, Math.ceil(items.length / PER_PAGE));
   var page  = Math.min(Math.max(pages[key]||1, 1), total);
   pages[key] = page;
+  drawnPages[key] = 1;
   var off = (page-1)*PER_PAGE;
   return '<section id="c-'+key+'">'+
     (heading ? '<h2 class="sh">'+esc(heading)+'<span class="n">'+items.length+'</span></h2>' : '')+
@@ -280,9 +284,22 @@ function qHelpHTML(L, n){
     return CATBYKEY[s.key] ? '<a href="?cat='+esc(s.key)+'" data-cat="'+esc(s.key)+'" data-noq="1">'+
                              esc(L.scCat)+': '+esc(catName(s.key))+'</a>' : "";
   }).filter(Boolean);
+  links.unshift(wideHTML(L, n));
+  links = links.filter(Boolean);
   if(links.length) out += '<p class="qhelp">'+links.join("")+'</p>';
   if(n < 3){ out += '<p class="qhelp" id="qsug"></p>'; askSuggest(q, n) }
   return out;
+}
+/* Alan ya da baslik icindeki aramadan butun dizine: sorgu ve suzgecler kaliyor.
+   Orada daha cok sonuc yoksa baglanti da yok. */
+function wideHTML(L, n){
+  if(!activeCat && !activeField) return "";
+  var c = activeCat, f = activeField, p = qParsed();
+  activeCat = activeField = null;
+  var all = data.filter(function(d){ return passes(d, false) && Search.match(d, p) }).length;
+  var href = "?" + urlQuery();
+  activeCat = c; activeField = f;
+  return all > n ? '<a href="'+esc(href)+'" data-wide="1">'+esc(L.wide(all))+'</a>' : "";
 }
 /* Oneri pahali (sozlukte en yakin kelime + bir tarama daha); her tus
    vurusunda degil, yazmaya 200 ms ara verilince hesaplaniyor ve cizimin
@@ -487,7 +504,10 @@ var chromeLang = null;
 function listPageHTML(L, shown){
   var h = q ? L.results(q, shown.length)
             : listKeys ? L.shared : savedView ? L.saved
+            : activeField ? FIELDBYKEY[activeField][lang]
             : (onlyPicks && !activeTags.length && !activeSrc ? L.hStart : L.all);
+  var total = !activeField ? data.length
+    : FIELDBYKEY[activeField].cats.reduce(function(s, k){ return s + (BYCAT[k] ? BYCAT[k].length : 0) }, 0);
   var body, lead = "";
   if(listKeys){
     lead = '<p class="lede">'+esc(listKeys.length ? L.sharedLead : L.sharedBad)+'</p>'+
@@ -508,8 +528,8 @@ function listPageHTML(L, shown){
   } else {
     body = listBlock("_", null, sorted(shown), L, {year: sortBy === "new", path: true});
   }
-  return '<div class="catpage">'+crumbHTML(L)+'<h1 class="ph">'+esc(h)+'</h1>'+lead+
-    tbHTML(L, shown.length, data.length)+qHelpHTML(L, shown.length)+body+'</div>';
+  return '<div class="catpage">'+crumbHTML(L, activeField)+'<h1 class="ph">'+esc(h)+'</h1>'+lead+
+    tbHTML(L, shown.length, total)+qHelpHTML(L, shown.length)+body+'</div>';
 }
 
 /* Tek kayit: yol izi, kaydin kendisi buyuk (ad h1), benzerleri, geri donus. */
@@ -554,12 +574,12 @@ function cmpHTML(L){
     return out.filter(function(x, i){ return out.indexOf(x) === i }).join("<br>") || none;
   }
   var line = [
-    [R.what, function(d){ return esc(firstSentence(descOf(d))) }],
+    [R.what, function(d){ return ticks(esc(firstSentence(descOf(d)))) }],
     [R.price, function(d){
       var p = (d.tags||[]).filter(function(t){ return PRICE.indexOf(t) >= 0 });
       return p.length ? esc(tagLabel(p[0])) : none }],
     [R.src, function(d){ return esc(srcLabel(d)) }],
-    [R.ver, function(d){ return esc(d.ver ? fmtDay(d.ver) : L.unchecked) }],
+    [R.ver, function(d){ return esc(checkText(d)) }],
     [R.repo, function(d){ return d.hs ? esc(L.repo[d.hs]) : none }],
     [R.tags, function(d){
       return esc((d.tags||[]).filter(function(t){ return PRICE.indexOf(t) < 0 }).map(tagLabel).join(", ")) || none }],
@@ -616,7 +636,10 @@ function renderView(){
        yeniden yazmak belirme animasyonunu ikinci kez oynatirdi. */
     var pre = document.querySelector("#list [data-pre]");
     if(pre && lang === "en"){ pre.removeAttribute("data-pre"); return; }
-    $("#list").innerHTML = homeHTML(L); return;
+    $("#list").innerHTML = homeHTML(L);
+    /* Turkcede hazir giris yerine yenisi geliyor: icerik zaten ekranda, bir daha belirmesin. */
+    if(pre) $("#list").firstChild.classList.add("still");
+    return;
   }
   if(browsing && !activeCat){
     $("#list").innerHTML = fieldHTML(activeField, L);
@@ -625,9 +648,12 @@ function renderView(){
   }
 
   var shown = data.filter(keep);
+  drawnPages = {};
   $("#list").innerHTML = activeCat ? catPageHTML(L, shown) : listPageHTML(L, shown);
-  setTitle(L, q ? "“" + q + "”" + (activeCat ? " · " + shortCat(activeCat) : "")
-            : activeCat ? shortCat(activeCat)
+  Object.keys(pages).forEach(function(k){ if(!drawnPages[k]) delete pages[k] });
+  var here = activeCat ? shortCat(activeCat) : activeField ? FIELDBYKEY[activeField][lang] : "";
+  setTitle(L, q ? "“" + q + "”" + (here ? " · " + here : "")
+            : here ? here
             : listKeys ? L.shared : savedView ? L.saved
             : onlyPicks && !activeTags.length && !activeSrc ? L.hStart : L.all);
   $("#skipr").hidden = !$("#list .rec");
@@ -651,6 +677,9 @@ function resetView(){
   q = ""; activeTags = []; activeCat = null; activeField = null; onlyPicks = false; activeSrc = null;
   single = null; recent = false; hidePaid = false; savedView = false; listKeys = null; cmpKeys = []; pages = {};
 }
+/* Bir alanin sayfasi her zaman icindekiler gorunumu: "Tum baglantilar"dan
+   kalan A-Z siralamasi onu butun dizinin listesine ceviriyordu. */
+function openField(k){ resetView(); sortBy = "cat"; activeField = k; update(true); scrollTop() }
 function clearAll(){ resetView(); update(true) }
 /* Logo ve yol izinin "Fihrist" halkasi: her seyi birakip girise don. */
 function goHome(){
