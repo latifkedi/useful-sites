@@ -15,6 +15,8 @@ Standard library only, writes nothing, needs no build. Run by build.yml.
   manual     Every manual.json entry has a decision date "d" and a recheck
              date "r" (ci_check.load_manual refuses a file without them, but
              only inside the weekly scan).
+  e2e server The browser tests' static server keeps a long connection queue and
+             listens on this machine only (e2e/serve.py says why).
 """
 import glob
 import io
@@ -120,6 +122,34 @@ def workflows():
                           % (name, jid, i + 1, '' if r.returncode == 0 else ' -- ' + r.stderr.strip().splitlines()[-1]))
 
 
+def e2e_server():
+    """A burst of connections nobody has accepted yet must wait, not be refused:
+    http.server's queue of five was the whole of the local e2e flakiness."""
+    import socket
+    sys.path.insert(0, os.path.join(ROOT, 'e2e'))
+    import serve
+    check('python e2e/serve.py' in read(os.path.join(ROOT, 'playwright.config.js')),
+          'playwright.config.js starts e2e/serve.py')
+    srv, held, refused = serve.make(0), [], 0
+    try:
+        for _ in range(64):
+            c = socket.socket()
+            c.settimeout(3)
+            held.append(c)
+            try:
+                c.connect(srv.server_address)
+            except OSError:
+                refused += 1
+                if refused > 3:
+                    break
+        check(not refused, '64 waiting connections are queued, none refused')
+        check(srv.server_address[0] == '127.0.0.1', 'the test server listens on 127.0.0.1 only')
+    finally:
+        for c in held:
+            c.close()
+        srv.server_close()
+
+
 def main():
     print('labels')
     have = declared_labels()
@@ -147,6 +177,10 @@ def main():
     nodate = [k for k, v in manual.items() if not iso.match(v.get('d', '')) or not iso.match(v.get('r', ''))]
     check(not nodate, 'every entry has "d" and "r" as YYYY-MM-DD' + (' -- %s' % nodate[:5] if nodate else ''))
     check(all(v.get('s') in ('ok', 'engel') for v in manual.values()), 'every entry has "s" ok or engel')
+
+    print()
+    print('e2e server')
+    e2e_server()
 
     print()
     print('workflows')
