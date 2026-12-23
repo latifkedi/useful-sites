@@ -13,9 +13,11 @@ manual.json instead of suspect; when "r" comes the weekly report asks for a rech
 that are not in the directory are refused, so a typo cannot add a stray entry.
 
 --moved is for an entry the report lists as answering from another address when
-that is fine as it is: the address, then where it leads. Only the domain it leads
-to is recorded ("to"), not a state: the report stops listing that move, while an
-address that starts to fail is still counted and marked dead like any other.
+that is fine as it is: the address, then where it leads. Only the page it leads to is
+recorded ("to": host and path), not a state: the report stops listing that move,
+while an address that starts to fail is still counted and marked dead like any
+other. Without the flag an entry that carries "to" is refused: "ok" would hide
+its death. Renew it with --moved.
 """
 import datetime
 import io
@@ -50,10 +52,14 @@ def main(args):
     if bad:
         print('not in the directory (nothing written): ' + ', '.join(bad))
         return 1
+    held = [] if moved else [u for u in urls if manual.get(key(u), {}).get('to')]
+    if held:
+        print('recorded as moved, use --moved ADDRESS WHERE_IT_LEADS (nothing written): ' + ', '.join(held))
+        return 1
     for u in urls:
         ent = dict(manual.get(key(u), {}), d=today, r=linkstate.recheck_date(today))
         if moved:
-            ent['to'] = linkstate.registered(args[2])
+            ent['to'] = linkstate.address(args[2])
             if 's' not in ent:
                 ent['note'] = MOVED_NOTE % (today, ent['to'])
         else:
