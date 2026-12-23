@@ -217,6 +217,10 @@ def main():
 
     flagged = by.get('arşiv', []) + by.get('bayat', []) + by.get('yok', [])
     if not flagged and not changes['recovered']:
+        # Yine de yazılıyor: link-check.yml eksik raporu çökmüş tarama sayıyor.
+        io.open(os.path.join(ROOT, 'rapor-github.md'), 'w', encoding='utf-8', newline='\n').write(
+            '# GitHub depo sağlığı — %s\n\n`%d` depo tarandı, işaretlenecek bir şey yok.\n'
+            % (datetime.date.today().isoformat(), len(rs)))
         return 0
 
     head = ['| Kayıt | Kategori | Son itme | Yıldız | URL |', '|---|---|---|---|---|']

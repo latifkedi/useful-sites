@@ -176,7 +176,8 @@ def main():
     iso = re.compile(r'^\d{4}-\d{2}-\d{2}$')
     nodate = [k for k, v in manual.items() if not iso.match(v.get('d', '')) or not iso.match(v.get('r', ''))]
     check(not nodate, 'every entry has "d" and "r" as YYYY-MM-DD' + (' -- %s' % nodate[:5] if nodate else ''))
-    check(all(v.get('s') in ('ok', 'engel') for v in manual.values()), 'every entry has "s" ok or engel')
+    check(all(v.get('s') in ('ok', 'engel') or ('s' not in v and v.get('to')) for v in manual.values()),
+          'every entry has "s" ok or engel, or only "to"')
 
     print()
     print('e2e server')

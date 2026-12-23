@@ -99,12 +99,14 @@ def moved(url, final):
 
     None of these is dead: a product that changed its address and one that was
     bought and replaced both answer 200. A person looks and decides.
+    A query string is not a page: /old sent to /?ref=404 has left its page, and
+    /?lang=en sent to / has not.
     """
     if not final or _host(final) in SIGN_IN:
         return None
     if registered(url) != registered(final):
         return 'domain'
-    path = lambda u: re.sub(r'^[a-z]+://[^/?#]*', '', u.strip()).split('#')[0].rstrip('/')  # noqa: E731
+    path = lambda u: re.sub(r'^[a-z]+://[^/?#]*|[?#].*$', '', u.strip()).rstrip('/')  # noqa: E731
     if _host(url) != _host(final) and _host(final) == registered(final):
         return 'root'
     if path(url) and not path(final):
@@ -396,8 +398,14 @@ def may_write(argv, env):
     return '--write' in argv or env.get('GITHUB_ACTIONS') == 'true'
 
 
+def moved_ok(entry, result):
+    """Whether manual.json already accepts where this link leads: "to" names the
+    domain a person saw there. Another domain a month later is news again."""
+    return bool(entry and entry.get('to')) and registered(result['to']) == entry['to']
+
+
 def classify(result):
-    if result is None:
+    if result is None or 'moved' in result:      # answered, from another address (moved)
         return 'ok'
     if result.get('status') in DEAD_CODES or result.get('dns'):
         return 'dead'
@@ -414,7 +422,9 @@ def next_state(prev, c, manual_entry, today, last_scan=None):
 
     Pure, so the rules can be tested without a network: ok resets the count;
     suspect keeps it (neither confirms nor clears); dead increments it and
-    only reaches "olu" at DEAD_AFTER. A manual decision overrides all three.
+    only reaches "olu" at DEAD_AFTER. A manual decision about the state ("s")
+    overrides all three; one that only accepts a redirect ("to") overrides none,
+    so the entry can still be found dead.
 
     The file carries the scan's date once, at the top ("scanned"), and an
     entry carries its own "d" only where that differs: a dead entry keeps the
@@ -425,7 +435,7 @@ def next_state(prev, c, manual_entry, today, last_scan=None):
     now only a change of state touches an entry. `today` is the date of this
     scan, `last_scan` the "scanned" date of the previous one.
     """
-    if manual_entry:
+    if manual_entry and manual_entry.get('s'):
         return {'s': manual_entry['s']}
     f = prev.get('f', 0)
     if c == 'ok':

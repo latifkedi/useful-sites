@@ -10,6 +10,9 @@ same classification as ci_check.py:
     dead     404 or 410, or the host name does not resolve
     suspect  anything else (bot walls, timeouts, TLS trouble)
 
+A link that answers from another address (linkstate.moved) is listed with where it
+leads; it neither fails the run nor counts as suspect.
+
 Exits 1 when a link is dead, so a pull request that adds a broken one fails;
 suspect links are listed but do not fail the run, since most are bot walls
 that open fine in a browser.
@@ -48,25 +51,28 @@ def main():
     recs = [{'name': v[0], 'url': u} for u, v in sorted(links.items())]
     with cf.ThreadPoolExecutor(max_workers=12) as ex:
         results = list(ex.map(check, recs))
-    dead, suspect = [], []
+    dead, suspect, gone_to = [], [], []
     for rec, res in zip(recs, results):
         c = classify(res)
+        if res and 'moved' in res:
+            gone_to.append((rec, res))
         if c == 'dead':
             dead.append((rec, res))
         elif c == 'suspect':
             suspect.append((rec, res))
 
     def row(rec, res):
-        why = str(res.get('status') or res.get('error') or '?')
+        why = '-> <%s>' % res['to'] if 'moved' in res else str(res.get('status') or res.get('error') or '?')
         return '| %s | <%s> | %s | %s |' % (rec['name'].replace('|', '/'), rec['url'], why,
                                            ', '.join(links[rec['url']][1]))
 
     lines = ['## Roadmap outside links', '',
-             '%d outside links in %d roadmaps: %d dead, %d suspect (%d of them bot walls).'
+             '%d outside links in %d roadmaps: %d dead, %d suspect (%d of them bot walls), %d moved.'
              % (len(recs), len(ROADMAPS), len(dead), len(suspect),
-                sum(1 for _, r in suspect if is_bot_block(r))), '']
+                sum(1 for _, r in suspect if is_bot_block(r)), len(gone_to)), '']
     for head, rows in (('Dead (404/410 or no such host): fix or replace', dead),
-                       ('Suspect (check by hand; most open fine in a browser)', suspect)):
+                       ('Suspect (check by hand; most open fine in a browser)', suspect),
+                       ('Moved (open each: still the same resource?)', gone_to)):
         if rows:
             lines += ['### ' + head, '', '| Title | URL | Answer | Used in |', '|---|---|---|---|']
             lines += [row(a, b) for a, b in rows] + ['']

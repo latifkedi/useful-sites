@@ -74,7 +74,8 @@ check, start it: Actions → Build check → Run workflow → pick the branch.
    description, or remove the record.
 5. **Moved, or something else now** (folded): open each. Same product, new
    address → `readdress.py`. A different product → rewrite or remove. Fine as
-   it is → `mark_ok.py`.
+   it is → `python data/mark_ok.py --moved ADDRESS WHERE_IT_LEADS`, which only
+   accepts the redirect: the entry is still marked dead if it starts to fail.
 6. **Description freshness** (the Turkish section): fix any taken-over or
    parked domain at once; check perishable claims (free, beta, waitlist).
 7. Merge or close Dependabot pull requests once their Build check is green.
@@ -83,7 +84,8 @@ check, start it: Actions → Build check → Run workflow → pick the branch.
 ## Quarterly
 
 - Work through **Manual decisions due for a recheck** (folded in the weekly
-  comment): reopen each in a browser, renew with `mark_ok.py` or remove.
+  comment): reopen each in a browser, renew with `mark_ok.py`
+  (`--moved` for one with `to`) or remove.
 - Run `python data/coverage.py` and update the "Wanted" counts and date in
   `CONTRIBUTING.md`.
 - Download the newest backup release (bundle + tarball) and keep it off GitHub.

@@ -300,6 +300,8 @@ def main():
                    M('https://a.com/x', 'https://a.com/en/x/'), M('https://a.com/#t', 'https://a.com/'),
                    M('https://notes.google.com/', 'https://accounts.google.com/signin'), M('https://a.com/', ''))),
           'https, www, a language folder, a sign-in page or no final address are not')
+    check(M('https://a.com/old', 'https://a.com/?ref=404') == 'home' and M('https://a.com/?lang=en', 'https://a.com/') is None,
+          'a query string is not a page, on either side')
 
     class Answer(object):
         def __init__(self, status, url, text=''):
@@ -336,8 +338,59 @@ def main():
     code, body = report_of({})
     check(code == 0 and 'something else now (1)' in body and 'https://devin.example/desktop' in body and '0 dead' in body,
           'the report lists it apart and does not call it dead')
-    held = {'windsurf.example': {'s': 'ok', 'd': '2026-12-01', 'r': '2027-06-01'}}
-    check(report_of(held)[1] == '', 'a move a person has already looked at is left out until its date to look again')
+    day = {'d': '2026-12-01', 'r': '2027-06-01'}
+    held = {'windsurf.example': dict(day, to='devin.example')}
+    check('something else now' not in report_of(held)[1] and 'Nothing to report' in report_of(held)[1],
+          'a move a person has already accepted is left out, and a clean week still writes its report')
+    check('something else now (1)' in report_of({'windsurf.example': dict(day, to='other.example')})[1]
+          and 'something else now (1)' in report_of({'windsurf.example': dict(day, s='ok')})[1]
+          and 'something else now (1)' in report_of({'windsurf.example': dict(held['windsurf.example'], r='2026-12-20')})[1],
+          'it is listed again when it leads to another domain, when only its state was decided, or when the date has come')
+    check(linkstate.next_state({'s': 'engel', 'f': 1}, 'dead', held['windsurf.example'], '2026-12-22')['s'] == 'olu',
+          'accepting a move does not stop the entry from being marked dead')
+    check(linkstate.classify(mv) == 'ok', 'a move is not a failure')
+
+    import mark_ok
+    tmpm = tempfile.mkdtemp()
+    old_d, old_read, old_out = mark_ok.D, mark_ok.readlinks.read, sys.stdout
+    mark_ok.D, mark_ok.readlinks.read, sys.stdout = tmpm, lambda root: [{'url': 'https://a.example/', 'name': 'A'}], io.StringIO()
+    try:
+        io.open(os.path.join(tmpm, 'manual.json'), 'w', encoding='utf-8').write('{}')
+        def held_now():
+            return json.load(io.open(os.path.join(tmpm, 'manual.json'), encoding='utf-8')).get('a.example', {})
+        codes = [mark_ok.main(['--moved', 'https://a.example']), mark_ok.main(['--moved', 'https://b.example', 'https://c.example'])]
+        none = held_now()
+        codes.append(mark_ok.main(['--moved', 'https://a.example', 'https://www.new.example/home?x=1']))
+        only_to = held_now()
+        codes.append(mark_ok.main(['https://a.example']))
+        both = held_now()
+    finally:
+        mark_ok.D, mark_ok.readlinks.read, sys.stdout = old_d, old_read, old_out
+        shutil.rmtree(tmpm, ignore_errors=True)
+    check(codes == [1, 1, 0, 0] and none == {} and only_to['to'] == 'new.example' and 's' not in only_to and only_to['r'] > only_to['d']
+          and both['s'] == 'ok' and both['to'] == 'new.example',
+          'mark_ok --moved records the domain and no state; without a destination or for an unlisted entry it writes nothing')
+
+    import ci_roadmaps
+    tmpr = tempfile.mkdtemp()
+    old = ci_roadmaps.ROOT, ci_roadmaps.outside, ci_roadmaps.check, sys.stdout
+    ci_roadmaps.ROOT, ci_roadmaps.outside, sys.stdout = tmpr, lambda: {mv['url']: ('W', ['x / y'])}, io.StringIO()
+    ci_roadmaps.check = lambda rec: mv
+    try:
+        code = ci_roadmaps.main()
+        body = io.open(os.path.join(tmpr, 'rapor-harita.md'), encoding='utf-8').read()
+    finally:
+        ci_roadmaps.ROOT, ci_roadmaps.outside, ci_roadmaps.check, sys.stdout = old
+        shutil.rmtree(tmpr, ignore_errors=True)
+    check(code == 0 and '0 suspect' in body and '1 moved' in body and '-> <https://devin.example/desktop>' in body,
+          'the roadmap scan lists a move with where it leads, not as suspect')
+
+    import prune_verified
+    fitted = prune_verified.fit({'scanned': 'x', 'old.example': 1, 'gone.example': 2, 'b.example': 3, 'was-b.example': 4},
+                                ['https://new.example/', 'https://b.example'],
+                                ['https://old.example/\tre-addressed to https://new.example/ (x)', 'https://was-b.example\tre-addressed to https://b.example'])
+    check(fitted == ({'scanned': 'x', 'b.example': 3, 'new.example': 1}, 1, 2),
+          'a scan that ran while an entry moved keeps its result under the new key; a removed one is dropped')
 
     import ci_fresh
     old_get = ci_fresh.get

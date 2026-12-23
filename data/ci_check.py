@@ -51,7 +51,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import readlinks  # noqa: E402
 from notes import key  # noqa: E402
 from linkstate import (classify, is_bot_block, next_state, may_write, recheck_due, orphan_keys,  # noqa: E402
-                       scan_changes, moved, DEAD_AFTER)
+                       scan_changes, moved, moved_ok, DEAD_AFTER)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UA = ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
@@ -123,9 +123,9 @@ def load_manual():
     if not os.path.exists(path):
         return {}
     data = json.load(io.open(path, encoding='utf-8'))
-    bad = [k for k, v in data.items() if v.get('s') not in MANUAL_STATES]
+    bad = [k for k, v in data.items() if v.get('s', '' if not v.get('to') else 'ok') not in MANUAL_STATES]
     if bad:
-        raise ValueError('manual.json: "s" must be one of %s -- %s' % (MANUAL_STATES, bad[:3]))
+        raise ValueError('manual.json: "s" must be one of %s, or left out beside "to" -- %s' % (MANUAL_STATES, bad[:3]))
     # "r" is required: 99 of 106 entries once had none, so all of them fell due
     # a year after "d" -- in the same week of October 2027.
     nodate = [k for k, v in data.items() if not re.match(r'^\d{4}-\d{2}-\d{2}$', v.get('d', ''))
@@ -180,17 +180,20 @@ def _row(r, extra=''):
 def report(links, results, final, manual, today, changes=None, gone_to=()):
     failing = [r for r in results.values()]
     due = [{'name': l['name'], 'cat': l.get('cat_tr', ''), 'url': l['url'],
-            'status': 'd=%s r=%s' % (manual[key(l['url'])].get('d'), manual[key(l['url'])].get('r', '-'))}
+            'status': ' '.join('%s=%s' % (f, manual[key(l['url'])][f]) for f in ('d', 'r', 'to')
+                               if f in manual[key(l['url'])])}
            for l in links if key(l['url']) in manual and recheck_due(manual[key(l['url'])], today)]
-    over = [r for r in failing if key(r['url']) in manual]
-    rest = [r for r in failing if key(r['url']) not in manual]
+    held = {k for k, v in manual.items() if v.get('s')}
+    over = [r for r in failing if key(r['url']) in held]
+    rest = [r for r in failing if key(r['url']) not in held]
     dead = [r for r in rest if final.get(r['url']) == 'olu']
     first = [r for r in rest if classify(r) == 'dead' and final.get(r['url']) != 'olu']
     suspect_all = [r for r in rest if classify(r) == 'suspect' and final.get(r['url']) != 'olu']
     botwall = [r for r in suspect_all if is_bot_block(r)]
     suspect = [r for r in suspect_all if not is_bot_block(r)]
-    # A decision in manual.json covers this too, until its date to look again.
-    gone_to = [r for r in gone_to if key(r['url']) not in manual or recheck_due(manual[key(r['url'])], today)]
+    # Left out while a person's "to" in manual.json covers it, until its date to look again.
+    gone_to = [r for r in gone_to if not moved_ok(manual.get(key(r['url'])), r)
+               or recheck_due(manual[key(r['url'])], today)]
     changes = changes or {'newly_dead': [], 'newly_failing': [], 'recovered': []}
 
     print('scanned: %d | dead: %d | first dead scan: %d | suspect: %d | bot-blocked: %d | manual: %d'
@@ -202,8 +205,9 @@ def report(links, results, final, manual, today, changes=None, gone_to=()):
     if gone_to:
         print('answering from another address: %d' % len(gone_to))
     if not failing and not due and not gone_to and not changes['recovered']:
-        if os.path.exists(path):
-            os.remove(path)             # a clean week reads as clean
+        # Written even so: link-check.yml takes a missing report for a crashed scan.
+        io.open(path, 'w', encoding='utf-8', newline='\n').write(
+            '# Link check - %s\n\n`%d` links scanned. Nothing to report.\n' % (today, len(links)))
         return 0
 
     head = '| Entry | Category | Status | URL |\n|---|---|---|---|'
@@ -248,7 +252,8 @@ def report(links, results, final, manual, today, changes=None, gone_to=()):
          'Moved, or something else now (%d)' % len(gone_to),
          'These answer, but from another address. Open each: the same product at a new address -> '
          '`python data/readdress.py OLD NEW` (old links and saved lists keep working); a different '
-         'product -> rewrite or remove the entry; fine as it is -> `python data/mark_ok.py ADDRESS`.'),
+         'product -> rewrite or remove the entry; fine as it is -> '
+         '`python data/mark_ok.py --moved ADDRESS WHERE_IT_LEADS`.'),
         (dead, 'Dead (%d)' % len(dead),
          'Dead on %d consecutive scans (404/410 or the domain no longer '
          'resolves). Marked dead on the site. Replace or remove.' % DEAD_AFTER),
@@ -267,7 +272,8 @@ def report(links, results, final, manual, today, changes=None, gone_to=()):
         (due, 'Manual decisions due for a recheck (%d)' % len(due),
          'A person decided these by hand, and the date to look again (r in manual.json) '
          'has come. Open each in a browser; if it is still what the directory says, run '
-         'python data/mark_ok.py <address> to renew the decision.'),
+         'python data/mark_ok.py <address> to renew the decision (--moved <address> <where it leads> '
+         'for one with "to").'),
     ]
     for rows, title, blurb in sections:
         if not rows:
