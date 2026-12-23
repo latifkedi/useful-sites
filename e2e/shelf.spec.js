@@ -196,3 +196,29 @@ test("a saved entry that left the directory is named, and can be forgotten", asy
   await expect(page.locator("#list .gone")).toHaveCount(0);
   expect((await shelf(page)).s).toEqual(["python.swaroopch.com"]);
 });
+
+test("an empty shelf under a filter says one thing, not two", async ({ page }) => {
+  await page.goto("/?saved=1&q=zzqqxx");
+  await ready(page);
+  await expect(page.locator("#list .lede")).toContainText("Nothing saved yet");
+  await expect(page.locator("#list .none")).toHaveCount(0);
+});
+
+test("a shelf whose entries all left the directory names them and nothing else", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("shelf", JSON.stringify({ s: ["gone.example"], v: [] })));
+  await page.goto("/?saved=1");
+  await ready(page);
+  await expect(page.locator("#list .lede")).toHaveCount(1);
+  await expect(page.locator("#list .lede")).toContainText("gone.example");
+});
+
+test("on a phone the save star stays beside the name, however long the address", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "phone layout");
+  await page.goto("/?cat=diller");
+  await ready(page);
+  const apart = await page.locator("#list .rec .nm").evaluateAll(rows => rows.filter(r => {
+    const a = r.querySelector("a.name").getBoundingClientRect(), s = r.querySelector(".save").getBoundingClientRect();
+    return s.top > a.top + 20 || s.left < a.right - 1 && s.top < a.bottom && s.bottom > a.top && a.right > s.left + 12;
+  }).length);
+  expect(apart).toBe(0);
+});

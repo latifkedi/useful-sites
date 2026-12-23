@@ -789,6 +789,9 @@ html:not(.js) #foot-x,html:not(.js) #foot-kb,html:not(.js) #top{display:none}
   .count .cw{display:none}
   .count .cn{display:inline}
   .save{min-width:44px;min-height:44px;margin:-10px -10px -10px auto;font-size:21px}
+  /* Uzun ad ve alan adinda yildiz tek basina bir satira dusmesin: sag uste sabit. */
+  .nm:has(>.save){position:relative;padding-right:38px}
+  .nm>.save{position:absolute;top:0;right:0;margin:-10px -10px 0 0}
   .cmpb{min-height:44px;padding:0 12px}
   .tray{left:12px;right:12px;bottom:12px;transform:none}
   .tray{flex-wrap:wrap}
