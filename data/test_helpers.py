@@ -365,20 +365,29 @@ def main():
             io.open(os.path.join(tmpd, f), 'w', encoding='utf-8', newline='\n').write(s)
         def got(f):
             return io.open(os.path.join(tmpd, f), encoding='utf-8').read()
-        put('notes/a.json', '[{"url": "https://www.old.example/", "tr": "old.example güzel"}, {"url": "https://old.example/deep"}]')
+        put('notes/a.json', '[{"url": "https://www.old.example/", "name": "Old.Example", "tr": "old.example güzel", "en": "Old.example"}, {"url": "https://old.example/deep"}]')
         put('notes/b.json', '[{"url": "https://other.example", "vs": [{"u": "https://old.example", "a": "x"}]}]')
-        put('picks.py', "P = {\n    'https://www.old.example/',  # Old\n}\n")
+        put('picks.py', "P = {\n    'https://www.old.example/',  # Old\n}\nT = 'ığ', 'https://old.example'\n")
         put('paths.py', '')
-        put('roadmaps.py', "R = ['old.example', 'other.example']\n")
+        put('roadmaps.py', "R = ['old.example', 'other.example', ('acik', 'old.example', 'https://x.example')]\nN = ('Old.Example', 'old.example')\n")
         put('verified.json', '{\n "scanned": "2026-12-21",\n "old.example": {\n  "s": "ok"\n },\n "old.example/deep": {\n  "s": "ok"\n }\n}')
+        put('health.json', '{\n "new.example": {\n  "s": "yok"\n },\n "old.example": {\n  "r": "old.example",\n  "s": "aktif"\n }\n}')
+        put('manual.json', '{\n "other.example": {\n  "s": "ok"\n }\n}\n')
         put('removed.txt', '# x')
         readdress.readdress('https://old.example', 'https://new.example/', 'renamed', d=tmpd)
         check([r['url'] for r in json.loads(got('notes/a.json'))] == ['https://new.example/', 'https://old.example/deep']
               and json.loads(got('notes/a.json'))[0]['tr'] == 'old.example güzel'
               and json.loads(got('notes/b.json'))[0]['vs'][0]['u'] == 'https://new.example/', 'the note and the comparisons move; text and longer addresses stay')
-        check("'https://new.example/',  # Old" in got('picks.py') and "['new.example', 'other.example']" in got('roadmaps.py')
+        check("'https://new.example/',  # Old" in got('picks.py') and "['new.example', 'other.example', (" in got('roadmaps.py')
               and sorted(json.loads(got('verified.json'))) == ['new.example', 'old.example/deep', 'scanned'],
               'so do the picks, the roadmap keys and the check date')
+        rec = json.loads(got('notes/a.json'))[0]
+        check((rec['name'], rec['en']) == ('Old.Example', 'Old.example') and "('acik', 'old.example', 'https://x.example')" in got('roadmaps.py')
+              and "N = ('Old.Example', 'old.example')" in got('roadmaps.py') and "T = 'ığ', 'https://new.example/'" in got('picks.py'),
+              'a name or a title spelled like the address keeps its spelling')
+        check(got('health.json') == '{\n "new.example": {\n  "r": "old.example",\n  "s": "aktif"\n }\n}'
+              and got('manual.json') == '{\n "other.example": {\n  "s": "ok"\n }\n}\n',
+              'a key left over from an earlier record is replaced, not written twice; only keys change, and a file without the entry stays as it is')
         check(got('removed.txt') == '# x\nhttps://www.old.example/\tre-addressed to https://new.example/ (renamed)\n', 'removed.txt records the move')
         refused = 0
         for a, b in (('https://nowhere.example', 'https://z.example'), ('https://new.example', 'https://other.example/')):
