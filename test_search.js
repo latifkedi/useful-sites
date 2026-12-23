@@ -65,7 +65,9 @@ check(!miscut.length, "no letter or digit in the BMP is treated as a separator" 
 console.log("stem");
 [["haritalar", "harita"], ["setleri", "set"], ["yoneticisi", "yonetici"],
  ["veritabanlari", "veritaban"], ["podcastler", "podcast"], ["icons", "icon"],
- ["veri", "veri"], ["class", "class"], ["analysis", "analysis"]].forEach(function (p) {
+ ["veri", "veri"], ["class", "class"], ["analysis", "analysis"],
+ ["haritalarinda", "harita"], ["orneklerinden", "ornek"], ["veritabanlarinda", "veritaban"], ["haritasinda", "harita"],
+ ["haritalarda", "harita"]].forEach(function (p) {
   check(Search.stem(p[0]) === p[1], 'stem("' + p[0] + '") is "' + p[1] + '"');
 });
 
@@ -134,10 +136,22 @@ check(th("metin") === "Şarj" && th("resim") === "Şarj" && th("resmi").indexOf(
   "metni and resmini count as metin and resim; resmi (official) keeps its own meaning");
 check(th("veritabanında") === "Veritabanı Notları" && Search.stem("linda") === "linda",
   "a locative ending is dropped from a long word, not from a short one");
-check(th("rust'ta kitap") === th("rust kitap") && th("python’da") === "", "a case suffix after an apostrophe is dropped");
+check(th("fiddle'da") === "Fiddle" && th("Fiddle’dan denemeler") === th("fiddle denemeler") && th("fiddle denemeler") === "Fiddle" &&
+  th("C++'ta") === "Uslup Rehberi", "a case suffix after an apostrophe is dropped: fiddle'da finds Fiddle");
 check(th("the how to book") === "The How To Book", "question words count when they spell the exact name of an entry");
 check(th("the best book") === "Another Book,The How To Book", "with nothing found they are dropped");
 check(th("the best") === "", "a query of nothing but question words is left as typed");
+const U = [
+  { name: "Eski", url: "https://a.example", _xt: "Yalnız C++17+ ile derlenir; haritayı çizer.", tags: [], cat: "x" },
+  { name: "Yeni", url: "https://b.example", _xt: ".NET8 gerektirir.", tags: [], cat: "x" },
+  { name: "Web", url: "https://c.example", _xt: "ASP.NET dersi, 8 bölüm değil 9.", tags: [], cat: "x" },
+];
+Search.init({ records: U, synonyms: [], groups: [], cats: [], tagLabels: {} });
+const uh = q => { const p = Search.parse(q); return U.filter(d => Search.match(d, p)).map(d => d.name).join() };
+check(uh("c++") === "Eski" && uh("c++17") === "Eski" && uh("c++17+") === "Eski", "C++17+ is C++ too");
+check(uh(".net") === "Yeni,Web" && uh(".net8") === uh(".net 8") && uh(".net8").indexOf("Yeni") === 0, ".NET8 is .NET and an 8");
+check(Search.marks(Search.parse(".net")).some(x => x.s === "asp.net"), "the highlighter marks ASP.NET for .net");
+check(uh("haritalarında") === "Eski" && uh("haritalarından") === "Eski", "a plural with a locative or ablative ending finds the stem");
 check(Search.clip("x".repeat(7000)).length === 200 && Search.clip("a".repeat(199) + "\ud83d\ude00").length === 199,
   "a query is cut at 200 characters, never inside an emoji");
 Search.init({ records: R, synonyms: [["şifre yöneticisi", "parola yöneticisi", "password manager"], ["k8s", "kubernetes"]],

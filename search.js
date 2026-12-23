@@ -46,7 +46,7 @@ var Search = (function(){
      cevriliyor: sorguda ve kaydin adinda yerine, kaydin metninde ek olarak
      (alan adina ve baslik adina degil: "example.net" .NET demek degil). */
   var TECH = {"c++": "cplusplus", "c#": "csharp", "f#": "fsharp", ".net": "dotnet"};
-  var TECHRE = /(^|[^a-z0-9])(asp|vb)?(c\+\+|[cf]#|\.net)(?![a-z0-9]*[+#]|[a-z])/g;
+  var TECHRE = /(^|[^a-z0-9])(asp|vb)?(c\+\+|[cf]#|\.net)(?![a-z+#])/g;
   var RAW = {};
   Object.keys(TECH).forEach(function(k){ RAW[TECH[k]] = k });
   function tech(f){
@@ -67,7 +67,11 @@ var Search = (function(){
   /* Dizine giren ek kelimeler; f katlanmis ad, etiket ve aciklama. */
   function extras(f){
     var out = [], m;
-    if(/[#+]|\.net/.test(f)) while((m = TECHRE.exec(f))) out.push(m[2] && m[3] !== ".net" ? "" : TECH[m[3]]);
+    if(/[#+]|\.net/.test(f)) while((m = TECHRE.exec(f))){
+      if(m[2] && m[3] !== ".net") continue;
+      /* ".NET8" metinde tek kelime ("net8"); sorgu "dotnet 8" ariyor. */
+      out.push(TECH[m[3]], (/^\d+/.exec(f.slice(TECHRE.lastIndex)) || [""])[0]);
+    }
     if(f.indexOf("node.js") >= 0) out.push("nodejs");
     (f.match(/(?:kayd|metn|resm)[a-z]+/g) || []).forEach(function(w){ out.push(root(w)) });
     return out.filter(Boolean).join(" ");
@@ -92,12 +96,14 @@ var Search = (function(){
   var LOCATIVE = /^(.{5,}?)(?:s?[iu]n[dt][ae]n?|l[ae]r[dt][ae]n?)$/;
   function stem(t){
     if(t.length < 5) return t;
-    var loc = LOCATIVE.exec(t);
-    if(loc) return loc[1];
     for(var i=0;i<SUFFIXES.length;i++){
       var x = SUFFIXES[i];
       if(t.length - x.length >= 3 && t.slice(-x.length) === x) return t.slice(0, -x.length);
     }
+    /* Dongudeki cogul bicimlerden ("haritalarinda") sonra: once bakilinca
+       "-inda"yi kesip "-lar"i kokte birakiyordu. */
+    var loc = LOCATIVE.exec(t);
+    if(loc) return loc[1];
     if(/s$/.test(t) && !/(ss|us|is)$/.test(t)) return t.slice(0, -1);
     return t;
   }
@@ -398,6 +404,7 @@ var Search = (function(){
       if(a.syn) return;
       a.ws.forEach(function(w){
         if(w.mk) add(w.mk[0], w.mk[1]);
+        if(w.t === "dotnet"){ add("asp.net", "start"); add("vb.net", "start") }
         if(w.t.length <= 2){ add(w.t, "word"); return }
         add(w.t, "any");
         if(w.st !== w.t) add(w.st, "start");
