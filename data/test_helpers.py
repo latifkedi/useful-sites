@@ -324,6 +324,21 @@ def main():
     check('moved' not in got['https://gone.example/'] and linkstate.classify(got['https://gone.example/']) == 'dead',
           'a 404 behind a redirect is a failure, not a move')
 
+    def flaky(answers):
+        def request(method, url, **kw):
+            a = answers.pop(0)
+            if isinstance(a, Exception):
+                raise a
+            return Answer(a, url)
+        ci_check.requests.request = request
+        try:
+            return linkstate.classify(ci_check.check({'name': 'n', 'url': 'https://a.example/', 'cat_tr': 'c'}))
+        finally:
+            ci_check.requests.request = old_req
+    lost = ci_check.requests.exceptions.ConnectionError('Temporary failure in name resolution')
+    check(flaky([lost, 200]) == 'ok' and flaky([lost, lost]) == 'dead',
+          'one lost DNS lookup is asked again; only two in a row count towards dead')
+
     def report_of(manual):
         tmp = tempfile.mkdtemp()
         old_root, old_out = ci_check.ROOT, sys.stdout
