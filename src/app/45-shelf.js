@@ -26,6 +26,13 @@ if(window.addEventListener) window.addEventListener("storage", function(e){
 function saveShelf(){ shelfKept = store.set(SHELF_KEY, JSON.stringify(shelf)) }
 function isSaved(k){ return shelf.s.indexOf(k) >= 0 }
 function savedCount(){ return shelf.s.filter(function(k){ return KEYIDX[k] }).length }
+/* Kaydedilmis ama dizinden cikarilmis olanlar: sessizce kaybolmasin. */
+function savedGone(){ return shelf.s.filter(function(k){ return !KEYIDX[k] }) }
+function dropGone(){
+  freshShelf();
+  shelf.s = shelf.s.filter(function(k){ return KEYIDX[k] });
+  saveShelf();
+}
 function toggleSave(k){
   freshShelf();
   var i = shelf.s.indexOf(k);

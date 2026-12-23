@@ -163,6 +163,11 @@ test("code in a description is code everywhere, never backticks", async ({ page 
   await ready(page);
   await expect(page.locator(".cmp code").first()).toBeVisible();
   expect(await page.locator(".cmp").textContent()).not.toContain("`");
+  /* a search that hits inside the code marks it and leaves it code */
+  await page.goto("/?q=fastapi%20docs&lang=tr");
+  await ready(page);
+  await expect(page.locator("#list .desc code mark").first()).toHaveText("docs");
+  expect(await page.locator("#list").textContent()).not.toContain("`");
 });
 
 /* The header's words are in index.html now; before, empty buttons filled in

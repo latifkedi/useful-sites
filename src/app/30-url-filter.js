@@ -77,7 +77,8 @@ function readURL(){
   lang       = p.get("lang") || store.get("lang") || "en";
   if(lang !== "tr") lang = "en";
   if(Object.keys(T.tr.sorts).indexOf(sortBy) < 0) sortBy = "cat";
-  if(single && !byPerma(single)) single = null;
+  /* Eski adres ya da ada dayali baglanti: bundan sonrasi bugunku anahtarla. */
+  single = single && byPerma(single) ? byPerma(single)._k : null;
   if(activeCat && !CATS.some(function(c){return c.key === activeCat})) activeCat = null;
   if(activeCat) activeField = CATFIELD[activeCat] || activeField;
   activeTags = activeTags.filter(function(t){ return TAGCOUNT[t] });
@@ -115,6 +116,13 @@ function urlQuery(){
    kisa bir not ve adres, ekranda gorunenin adresine cevriliyor. Varsayilan
    degerler (p=1, sort=cat, lang=en) ve izleme anahtarlari not gerektirmiyor. */
 var URL_DEFAULT = {p: "1", sort: "cat", lang: "en"};
+/* Kayit anahtari tasiyan parametrelerde eski anahtarin bugunku hali: adresi
+   degismis bir kaydin baglantisi anlasildi, yalnizca duzeltiliyor. */
+function liveParam(k, v){
+  if(k === "e") return (byPerma(v) || {})._k;
+  if(k !== "cmp" && k !== "list") return v;
+  return v.split(",").map(liveKey).filter(function(x, i, all){ return all.indexOf(x) === i }).join(",");
+}
 function checkURL(){
   var have = new URLSearchParams(location.search), want = new URLSearchParams(urlQuery());
   var bad = false, dirty = false;
@@ -127,7 +135,7 @@ function checkURL(){
          (k === "f" && activeCat && CATFIELD[activeCat] === v)) dirty = true;
       else bad = true;
     } else if(w !== v){
-      if(w === v.trim()) dirty = true; else bad = true;
+      if(w === v.trim() || w === liveParam(k, v)) dirty = true; else bad = true;
     }
   });
   if(!bad && !dirty) return;

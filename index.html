@@ -13,7 +13,7 @@
 <!-- Uc betik paralel iniyor (defer + preload); calisma sirasi yine links, search, app. -->
 <link rel="preload" href="links.js?v=4e899655" as="script">
 <link rel="preload" href="search.js?v=07c92334" as="script">
-<link rel="preload" href="app.js?v=ea3591ff" as="script">
+<link rel="preload" href="app.js?v=040049b0" as="script">
 <!-- Ilk ekranin iki yazi tipi: yedekten asil tipe gecis satir sayisini
      degistirip giris bolumlerini kaydiriyordu (telefonda CLS 0.12-0.15). -->
 <link rel="preload" href="fonts/sans-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -556,6 +556,7 @@ footer .lnk{padding:4px 6px;font-size:14px}
 #savedb .c{color:var(--red);font-variant-numeric:tabular-nums}
 #savedb[aria-pressed="true"]{color:var(--fg)}
 .shelfx{margin:0 0 16px}
+.lede.gone{overflow-wrap:anywhere}
 .visit{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 8px}
 .visit .btn{text-decoration:none}
 .none-x{display:flex;flex-wrap:wrap;gap:4px 10px;margin:-14px 0 0}
@@ -1038,6 +1039,6 @@ html:not(.js) #foot-x,html:not(.js) #foot-kb,html:not(.js) #top{display:none}
 
 <script src="links.js?v=4e899655" defer></script>
 <script src="search.js?v=07c92334" defer></script>
-<script src="app.js?v=ea3591ff" defer></script>
+<script src="app.js?v=040049b0" defer></script>
 </body>
 </html>

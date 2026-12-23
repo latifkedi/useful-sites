@@ -16,7 +16,8 @@ var fmtN = function(n){ return String(n).replace(/\B(?=(\d{3})+$)/g, lang === "t
 var esc = function(s){return String(s).replace(/[&<>"]/g,function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
 
-/* Metindeki `kod` parcalari <code> olarak (emit._code ile ayni); kacis once. */
+/* Metindeki `kod` parcalari <code> olarak (emit._code ile ayni); kacis once.
+   Vurgulu metin descPart'tan (40-items) geciyor. */
 var ticks = function(h){ return h.replace(/`([^`<>]+)`/g, "<code>$1</code>") };
 /* Arama motoru search.js'te; buradaki adlar eski cagrilar icin. */
 var fold = Search.fold, host = Search.host;
@@ -138,5 +139,13 @@ data.forEach(function(d){ NAMEIDX[d.name] = d; KEYIDX[d._k] = d });
    Kaynak: data/removed.txt'teki "re-addressed to" satirlari. */
 var MOVED = dict(window.MOVED);
 function liveKey(k){ return KEYIDX[k] ? k : MOVED[k] || k }
-function byPerma(v){ return KEYIDX[liveKey(v)] || NAMEIDX[v] || null }
+/* Adi degisen kayitlarin ada dayali eski ?e= baglantilari (ilk surum). */
+var OLD_NAMES = dict({
+  "Windsurf": "devin.ai/desktop", "NotebookLM": "notebook.google.com", "LMArena (Chatbot Arena)": "arena.ai",
+  "Papers with Code": "huggingface.co/papers/trending", "Roo Code": "roomote.dev", "remove.bg": "canva.com/features/background-remover",
+  "Prompt Security": "sentinelone.com/platform/securing-ai", "Opendatasoft": "hub.huwise.com", "IT Governance": "grcsolutions.io",
+  "JUnit 5": "junit.org", "Blueprint.am": "blueprint.io",
+  "Full Page Screen Capture": "chromewebstore.google.com/detail/gofullpage-full-page-scre/fdpohaocaechififmbbbbbknoalclacl"
+});
+function byPerma(v){ return KEYIDX[liveKey(v)] || NAMEIDX[v] || KEYIDX[liveKey(OLD_NAMES[v])] || null }
 

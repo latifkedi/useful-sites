@@ -499,6 +499,7 @@ footer .lnk{padding:4px 6px;font-size:14px}
 #savedb .c{color:var(--red);font-variant-numeric:tabular-nums}
 #savedb[aria-pressed="true"]{color:var(--fg)}
 .shelfx{margin:0 0 16px}
+.lede.gone{overflow-wrap:anywhere}
 .visit{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 8px}
 .visit .btn{text-decoration:none}
 .none-x{display:flex;flex-wrap:wrap;gap:4px 10px;margin:-14px 0 0}

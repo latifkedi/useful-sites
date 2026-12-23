@@ -99,6 +99,13 @@ def main():
     check(not _morph, 'manual.json has no decision about a record that is gone'
           + (' -- %s' % _morph[:3] if _morph else ''))
 
+    _names = re.search(r'var OLD_NAMES = dict\((\{.*?\})\);', io.open(os.path.join(ROOT, 'app.js'), encoding='utf-8').read(), re.S)
+    _live = {notes_key(d['url']) for d in rows}
+    _old = json.loads(_names.group(1))
+    _moved = json.loads(re.search(r'window\.MOVED=(\{.*?\});', links_src).group(1))
+    _lost = [n for n, k in _old.items() if k not in _live and k not in _moved]
+    check(_old and not _lost, 'every former name in app.js OLD_NAMES leads to an entry' + (' -- %s' % _lost if _lost else ''))
+
     print('tags')
     _maliyet = ('ücretsiz', 'freemium', 'ücretli')
     _cift = [d['name'] for d in rows if len([t for t in d['tags'] if t in _maliyet]) != 1]

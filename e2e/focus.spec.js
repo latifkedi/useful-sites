@@ -115,6 +115,39 @@ test("single-key shortcuts can be switched off and stay off", async ({ page, isM
   await expect(page.locator("#pal")).toBeVisible();
 });
 
+test("with storage refused, switching the single-key shortcuts off still works for the visit", async ({ page, isMobile }) => {
+  test.skip(isMobile, "no hardware keyboard on the phone profile");
+  await page.addInitScript(() => {
+    Storage.prototype.getItem = () => { throw new Error("denied") };
+    Storage.prototype.setItem = () => { throw new Error("denied") };
+  });
+  await page.goto("/");
+  await ready(page);
+  await page.keyboard.press("?");
+  await page.locator("#kbh-on").uncheck();
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("/");
+  expect(await active(page)).not.toBe("q");
+  await page.evaluate(() => document.activeElement.blur());
+  await page.keyboard.press("?");
+  await expect(page.locator("#kbh")).toBeHidden();
+});
+
+test("Escape in the search box: the next Tab goes on from there, not from the top", async ({ page, isMobile }) => {
+  test.skip(isMobile, "no hardware keyboard on the phone profile");
+  await page.goto("/");
+  await ready(page);
+  await page.locator("#q").focus();
+  await page.keyboard.press("Tab");
+  const next = await active(page);
+  await page.goto("/?q=docker");
+  await ready(page);
+  await page.locator("#q").focus();
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Tab");
+  expect(await active(page)).toBe(next);
+});
+
 test("the theme chosen in the app holds on the static pages", async ({ page, browser }) => {
   await page.goto("/");
   await ready(page);

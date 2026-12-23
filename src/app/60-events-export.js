@@ -71,6 +71,7 @@ document.addEventListener("click", function(e){
     render(); say(T[lang].savedAll((listKeys || []).length));
     return;
   }
+  if(e.target.closest("[data-dropgone]")){ dropGone(); render(); return }
   var shb = e.target.closest("[data-share]");
   if(shb){
     var keep2 = shelf.s.filter(function(k){ return KEYIDX[k] }).slice(0, LIST_MAX);

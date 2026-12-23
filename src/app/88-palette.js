@@ -109,6 +109,11 @@ kbh.addEventListener("close", backFocus(kbh));
   });
 });
 
+/* Tek tuslu kisayollar acik mi. Depolama yazilamiyorsa secim bu ziyaret icin
+   bellekte duruyor; yoksa kutuyu kapatmak hicbir seyi kapatmiyordu. */
+var oneKeyMem = null;
+function oneKeyOn(){ return oneKeyMem === null ? store.get("keys") !== "off" : oneKeyMem }
+
 /* "?" klavye yardimi. */
 function openKeys(){
   var L = T[lang];
@@ -119,10 +124,12 @@ function openKeys(){
     return '<dt>'+k[0].split(" · ").map(function(x){ return '<kbd>'+esc(x)+'</kbd>' }).join(" ")+'</dt><dd>'+esc(k[1])+'</dd>';
   }).join("");
   $("#kbh-on-t").textContent = L.oneKey;
-  $("#kbh-on").checked = store.get("keys") !== "off";
+  $("#kbh-on").checked = oneKeyOn();
   kbh.showModal(); $("#kbh-close").focus();
 }
-$("#kbh-on").addEventListener("change", function(){ store.set("keys", this.checked ? "on" : "off") });
+$("#kbh-on").addEventListener("change", function(){
+  oneKeyMem = store.set("keys", this.checked ? "on" : "off") ? null : this.checked;
+});
 $("#kbh-close").addEventListener("click", function(){ kbh.close() });
 
 /* j/k: listedeki kayitlar arasinda, kaydin adina odaklanarak. */

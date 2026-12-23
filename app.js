@@ -128,6 +128,7 @@ var T = {
     nRes:function(n){ return fmtN(n)+" sonuç" },
     noPaid:"Ücretli ve freemium gizle", noPaidShort:"Yalnız ücretsiz",
     saved:"Kaydedilenler", savedEmpty:"Henüz kayıt yok. Bir kayıttaki ☆ ile buraya ekle; liste yalnızca bu tarayıcıda durur, hesap yok.",
+    savedGone:"Kaydetmiştin, artık dizinde değil: ", savedDrop:"Bunları unut",
     save:function(x){ return x+" kaydet" }, unsave:function(x){ return x+" kaydedilenlerden çıkar" },
     share:"Paylaşım bağlantısını kopyala", shared:"Paylaşılan liste",
     sharedLead:"Biri bu listeyi seninle paylaştı. Sen kaydetmedikçe hiçbir şey saklanmıyor.",
@@ -250,6 +251,7 @@ var T = {
     nRes:function(n){ return fmtN(n)+(n === 1 ? " result" : " results") },
     noPaid:"Hide paid & freemium", noPaidShort:"Free only",
     saved:"Saved", savedEmpty:"Nothing saved yet. Use ☆ on any entry to keep it here; the list lives in this browser only, no account.",
+    savedGone:"You saved these, but they have left the directory: ", savedDrop:"Forget them",
     save:function(x){ return "Save "+x }, unsave:function(x){ return "Remove "+x+" from saved" },
     share:"Copy share link", shared:"Shared list",
     sharedLead:"Someone shared this list with you. Nothing is stored unless you save it.",
@@ -293,7 +295,8 @@ var fmtN = function(n){ return String(n).replace(/\B(?=(\d{3})+$)/g, lang === "t
 var esc = function(s){return String(s).replace(/[&<>"]/g,function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
 
-/* Metindeki `kod` parcalari <code> olarak (emit._code ile ayni); kacis once. */
+/* Metindeki `kod` parcalari <code> olarak (emit._code ile ayni); kacis once.
+   Vurgulu metin descPart'tan (40-items) geciyor. */
 var ticks = function(h){ return h.replace(/`([^`<>]+)`/g, "<code>$1</code>") };
 /* Arama motoru search.js'te; buradaki adlar eski cagrilar icin. */
 var fold = Search.fold, host = Search.host;
@@ -415,7 +418,15 @@ data.forEach(function(d){ NAMEIDX[d.name] = d; KEYIDX[d._k] = d });
    Kaynak: data/removed.txt'teki "re-addressed to" satirlari. */
 var MOVED = dict(window.MOVED);
 function liveKey(k){ return KEYIDX[k] ? k : MOVED[k] || k }
-function byPerma(v){ return KEYIDX[liveKey(v)] || NAMEIDX[v] || null }
+/* Adi degisen kayitlarin ada dayali eski ?e= baglantilari (ilk surum). */
+var OLD_NAMES = dict({
+  "Windsurf": "devin.ai/desktop", "NotebookLM": "notebook.google.com", "LMArena (Chatbot Arena)": "arena.ai",
+  "Papers with Code": "huggingface.co/papers/trending", "Roo Code": "roomote.dev", "remove.bg": "canva.com/features/background-remover",
+  "Prompt Security": "sentinelone.com/platform/securing-ai", "Opendatasoft": "hub.huwise.com", "IT Governance": "grcsolutions.io",
+  "JUnit 5": "junit.org", "Blueprint.am": "blueprint.io",
+  "Full Page Screen Capture": "chromewebstore.google.com/detail/gofullpage-full-page-scre/fdpohaocaechififmbbbbbknoalclacl"
+});
+function byPerma(v){ return KEYIDX[liveKey(v)] || NAMEIDX[v] || KEYIDX[liveKey(OLD_NAMES[v])] || null }
 
 /* ------------------------------------------------------------ URL state */
 /* Sayfa numarasinin hangi listeye ait oldugu: yalnizca bir kategorinin kendi
@@ -496,7 +507,8 @@ function readURL(){
   lang       = p.get("lang") || store.get("lang") || "en";
   if(lang !== "tr") lang = "en";
   if(Object.keys(T.tr.sorts).indexOf(sortBy) < 0) sortBy = "cat";
-  if(single && !byPerma(single)) single = null;
+  /* Eski adres ya da ada dayali baglanti: bundan sonrasi bugunku anahtarla. */
+  single = single && byPerma(single) ? byPerma(single)._k : null;
   if(activeCat && !CATS.some(function(c){return c.key === activeCat})) activeCat = null;
   if(activeCat) activeField = CATFIELD[activeCat] || activeField;
   activeTags = activeTags.filter(function(t){ return TAGCOUNT[t] });
@@ -534,6 +546,13 @@ function urlQuery(){
    kisa bir not ve adres, ekranda gorunenin adresine cevriliyor. Varsayilan
    degerler (p=1, sort=cat, lang=en) ve izleme anahtarlari not gerektirmiyor. */
 var URL_DEFAULT = {p: "1", sort: "cat", lang: "en"};
+/* Kayit anahtari tasiyan parametrelerde eski anahtarin bugunku hali: adresi
+   degismis bir kaydin baglantisi anlasildi, yalnizca duzeltiliyor. */
+function liveParam(k, v){
+  if(k === "e") return (byPerma(v) || {})._k;
+  if(k !== "cmp" && k !== "list") return v;
+  return v.split(",").map(liveKey).filter(function(x, i, all){ return all.indexOf(x) === i }).join(",");
+}
 function checkURL(){
   var have = new URLSearchParams(location.search), want = new URLSearchParams(urlQuery());
   var bad = false, dirty = false;
@@ -546,7 +565,7 @@ function checkURL(){
          (k === "f" && activeCat && CATFIELD[activeCat] === v)) dirty = true;
       else bad = true;
     } else if(w !== v){
-      if(w === v.trim()) dirty = true; else bad = true;
+      if(w === v.trim() || w === liveParam(k, v)) dirty = true; else bad = true;
     }
   });
   if(!bad && !dirty) return;
@@ -651,7 +670,13 @@ function checkText(d){
   return !d.ver ? T[lang].unchecked : d.verw ? T[lang].blocked(fmtDay(d.ver)) : fmtDay(d.ver);
 }
 
-function descPart(t){ return ticks(hl(t)) }
+/* Once `kod` parcalari ayriliyor, sonra her parca vurgulaniyor: tersi sirada
+   <mark> ters tirnaklarin arasina giriyor, kod ham tirnaklariyla kaliyordu. */
+function descPart(t){
+  return t.split(/(`[^`]+`)/).map(function(p, i){
+    return i % 2 ? "<code>"+hl(p.slice(1, -1))+"</code>" : hl(p);
+  }).join("");
+}
 /* Aciklamalarin cogu iki cumle: ilki ne yaptigi, ikincisi komsusundan farki
    ("Unlike X ...", "X'ten farki ..."). Iki parca ayri tasiniyor ki fark, dizinin
    asil soyledigi sey, tek bakista ayrilsin. Ayirma kurali emit._split ile ayni. */
@@ -785,6 +810,13 @@ if(window.addEventListener) window.addEventListener("storage", function(e){
 function saveShelf(){ shelfKept = store.set(SHELF_KEY, JSON.stringify(shelf)) }
 function isSaved(k){ return shelf.s.indexOf(k) >= 0 }
 function savedCount(){ return shelf.s.filter(function(k){ return KEYIDX[k] }).length }
+/* Kaydedilmis ama dizinden cikarilmis olanlar: sessizce kaybolmasin. */
+function savedGone(){ return shelf.s.filter(function(k){ return !KEYIDX[k] }) }
+function dropGone(){
+  freshShelf();
+  shelf.s = shelf.s.filter(function(k){ return KEYIDX[k] });
+  saveShelf();
+}
 function toggleSave(k){
   freshShelf();
   var i = shelf.s.indexOf(k);
@@ -1370,6 +1402,8 @@ function listPageHTML(L, shown){
     lead = savedCount()
       ? '<p class="shelfx"><button class="btn" type="button" data-share="1">'+esc(L.share)+'</button></p>'
       : '<p class="lede">'+esc(L.savedEmpty)+'</p>';
+    if(savedGone().length) lead += '<p class="lede gone">'+esc(L.savedGone+savedGone().join(", "))+
+      ' <button class="btn" type="button" data-dropgone="1">'+esc(L.savedDrop)+'</button></p>';
   }
   var bare = !q && !activeTags.length && !activeSrc && !hidePaid && !onlyPicks;
   if(!shown.length) body = (savedView || listKeys) && bare ? "" : emptyHTML(L);
@@ -1665,6 +1699,7 @@ document.addEventListener("click", function(e){
     render(); say(T[lang].savedAll((listKeys || []).length));
     return;
   }
+  if(e.target.closest("[data-dropgone]")){ dropGone(); render(); return }
   var shb = e.target.closest("[data-share]");
   if(shb){
     var keep2 = shelf.s.filter(function(k){ return KEYIDX[k] }).slice(0, LIST_MAX);
@@ -2042,7 +2077,7 @@ document.addEventListener("keydown", function(e){
   var typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
   /* Tek tuslu kisayollar "?" penceresinden kapatilabiliyor (WCAG 2.1.4: sesle
      yazanlar istemeden tetikliyor). Ctrl/Cmd+K ve Esc kaliyor. */
-  var plain = !typing && !e.ctrlKey && !e.metaKey && !e.altKey && store.get("keys") !== "off";
+  var plain = !typing && !e.ctrlKey && !e.metaKey && !e.altKey && oneKeyOn();
   if(e.key === "/" && plain){ e.preventDefault(); $("#q").focus() }
   if(e.key === "r" && plain){ openRandom() }
   if(e.key === "?" && plain){ e.preventDefault(); openKeys() }
@@ -2223,6 +2258,11 @@ kbh.addEventListener("close", backFocus(kbh));
   });
 });
 
+/* Tek tuslu kisayollar acik mi. Depolama yazilamiyorsa secim bu ziyaret icin
+   bellekte duruyor; yoksa kutuyu kapatmak hicbir seyi kapatmiyordu. */
+var oneKeyMem = null;
+function oneKeyOn(){ return oneKeyMem === null ? store.get("keys") !== "off" : oneKeyMem }
+
 /* "?" klavye yardimi. */
 function openKeys(){
   var L = T[lang];
@@ -2233,10 +2273,12 @@ function openKeys(){
     return '<dt>'+k[0].split(" · ").map(function(x){ return '<kbd>'+esc(x)+'</kbd>' }).join(" ")+'</dt><dd>'+esc(k[1])+'</dd>';
   }).join("");
   $("#kbh-on-t").textContent = L.oneKey;
-  $("#kbh-on").checked = store.get("keys") !== "off";
+  $("#kbh-on").checked = oneKeyOn();
   kbh.showModal(); $("#kbh-close").focus();
 }
-$("#kbh-on").addEventListener("change", function(){ store.set("keys", this.checked ? "on" : "off") });
+$("#kbh-on").addEventListener("change", function(){
+  oneKeyMem = store.set("keys", this.checked ? "on" : "off") ? null : this.checked;
+});
 $("#kbh-close").addEventListener("click", function(){ kbh.close() });
 
 /* j/k: listedeki kayitlar arasinda, kaydin adina odaklanarak. */

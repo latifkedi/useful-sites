@@ -52,7 +52,13 @@ function checkText(d){
   return !d.ver ? T[lang].unchecked : d.verw ? T[lang].blocked(fmtDay(d.ver)) : fmtDay(d.ver);
 }
 
-function descPart(t){ return ticks(hl(t)) }
+/* Once `kod` parcalari ayriliyor, sonra her parca vurgulaniyor: tersi sirada
+   <mark> ters tirnaklarin arasina giriyor, kod ham tirnaklariyla kaliyordu. */
+function descPart(t){
+  return t.split(/(`[^`]+`)/).map(function(p, i){
+    return i % 2 ? "<code>"+hl(p.slice(1, -1))+"</code>" : hl(p);
+  }).join("");
+}
 /* Aciklamalarin cogu iki cumle: ilki ne yaptigi, ikincisi komsusundan farki
    ("Unlike X ...", "X'ten farki ..."). Iki parca ayri tasiniyor ki fark, dizinin
    asil soyledigi sey, tek bakista ayrilsin. Ayirma kurali emit._split ile ayni. */

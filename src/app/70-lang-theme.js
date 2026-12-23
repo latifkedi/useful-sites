@@ -95,7 +95,7 @@ document.addEventListener("keydown", function(e){
   var typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
   /* Tek tuslu kisayollar "?" penceresinden kapatilabiliyor (WCAG 2.1.4: sesle
      yazanlar istemeden tetikliyor). Ctrl/Cmd+K ve Esc kaliyor. */
-  var plain = !typing && !e.ctrlKey && !e.metaKey && !e.altKey && store.get("keys") !== "off";
+  var plain = !typing && !e.ctrlKey && !e.metaKey && !e.altKey && oneKeyOn();
   if(e.key === "/" && plain){ e.preventDefault(); $("#q").focus() }
   if(e.key === "r" && plain){ openRandom() }
   if(e.key === "?" && plain){ e.preventDefault(); openKeys() }
