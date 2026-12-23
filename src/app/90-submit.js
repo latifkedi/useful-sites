@@ -25,7 +25,8 @@ function bare(k){ return k.replace(/[?#].*$/, "").replace(/\/+$/, "") }
 /* Index of what is already here. Both the full and the query-stripped
    form, so the same page arriving with "?utm_source=..." is not counted
    as something new. */
-var HAVE = {};
+var HAVE = dict();
+Object.keys(MOVED).forEach(function(k){ HAVE[k] = KEYIDX[MOVED[k]].name });
 data.forEach(function(d){
   var k = nkey(d.url);
   HAVE[k] = d.name;
@@ -115,9 +116,9 @@ function bulkURL(list){
     return "- [ ] " + (x.name ? x.name + " — " : "") + x.url;
   }).join("\n");
   var u = new URLSearchParams();
-  u.set("title", "[toplu] " + list.length + " bağlantı önerisi");
+  u.set("title", T[lang].bulkT(list.length));
   u.set("labels", "new-link");
-  u.set("body", "Dizinde bulunmayan bağlantılar:\n\n" + body);
+  u.set("body", T[lang].bulkB + "\n\n" + body);
   return REPO + "/issues/new?" + u.toString();
 }
 
@@ -137,10 +138,13 @@ function asText(f){
 }
 
 function copy(text, btn){
-  var old = btn.textContent;
+  /* Asil metin dugmenin kendisinde: 1,4 sn icinde ikinci basista "Kopyalandi"
+     eski metin saniliyor ve kalici oluyordu. */
   var done = function(){
+    if(!btn.dataset.old) btn.dataset.old = btn.textContent;
     btn.textContent = T[lang].copied;
-    setTimeout(function(){ btn.textContent = old }, 1400);
+    clearTimeout(btn._t);
+    btn._t = setTimeout(function(){ btn.textContent = btn.dataset.old; delete btn.dataset.old }, 1400);
   };
   var manual = function(){
     var t = document.createElement("textarea");

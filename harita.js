@@ -91,13 +91,24 @@
   }
 
   function follow() {
-    var id = decodeURIComponent(location.hash.slice(1));
+    var id = "";
+    try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) { /* bozuk #%E0%A4%A */ }
     var d = id && document.getElementById(id);
     if (d && d.tagName === "DETAILS") {
       d.open = true;
       d.scrollIntoView({ block: "start" });
     }
   }
+  /* Kagitta kapali konu olmaz: baski suresince hepsi acik, sonra eski hali. */
+  var closed = [];
+  window.addEventListener("beforeprint", function () {
+    closed = topics.filter(function (d) { return !d.open; });
+    closed.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener("afterprint", function () {
+    closed.forEach(function (d) { d.open = false; });
+    closed = [];
+  });
   paint();
   follow();
   window.addEventListener("hashchange", follow);

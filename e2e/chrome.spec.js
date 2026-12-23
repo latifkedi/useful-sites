@@ -62,7 +62,7 @@ test("export: bookmarks file is the browser import format and carries the whole 
     page.waitForEvent("download"),
     page.locator('[data-exp="bookmarks"]').click(),
   ]);
-  expect(dl.suggestedFilename()).toBe("baglantilar-tumu.html");
+  expect(dl.suggestedFilename()).toBe("links-all.html");
   const text = require("fs").readFileSync(await dl.path(), "utf8");
   expect(text.startsWith("<!DOCTYPE NETSCAPE-Bookmark-file-1>")).toBe(true);
   expect((text.match(/<A HREF="/g) || []).length).toBe(n);
@@ -78,7 +78,14 @@ test("export: bookmarks follow the filter", async ({ page }) => {
     page.waitForEvent("download"),
     page.locator('[data-exp="bookmarks"]').click(),
   ]);
-  expect(dl.suggestedFilename()).toBe("baglantilar-web.html");
+  expect(dl.suggestedFilename()).toBe("links-web.html");
+  await page.goto("/?cat=web&lang=tr");
+  await ready(page);
+  const [tr] = await Promise.all([
+    page.waitForEvent("download"),
+    page.locator('[data-exp="csv"]').click(),
+  ]);
+  expect(tr.suggestedFilename()).toBe("baglantilar-web.csv");
   const text = require("fs").readFileSync(await dl.path(), "utf8");
   expect((text.match(/<A HREF="/g) || []).length).toBe(n);
 });

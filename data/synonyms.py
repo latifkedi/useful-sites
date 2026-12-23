@@ -29,6 +29,7 @@ GROUPS = [
     ['ts', 'typescript'],
     ['py', 'python'],
     ['golang', 'go'],
+    ['cplusplus', 'cpp'],            # search.js reads "C++" as cplusplus
     ['regex', 'regexp', 'düzenli ifade', 'regular expression'],
     ['k8s', 'kubernetes'],
     ['konteyner', 'container'],
@@ -69,6 +70,8 @@ GROUPS = [
     ['sözlük', 'dictionary'],
     ['arşiv', 'archive'],
     ['haber', 'news'],
+    ['makale', 'article'],
+    ['takvim', 'calendar'],
     ['ücretsiz', 'bedava', 'free'],
     ['çeviri', 'tercüme', 'translation', 'translate'],
     # science, hardware, finance, everyday

@@ -99,6 +99,9 @@ not match your experience, say so and say why.
    }
    ```
 
+   If the project is open source, its URL is not on GitHub but its repository
+   is, add `"repo": "owner/name"`: the weekly repository audit uses it.
+
 2. Run `python data/build.py`
 3. Run `python data/test_build.py` — it must pass
 4. Commit the generated files along with your record

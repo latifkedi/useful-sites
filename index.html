@@ -9,11 +9,15 @@
      yapiyor -- ileride biri farkinda olmadan bir CDN eklerse patlar. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<script src="boot.js?v=11bc16d0" id="boot" data-tr="desc.tr.js?v=cd30be17" data-en="links.en.js?v=2b1da908"></script>
+<script src="boot.js?v=7f2bf8f0" id="boot" data-tr="desc.tr.js?v=6dec79b2" data-en="links.en.js?v=06cb0bde"></script>
 <!-- Uc betik paralel iniyor (defer + preload); calisma sirasi yine links, search, app. -->
-<link rel="preload" href="links.js?v=f3416b7f" as="script">
-<link rel="preload" href="search.js?v=f79e90fd" as="script">
-<link rel="preload" href="app.js?v=f1a87b1b" as="script">
+<link rel="preload" href="links.js?v=4e899655" as="script">
+<link rel="preload" href="search.js?v=07c92334" as="script">
+<link rel="preload" href="app.js?v=040049b0" as="script">
+<!-- Ilk ekranin iki yazi tipi: yedekten asil tipe gecis satir sayisini
+     degistirip giris bolumlerini kaydiriyordu (telefonda CLS 0.12-0.15). -->
+<link rel="preload" href="fonts/sans-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/serif-400.woff2" as="font" type="font/woff2" crossorigin>
 <title>Useful Sites</title>
 <meta name="description" content="A hand-curated, annotated link directory across ten areas, from software and AI to security, economics and architecture. Every entry states what the resource does and where it parts ways with its neighbours.">
 <link rel="canonical" href="https://latifkedi.github.io/useful-sites/">
@@ -27,7 +31,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Useful Sites">
 <meta property="og:title" content="Useful Sites">
-<meta property="og:description" content="2.200+ links, 10 areas, 48 headings. Every entry says what it does and where it parts ways with its neighbours.">
+<meta property="og:description" content="2,200+ links, 10 areas, 48 headings. Every entry says what it does and where it parts ways with its neighbours.">
 <meta property="og:url" content="https://latifkedi.github.io/useful-sites/">
 <meta property="og:image" content="https://latifkedi.github.io/useful-sites/og.png">
 <meta property="og:image:width" content="1200">
@@ -73,7 +77,7 @@
 @font-face{
   font-family:"Sans Fallback";
   src:local("Segoe UI"),local("Arial"),local("Helvetica Neue"),local("Roboto");
-  size-adjust:101%;ascent-override:102%;descent-override:27%;line-gap-override:0%;
+  size-adjust:104%;ascent-override:99%;descent-override:26%;line-gap-override:0%;
 }
 @font-face{font-family:"Source Serif 4";font-style:normal;font-weight:400;font-display:swap;
   src:url("fonts/serif-400.woff2") format("woff2")}
@@ -136,6 +140,7 @@ button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--red);outline-offset:2px;border-radius:2px}
 .wrap{max-width:1140px;margin:0 auto}
 body.static .wrap{max-width:820px}
+body.static main{margin-top:34px}
 kbd{font:500 11.5px/1.5 var(--sans);color:var(--dim);background:var(--field);
   border:1px solid var(--rule);border-bottom-width:2px;border-radius:var(--r1);padding:0 5px;white-space:nowrap}
 code{font:.88em var(--mono);background:var(--panel);border-radius:var(--r1);padding:0 4px}
@@ -156,6 +161,7 @@ mark{background:var(--mark);color:inherit;padding:0;border-radius:2px;box-shadow
 .skip:focus{left:0}
 @keyframes fadeup{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 .home,.fieldpage,.catpage,.one,.recentpage,.cmppage{animation:fadeup .16s var(--step) both}
+.home.still{animation:none}
 
 /* ---------------------------------------------------------------- dugmeler */
 .lnk{display:inline-flex;align-items:center;gap:6px;background:none;border:0;border-radius:var(--r2);
@@ -245,7 +251,7 @@ body.calm .side{display:none}
 .side a .t{flex:1}
 .side a:hover{color:var(--fg)}
 .side a.on{color:var(--fg);font-weight:600;box-shadow:inset 2px 0 0 var(--red);padding-left:10px}
-.side a.empty{opacity:.55}
+.side a.empty{color:var(--faint)}
 .side a.all{border:0;margin-top:10px;font-size:13.5px;color:var(--faint)}
 .side a.all:hover{color:var(--red)}
 
@@ -276,7 +282,7 @@ body.calm .side{display:none}
 .sh{margin:44px 0 2px;padding-bottom:10px;border-bottom:1px solid var(--fg);
   display:flex;align-items:baseline;gap:10px;font:600 21px/1.25 var(--serif);letter-spacing:-.01em}
 section{scroll-margin-top:72px}
-section[tabindex="-1"]:focus{outline:none}
+section[tabindex="-1"]:focus,.lede[tabindex="-1"]:focus,#list:focus{outline:none}
 
 /* ---------------------------------------------------------------- arac cubugu */
 /* Suz dugmesi, hizli suzgecler (birincil), sonra sayi ve siralama. */
@@ -286,6 +292,7 @@ section[tabindex="-1"]:focus{outline:none}
 .tb .count{margin:0;color:var(--fg);font-weight:600;font-variant-numeric:tabular-nums}
 #filtb{color:var(--fg);border-color:var(--fg);font-weight:600}
 .chip.qf{background:transparent}
+.chip.qf[hidden]{display:none}
 .clrf{font-size:13.5px;color:var(--red);padding:6px 8px;text-decoration:underline;text-underline-offset:3px}
 .clrf:hover{background:var(--red-soft);color:var(--red)}
 .sortl{display:inline-flex;align-items:center;gap:6px}
@@ -328,18 +335,18 @@ section[tabindex="-1"]:focus{outline:none}
 .mtl{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;min-width:0}
 .mtl:empty{display:none}
 .itags{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
-.itags span{cursor:pointer;color:var(--dim);transition:color .12s var(--step)}
-.itags span:hover{color:var(--red)}
+.itags span,.itags a{color:var(--dim);text-decoration:none;transition:color .12s var(--step)}
+.itags a:hover{color:var(--red);text-decoration:underline;text-underline-offset:3px}
+.itags a[aria-current="true"]{color:var(--red)}
 /* Fiyat/lisans ve seviye: okunakli rozet. */
 .itags .tp,.itags .tl{color:var(--fg);border:1px solid var(--rule);border-radius:var(--r1);padding:0 6px;
   font-size:13px;line-height:1.6;background:var(--field)}
 .itags .tl{border-style:dashed}
-.itags .tp:hover,.itags .tl:hover{border-color:var(--red)}
+.itags a.tp:hover,.itags a.tl:hover{border-color:var(--red);text-decoration:none}
 .rel{color:var(--faint)}
 .rel a{color:var(--dim);text-decoration:none;border-bottom:1px solid var(--rule);cursor:pointer}
 .rel a:hover{color:var(--red);border-bottom-color:var(--red)}
 .meta{margin-left:auto;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:flex-end}
-body.static .itags span{cursor:auto}
 .arch{color:var(--faint);text-decoration:none;border-bottom:1px dotted var(--faint)}
 .arch:hover{color:var(--red);border-bottom-color:var(--red)}
 .badge{font-size:12.5px;color:var(--faint);white-space:nowrap}
@@ -549,6 +556,7 @@ footer .lnk{padding:4px 6px;font-size:14px}
 #savedb .c{color:var(--red);font-variant-numeric:tabular-nums}
 #savedb[aria-pressed="true"]{color:var(--fg)}
 .shelfx{margin:0 0 16px}
+.lede.gone{overflow-wrap:anywhere}
 .visit{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 8px}
 .visit .btn{text-decoration:none}
 .none-x{display:flex;flex-wrap:wrap;gap:4px 10px;margin:-14px 0 0}
@@ -560,6 +568,7 @@ footer .lnk{padding:4px 6px;font-size:14px}
   background:var(--bg);border:1px solid var(--fg);border-radius:var(--r3);box-shadow:var(--shadow)}
 .tray[hidden]{display:none}
 .tray .btn{text-decoration:none}
+.tray-m{align-self:center;padding:0 6px;font-size:14px;color:var(--fg)}
 .cmpwrap{overflow-x:auto;scroll-snap-type:x mandatory;margin:8px 0 0;border-top:1px solid var(--fg)}
 .cmp{border-collapse:separate;border-spacing:0;min-width:100%}
 .cmp th,.cmp td{padding:13px 16px;border-bottom:1px solid var(--rule);vertical-align:top;text-align:left;
@@ -595,6 +604,9 @@ dialog#pal::backdrop,dialog#kbh::backdrop{background:var(--scrim)}
 #kbh-list{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 18px;margin:0;padding:16px 18px 22px}
 #kbh-list dt{white-space:nowrap}
 #kbh-list dd{margin:0;color:var(--dim)}
+.kbh-sw{margin:0;padding:12px 18px 18px;border-top:1px solid var(--rule2);font-size:14px;color:var(--dim)}
+.kbh-sw label{display:inline-flex;align-items:center;gap:8px;min-height:24px;cursor:pointer}
+.kbh-sw input{width:18px;height:18px;margin:0;accent-color:var(--red)}
 
 /* ---------------------------------------------------------------- yukleniyor iskeleti
    Giris disi bir adres acilirken veri gelene kadar (boot.js html.pending koyuyor). */
@@ -608,6 +620,11 @@ html.pending #list::before{content:"";display:block;height:max(520px,100vh);bord
    (telefonda CLS 0.135 buradan geliyordu). Asagidaki dar ekran kurallari da ayni. */
 html.pending body.at-home header.top{grid-template-columns:auto minmax(0,1fr) auto;
   grid-template-areas:"logo search acts";row-gap:14px;padding:16px 0}
+html.pending body.at-home .cols{margin-top:34px}
+@media (min-width:901px){
+  html.pending.wside body.calm .cols{grid-template-columns:208px minmax(0,1fr)}
+  html.pending.wside body.calm .side{display:block}
+}
 html.pending body.at-home .hero,html.pending body.at-home .wm{display:none}
 /* Alt bilgi iskeletin altinda, ekran disinda: liste gelince kaymasin. */
 html.pending #foot{visibility:hidden}
@@ -632,7 +649,7 @@ html:not(.js) #foot-x,html:not(.js) #foot-kb,html:not(.js) #top{display:none}
 .nf-links{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:15px;line-height:2.2}
 .nf-links a{color:var(--red)}
 /* Adresin anlasilmayan kismi atildi (?e=yok, ?cat=zzz ...). */
-.urlnote{margin:14px 0 0;padding:10px 14px;border-left:3px solid var(--red);background:var(--panel);
+.urlnote{margin:0 0 24px;padding:10px 14px;border-left:3px solid var(--red);background:var(--panel);
   font-size:14.5px;line-height:1.5;color:var(--dim)}
 
 /* ---------------------------------------------------------------- dar ekran */
@@ -645,6 +662,7 @@ html:not(.js) #foot-x,html:not(.js) #foot-kb,html:not(.js) #top{display:none}
 }
 @media (max-width:900px){
   .cols{grid-template-columns:minmax(0,1fr);gap:0;margin-top:20px}
+  html.pending body.at-home .cols{margin-top:20px}
   .side{display:none}
   .fx{grid-template-columns:minmax(0,1fr)}
 }
@@ -658,6 +676,7 @@ html:not(.js) #foot-x,html:not(.js) #foot-kb,html:not(.js) #top{display:none}
   html.pending body.at-home #q{font-size:16px}
   body.static header.top{grid-template-columns:minmax(0,1fr);grid-template-areas:"logo" "acts";row-gap:4px}
   body.static .acts{flex-wrap:wrap;margin-left:-10px}
+  body.static main{margin-top:20px}
   body.at-home .hero{font-size:29px;margin:26px 0 18px}
   body.at-home .wm{display:none}
   body.at-home #q{font-size:17px;padding:13px 16px}
@@ -734,8 +753,10 @@ html:not(.js) #foot-x,html:not(.js) #foot-kb,html:not(.js) #top{display:none}
    dolgu buyuyor, eksi kenar boslugu geri cekiyor, satir yuksekligi degismiyor. */
 @media (pointer:coarse){
   .fc a,.arch,.path a,.rel a,.crumb a,.onemore a,.qhelp a,footer a,.wl a,.wx a,
-  .hpicks a,.itags span{display:inline-block;padding-top:3px;padding-bottom:3px;
+  .hpicks a,.itags a,.other a{display:inline-block;padding-top:3px;padding-bottom:3px;
     margin-top:-3px;margin-bottom:-3px}
+  .itags a{min-width:24px}
+  .itags .tp,.itags .tl{padding:3px 6px}
   .tryq .chip{min-height:44px}
   .save{min-width:44px;min-height:44px}
   .cmpb{min-height:32px}
@@ -755,7 +776,7 @@ html:not(.js) #foot-x,html:not(.js) #foot-kb,html:not(.js) #top{display:none}
   .tb{position:sticky;top:0;z-index:20;background:var(--bg)}
   /* Cip satiri: serit yana kayiyor, Temizle sagda sabit. Serit Temizle'nin
      altina girerken soluyor: kaydirilabilir oldugu belli. */
-  .trow{display:flex;flex:1 1 100%;order:5;align-items:center;gap:2px;min-width:0}
+  .trow{display:flex;flex:1 1 100%;order:5;align-items:center;min-width:0}
   .tchips{display:flex;flex:1 1 auto;min-width:0;gap:6px;overflow-x:auto;scrollbar-width:none;
     margin:0 0 0 -16px;padding:2px 0 2px 16px}
   .tchips:not(:last-child){padding-right:14px;
@@ -764,17 +785,37 @@ html:not(.js) #foot-x,html:not(.js) #foot-kb,html:not(.js) #top{display:none}
   .tchips::-webkit-scrollbar{display:none}
   .tchips > *{flex:none}
   .tchips:empty{display:none}
-  .trow .clrf{flex:none;min-height:44px;padding:0 4px 0 8px}
+  .trow .clrf{flex:none;min-height:44px;margin-left:6px;padding:0 0 0 12px;border-left:1px solid var(--rule);border-radius:0}
   .count .cw{display:none}
   .count .cn{display:inline}
   .save{min-width:44px;min-height:44px;margin:-10px -10px -10px auto;font-size:21px}
   .cmpb{min-height:44px;padding:0 12px}
   .tray{left:12px;right:12px;bottom:12px;transform:none}
+  .tray{flex-wrap:wrap}
   .tray .btn{flex:1}
-  .cmpwrap{scroll-padding-left:104px}
-  .cmp tbody th{width:104px;min-width:104px}
-  .cmp thead th,.cmp tbody td{min-width:72vw}
+  .tray-m{flex:1 1 100%;padding:4px 6px}
+  .pg{min-width:44px}
   dialog#pal,dialog#kbh{margin-top:8px}
+}
+/* Telefonda karsilastirma: satir adi hucrelerin ustunde kendi satirinda, yapisik.
+   Iki kayit tam sigiyor; uc kayitta ucuncusu ucundan gorunuyor ve sag kenar
+   soluyor: yana kaydigi belli. Kagit genisligi de bu araliga dustugunden "screen". */
+@media screen and (max-width:720px){
+  .cmp,.cmp thead,.cmp tbody{display:block}
+  .cmp tr{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border-bottom:1px solid var(--rule)}
+  .cmp thead td{display:none}
+  .cmp th,.cmp td{padding:2px 12px 12px 0;border:0;overflow-wrap:anywhere}
+  .cmp thead th{min-width:0;padding-top:12px;font-size:17px}
+  .cmp tbody th{grid-row:1;grid-column:1/-1;justify-self:start;width:auto;padding:10px 0 0;font-size:12.5px}
+  .cmp tbody td{grid-row:2;font-size:14.5px}
+  .cmp tbody tr:nth-child(even) > *,.cmp tbody tr:nth-child(even) > :first-child,
+  .cmp tr > :first-child{background:none}
+  .cmp thead tr > th{position:static}
+  .cmp.n2 tbody th{grid-column:1/3}
+  .cmp.n3 tbody th{grid-column:1/4}
+  .cmp.n3{width:max-content;padding-right:24px}
+  .cmp.n3 tr{grid-auto-columns:42vw}
+  .cmpwrap:has(.n3){mask-image:linear-gradient(to right,black calc(100% - 24px),transparent)}
 }
 /* Dar telefonda govde dolgusu 12 px: kayan seritler ayni payla tasiyor
    (720 px kurallarindan sonra gelmeli, yoksa ezilir). */
@@ -873,7 +914,7 @@ html:not(.js) #foot-x,html:not(.js) #foot-kb,html:not(.js) #top{display:none}
     --rule:gray;--rule2:silver;--red:black;color-scheme:light}
   body{background:white;color:black;padding:0}
   .top .search,#menub,#acts,.wm,.skip,.side,.save,.cmpb,.visit,.tb,.pager,.tray,#top,
-  #foot-x,#foot-kb,.more-b,.sib-b,.tryq,.urlnote,.nojs,.ways [data-qf],dialog{display:none!important}
+  #foot-x,#foot-kb,.rm-tools,.rm-done,.rm-prog progress,.more-b,.sib-b,.tryq,.urlnote,.nojs,.ways [data-qf],dialog{display:none!important}
   /* Niyet girisi kagitta: yol haritasi ve alternatif adresleri basiliyor; hizli
      suzgec bolumu (yalniz ekranda calisan baglantilar) dusuyor. */
   .ways{display:block}
@@ -881,9 +922,10 @@ html:not(.js) #foot-x,html:not(.js) #foot-kb,html:not(.js) #top{display:none}
   .way{break-inside:avoid;margin-bottom:14px}
   .wl a::after{content:" (" attr(href) ")";font:400 11px/1.4 var(--mono);color:black;word-break:break-all}
   .rec .meta .arch,.rec .meta .badge.src{visibility:visible}
-  .rec a.name::after,.hpicks a::after{content:" (" attr(href) ")";position:static;
+  .rec a.name::after,.hpicks a::after,.rm-r a.name::after{content:" (" attr(href) ")";position:static;
     font:400 11px/1.4 var(--mono);color:black;word-break:break-all}
-  .rec{break-inside:avoid}
+  .rec,.rm-r li{break-inside:avoid}
+  .rm-t summary::before{content:none}
   #list .rec:not(.big){content-visibility:visible}
   .home,.fieldpage,.catpage,.one,.recentpage,.cmppage{animation:none}
 }
@@ -894,17 +936,17 @@ html:not(.js) #foot-x,html:not(.js) #foot-kb,html:not(.js) #top{display:none}
 <div class="wrap">
 
 <header class="top">
-  <a class="logo" id="logo" href="./" data-home="1" aria-label="Useful Sites — Index"><svg class="enso" viewBox="0 0 60 60" aria-hidden="true"><path d="M43 12A22 22 0 1 0 51 30"/></svg><span id="t-title">Useful Sites</span></a>
-  <h1 class="hero" id="hero"><em>2,265</em> links, picked by hand. Each one says where it parts ways with its neighbours.</h1>
+  <a class="logo" id="logo" href="./" data-home="1" aria-label="Useful Sites — Index"><svg class="enso" viewBox="0 0 60 60" aria-hidden="true"><path d="M43 12A22 22 0 1 0 51 30"/></svg><span id="t-title" data-trh="Kullanışlı Siteler">Useful Sites</span></a>
+  <h1 class="hero" id="hero" data-trh="Elle derlenmiş &lt;em&gt;2.260&lt;/em&gt; bağlantı. Her biri benzerlerinden nerede ayrıldığını söylüyor."><em>2,260</em> links, picked by hand. Each one says where it parts ways with its neighbours.</h1>
   <svg class="wm" viewBox="0 0 60 60" aria-hidden="true"><path d="M43 12A22 22 0 1 0 51 30"/></svg>
-  <div class="search"><input id="q" type="search" autocomplete="off" spellcheck="false" aria-label="Search the directory"><kbd aria-hidden="true">/</kbd><a class="skip" id="skipr" href="#list" hidden></a></div>
+  <div class="search"><input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search: name, notes, tag, domain" aria-label="Search the directory"><kbd aria-hidden="true">/</kbd><a class="skip" id="skipr" href="#list" hidden></a></div>
   <button class="lnk menu-b" id="menub" type="button" popovertarget="acts" aria-label="Menu">⋯</button>
   <nav class="acts" id="acts" popover aria-label="Tools">
-    <button class="lnk" id="savedb" type="button" aria-pressed="false"></button>
-    <button class="lnk" id="addbtn" type="button"></button>
-    <button class="lnk" id="rand" type="button"></button>
-    <button class="lnk palb" id="palb" type="button" aria-haspopup="dialog" aria-controls="pal"></button>
-    <button class="lnk" id="langbtn" type="button">TR</button>
+    <button class="lnk" id="savedb" type="button" aria-pressed="false" data-trh="&lt;span aria-hidden=&quot;true&quot;&gt;★&lt;/span&gt; Kaydedilenler"><span aria-hidden="true">★</span> Saved</button>
+    <button class="lnk" id="addbtn" type="button" data-trh="Bağlantı gönder">Submit a link</button>
+    <button class="lnk" id="rand" type="button" data-trh="Rastgele">Random</button>
+    <button class="lnk palb" id="palb" type="button" aria-haspopup="dialog" aria-controls="pal" data-trh="Komutlar &lt;kbd aria-hidden=&quot;true&quot;&gt;Ctrl K&lt;/kbd&gt;">Commands <kbd aria-hidden="true">Ctrl K</kbd></button>
+    <button class="lnk" id="langbtn" type="button" data-trh="EN">TR</button>
     <button class="lnk" id="theme" type="button" title="Toggle theme" aria-label="Toggle theme"><svg class="ico" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor"/></svg></button>
   </nav>
 </header>
@@ -913,7 +955,7 @@ html:not(.js) #foot-x,html:not(.js) #foot-kb,html:not(.js) #top{display:none}
 <div class="cols">
   <aside class="side" id="side" aria-label="Index"><div id="nav"></div></aside>
   <p id="live" class="vh" role="status" aria-live="polite" aria-atomic="true"></p>
-  <main id="list" tabindex="-1"><div class="home" data-pre="1"><p class="proof">2,265 links, last checked 21 Dec 2026. 117 flagged archived or dormant. No trackers, works offline.</p><p class="tryq"><span>Try:</span><a class="chip" href="?q=llm" data-q="llm">llm</a><a class="chip" href="?q=postgres" data-q="postgres">postgres</a><a class="chip" href="?q=regex" data-q="regex">regex</a><a class="chip" href="?q=self-hosted" data-q="self-hosted">self-hosted</a><a class="chip" href="?q=diagram" data-q="diagram">diagram</a><a class="chip" href="?q=color%20palette" data-q="color palette">color palette</a></p><div class="ways"><section class="way"><h2 class="wt">I’m learning</h2><p class="wd">Routes in order; every step is an entry in this index.</p><ul class="wl"><li><a href="k/en/roadmap/frontend.html">Frontend Developer</a></li><li><a href="k/en/roadmap/backend.html">Backend Developer</a></li><li><a href="k/en/roadmap/devops.html">DevOps Engineer</a></li><li><a href="k/en/roadmap/cyber-security.html">Cyber Security</a></li><li><a href="k/en/roadmap/sysadmin-network.html">Systems and Network Administrator</a></li><li><a href="k/en/roadmap/ai-engineer.html">AI Engineer</a></li></ul><p class="wx"><a href="k/en/roadmap/index.html">All roadmaps</a><a href="k/en/path/index.html">8 learning paths</a></p></section><section class="way"><h2 class="wt">I need a tool</h2><p class="wd">Pick an area in the index below, or start from a filter.</p><ul class="wl"><li><a href="?free=1" data-qf="ücretsiz">Free</a><span class="n">1,893</span></li><li><a href="?tag=a%C3%A7%C4%B1k-kaynak" data-qf="açık-kaynak">Open source</a><span class="n">598</span></li><li><a href="?tag=taray%C4%B1c%C4%B1-i%C3%A7i" data-qf="tarayıcı-içi">In browser</a><span class="n">187</span></li><li><a href="?tag=self-hosted" data-qf="self-hosted">Self-hosted</a><span class="n">91</span></li><li><a href="?tag=hesap-gerekmez" data-qf="hesap-gerekmez">No account needed</a><span class="n">46</span></li></ul></section><section class="way"><h2 class="wt">I’m choosing</h2><p class="wd">Every entry says how it differs from its rivals. Put three side by side with “Compare”, or open a ready comparison.</p><ul class="wl"><li><a href="k/en/alt/leetcode.html">LeetCode alternatives</a></li><li><a href="k/en/alt/heroku.html">Heroku alternatives</a></li><li><a href="k/en/alt/bootstrap.html">Bootstrap alternatives</a></li><li><a href="k/en/alt/codeforces.html">Codeforces alternatives</a></li><li><a href="k/en/alt/mdn-web-docs.html">MDN Web Docs alternatives</a></li></ul><p class="wx"><a href="k/en/about.html#alts">All alternatives pages</a></p></section></div><section class="hsec hp"><h2 class="k">Start here</h2><ol class="hpicks"><li><a href="https://go.dev/tour/welcome/1" target="_blank" rel="noopener noreferrer">A Tour of Go</a><p>Go’s official tour, with every example runnable and editable in the browser.</p></li><li><a href="https://cppreference.com/" target="_blank" rel="noopener noreferrer">cppreference</a><p>The most widely used reference for the C and C++ standard library, marking which standard (C++11/17/20/23) each feature arrived in.</p></li><li><a href="https://www.baeldung.com" target="_blank" rel="noopener noreferrer">Baeldung</a><p>One of the largest archives of worked, up-to-date tutorials for Java and Spring.</p></li><li><a href="https://caniuse.com/" target="_blank" rel="noopener noreferrer">Can I Use</a><p>A table of which browser version supports which web feature, weighted by usage share.</p></li><li><a href="https://css-tricks.com/" target="_blank" rel="noopener noreferrer">CSS-Tricks</a><p>Two decades of CSS technique, whose Flexbox and Grid guides became widely cited references.</p></li><li><a href="https://fastapi.tiangolo.com/" target="_blank" rel="noopener noreferrer">FastAPI</a><p>Derives validation and an OpenAPI schema from type hints, and a working test UI appears at `/docs` by itself.</p></li></ol></section><section class="hsec"><h2 class="k">Index<span>10 areas, 48 headings</span></h2><ol class="fx"><li class="fe"><a class="ft" href="?f=yazilim" data-field="yazilim"><span class="rn">I</span><span class="fn">Software</span><span class="ld"></span><span class="n">487</span></a><ul class="fc"><li><a href="k/en/diller.html" data-cat="diller">Programming Languages</a><span class="ld"></span><span class="n">62</span></li><li><a href="k/en/c_rust.html" data-cat="c_rust">C, C++ &amp; Rust</a><span class="ld"></span><span class="n">42</span></li><li><a href="k/en/jvm.html" data-cat="jvm">Java &amp; JVM</a><span class="ld"></span><span class="n">27</span></li><li><a href="k/en/web.html" data-cat="web">Web &amp; Frontend</a><span class="ld"></span><span class="n">72</span></li><li><a href="k/en/css.html" data-cat="css">CSS &amp; UI Kits</a><span class="ld"></span><span class="n">42</span></li><li><a href="k/en/backend.html" data-cat="backend">Backend, API &amp; System Design</a><span class="ld"></span><span class="n">61</span></li><li><a href="k/en/mobil.html" data-cat="mobil">Mobile &amp; Desktop</a><span class="ld"></span><span class="n">49</span></li><li><a href="k/en/veritabani.html" data-cat="veritabani">Databases</a><span class="ld"></span><span class="n">34</span></li><li><a href="k/en/test.html" data-cat="test">Testing &amp; QA</a><span class="ld"></span><span class="n">61</span></li><li><a href="k/en/oyun.html" data-cat="oyun">Game Development</a><span class="ld"></span><span class="n">37</span></li></ul></li><li class="fe"><a class="ft" href="?f=yapayzeka" data-field="yapayzeka"><span class="rn">II</span><span class="fn">Data &amp; AI</span><span class="ld"></span><span class="n">398</span></a><ul class="fc"><li><a href="k/en/yz_model.html" data-cat="yz_model">Models &amp; Assistants</a><span class="ld"></span><span class="n">39</span></li><li><a href="k/en/yz_altyapi.html" data-cat="yz_altyapi">Agents &amp; Infrastructure</a><span class="ld"></span><span class="n">85</span></li><li><a href="k/en/yz_rag.html" data-cat="yz_rag">RAG, Embeddings &amp; Vectors</a><span class="ld"></span><span class="n">35</span></li><li><a href="k/en/yz_arac.html" data-cat="yz_arac">Applied Tools</a><span class="ld"></span><span class="n">80</span></li><li><a href="k/en/yz_uretim.html" data-cat="yz_uretim">Generative Media</a><span class="ld"></span><span class="n">52</span></li><li><a href="k/en/veri.html" data-cat="veri">Data Science &amp; ML</a><span class="ld"></span><span class="n">83</span></li><li><a href="k/en/veri_muh.html" data-cat="veri_muh">Data Engineering</a><span class="ld"></span><span class="n">24</span></li></ul></li><li class="fe"><a class="ft" href="?f=sistem" data-field="sistem"><span class="rn">III</span><span class="fn">Infrastructure &amp; Systems</span><span class="ld"></span><span class="n">298</span></a><ul class="fc"><li><a href="k/en/devops.html" data-cat="devops">DevOps &amp; Infrastructure</a><span class="ld"></span><span class="n">76</span></li><li><a href="k/en/ag.html" data-cat="ag">Networking &amp; Sysadmin</a><span class="ld"></span><span class="n">75</span></li><li><a href="k/en/barindirma.html" data-cat="barindirma">Self-Hosting &amp; Personal Cloud</a><span class="ld"></span><span class="n">56</span></li><li><a href="k/en/donanim.html" data-cat="donanim">Hardware, CAD &amp; Embedded</a><span class="ld"></span><span class="n">44</span></li><li><a href="k/en/elektronik.html" data-cat="elektronik">Electrical &amp; Electronics</a><span class="ld"></span><span class="n">18</span></li><li><a href="k/en/gozluk.html" data-cat="gozluk">Smart Glasses &amp; Wearables</a><span class="ld"></span><span class="n">29</span></li></ul></li><li class="fe"><a class="ft" href="?f=guvenlikalan" data-field="guvenlikalan"><span class="rn">IV</span><span class="fn">Security</span><span class="ld"></span><span class="n">186</span></a><ul class="fc"><li><a href="k/en/guvenlik.html" data-cat="guvenlik">Privacy &amp; Personal Security</a><span class="ld"></span><span class="n">43</span></li><li><a href="k/en/guv_teknik.html" data-cat="guv_teknik">Offence, Defence &amp; OSINT</a><span class="ld"></span><span class="n">80</span></li><li><a href="k/en/guv_lab.html" data-cat="guv_lab">CTF &amp; Hands-on Labs</a><span class="ld"></span><span class="n">37</span></li><li><a href="k/en/guv_kariyer.html" data-cat="guv_kariyer">Certification &amp; Career</a><span class="ld"></span><span class="n">26</span></li></ul></li><li class="fe"><a class="ft" href="?f=bilimmat" data-field="bilimmat"><span class="rn">V</span><span class="fn">Science &amp; Mathematics</span><span class="ld"></span><span class="n">112</span></a><ul class="fc"><li><a href="k/en/bilim.html" data-cat="bilim">Science &amp; Academia</a><span class="ld"></span><span class="n">60</span></li><li><a href="k/en/matematik.html" data-cat="matematik">Mathematics</a><span class="ld"></span><span class="n">29</span></li><li><a href="k/en/kuantum.html" data-cat="kuantum">Quantum Computing</a><span class="ld"></span><span class="n">23</span></li></ul></li><li class="fe"><a class="ft" href="?f=ekonomialan" data-field="ekonomialan"><span class="rn">VI</span><span class="fn">Economics &amp; Finance</span><span class="ld"></span><span class="n">88</span></a><ul class="fc"><li><a href="k/en/ekonomi.html" data-cat="ekonomi">Economics</a><span class="ld"></span><span class="n">41</span></li><li><a href="k/en/finans.html" data-cat="finans">Finance, Markets &amp; Crypto</a><span class="ld"></span><span class="n">47</span></li></ul></li><li class="fe"><a class="ft" href="?f=tasarim" data-field="tasarim"><span class="rn">VII</span><span class="fn">Design &amp; Media</span><span class="ld"></span><span class="n">152</span></a><ul class="fc"><li><a href="k/en/arayuz.html" data-cat="arayuz">UI Design, Colour &amp; Type</a><span class="ld"></span><span class="n">43</span></li><li><a href="k/en/gorsel.html" data-cat="gorsel">Icons, Photos &amp; Illustration</a><span class="ld"></span><span class="n">40</span></li><li><a href="k/en/medya.html" data-cat="medya">Media, Files &amp; Diagrams</a><span class="ld"></span><span class="n">46</span></li><li><a href="k/en/mimari.html" data-cat="mimari">Architecture &amp; Building</a><span class="ld"></span><span class="n">23</span></li></ul></li><li class="fe"><a class="ft" href="?f=ogrenmealan" data-field="ogrenmealan"><span class="rn">VIII</span><span class="fn">Learning &amp; Reference</span><span class="ld"></span><span class="n">282</span></a><ul class="fc"><li><a href="k/en/ogrenme.html" data-cat="ogrenme">Learning &amp; Roadmaps</a><span class="ld"></span><span class="n">114</span></li><li><a href="k/en/pratik.html" data-cat="pratik">Practice &amp; Challenges</a><span class="ld"></span><span class="n">80</span></li><li><a href="k/en/kitaplik.html" data-cat="kitaplik">Free Books &amp; Long Reads</a><span class="ld"></span><span class="n">25</span></li><li><a href="k/en/referans.html" data-cat="referans">Cheat Sheets &amp; Quick Reference</a><span class="ld"></span><span class="n">63</span></li></ul></li><li class="fe"><a class="ft" href="?f=aracalan" data-field="aracalan"><span class="rn">IX</span><span class="fn">Dev Tools &amp; Discovery</span><span class="ld"></span><span class="n">222</span></a><ul class="fc"><li><a href="k/en/editor.html" data-cat="editor">Editors, IDEs &amp; Terminals</a><span class="ld"></span><span class="n">33</span></li><li><a href="k/en/oyunalani.html" data-cat="oyunalani">Online Playgrounds &amp; Compilers</a><span class="ld"></span><span class="n">20</span></li><li><a href="k/en/donusturucu.html" data-cat="donusturucu">Converters, Formatters &amp; Checkers</a><span class="ld"></span><span class="n">40</span></li><li><a href="k/en/araclar.html" data-cat="araclar">Productivity &amp; Everyday Tools</a><span class="ld"></span><span class="n">36</span></li><li><a href="k/en/acik_kaynak.html" data-cat="acik_kaynak">Open Source &amp; Contributing</a><span class="ld"></span><span class="n">18</span></li><li><a href="k/en/koleksiyon.html" data-cat="koleksiyon">Lists, Directories &amp; Discovery</a><span class="ld"></span><span class="n">75</span></li></ul></li><li class="fe"><a class="ft" href="?f=korsanalan" data-field="korsanalan"><span class="rn">X</span><span class="fn">Open Access &amp; Piracy</span><span class="ld"></span><span class="n">40</span></a><ul class="fc"><li><a href="k/en/acik_erisim.html" data-cat="acik_erisim">Open Access &amp; Archives</a><span class="ld"></span><span class="n">20</span></li><li><a href="k/en/korsan.html" data-cat="korsan">Piracy</a><span class="ld"></span><span class="n">20</span></li></ul></li></ol></section><p class="hlinks"><a href="?new=1" data-recent="1">Recently added</a><a href="?sort=az" data-all="1">See everything in one list</a></p></div></main>
+  <main id="list" tabindex="-1"><div class="home" data-pre="1"><p class="proof">2,260 links, last checked 21 Dec 2026. 114 flagged archived or dormant. No trackers, works offline.</p><p class="tryq"><span>Try:</span><a class="chip" href="?q=llm" data-q="llm">llm</a><a class="chip" href="?q=postgres" data-q="postgres">postgres</a><a class="chip" href="?q=regex" data-q="regex">regex</a><a class="chip" href="?q=self-hosted" data-q="self-hosted">self-hosted</a><a class="chip" href="?q=diagram" data-q="diagram">diagram</a><a class="chip" href="?q=color%20palette" data-q="color palette">color palette</a></p><div class="ways"><section class="way"><h2 class="wt">I’m learning</h2><p class="wd">Routes in order; every step is an entry in this index.</p><ul class="wl"><li><a href="k/en/roadmap/frontend.html">Frontend Developer</a></li><li><a href="k/en/roadmap/backend.html">Backend Developer</a></li><li><a href="k/en/roadmap/devops.html">DevOps Engineer</a></li><li><a href="k/en/roadmap/cyber-security.html">Cyber Security</a></li><li><a href="k/en/roadmap/sysadmin-network.html">Systems and Network Administrator</a></li><li><a href="k/en/roadmap/ai-engineer.html">AI Engineer</a></li></ul><p class="wx"><a href="k/en/roadmap/index.html">All roadmaps</a><a href="k/en/path/index.html">8 learning paths</a></p></section><section class="way"><h2 class="wt">I need a tool</h2><p class="wd">Pick an area in the index below, or start from a filter.</p><ul class="wl"><li><a href="?free=1" data-qf="ücretsiz">Free</a><span class="n">1,887</span></li><li><a href="?tag=a%C3%A7%C4%B1k-kaynak" data-qf="açık-kaynak">Open source</a><span class="n">596</span></li><li><a href="?tag=taray%C4%B1c%C4%B1-i%C3%A7i" data-qf="tarayıcı-içi">In browser</a><span class="n">187</span></li><li><a href="?tag=self-hosted" data-qf="self-hosted">Self-hosted</a><span class="n">92</span></li><li><a href="?tag=hesap-gerekmez" data-qf="hesap-gerekmez">No account needed</a><span class="n">46</span></li></ul></section><section class="way"><h2 class="wt">I’m choosing</h2><p class="wd">Every entry says how it differs from its rivals. Put three side by side with “Compare”, or open a ready comparison.</p><ul class="wl"><li><a href="k/en/alt/leetcode.html">LeetCode alternatives</a></li><li><a href="k/en/alt/heroku.html">Heroku alternatives</a></li><li><a href="k/en/alt/bootstrap.html">Bootstrap alternatives</a></li><li><a href="k/en/alt/codeforces.html">Codeforces alternatives</a></li><li><a href="k/en/alt/mdn-web-docs.html">MDN Web Docs alternatives</a></li></ul><p class="wx"><a href="k/en/about.html#alts">All alternatives pages</a></p></section></div><section class="hsec hp"><h2 class="k">Start here</h2><ol class="hpicks"><li><a href="https://go.dev/tour/welcome/1" target="_blank" rel="noopener noreferrer">A Tour of Go</a><p>Go’s official tour, with every example runnable and editable in the browser.</p></li><li><a href="https://cppreference.com/" target="_blank" rel="noopener noreferrer">cppreference</a><p>The most widely used reference for the C and C++ standard library, marking which standard (C++11/17/20/23) each feature arrived in.</p></li><li><a href="https://www.baeldung.com" target="_blank" rel="noopener noreferrer">Baeldung</a><p>One of the largest archives of worked, up-to-date tutorials for Java and Spring.</p></li><li><a href="https://caniuse.com/" target="_blank" rel="noopener noreferrer">Can I Use</a><p>A table of which browser version supports which web feature, weighted by usage share.</p></li><li><a href="https://css-tricks.com/" target="_blank" rel="noopener noreferrer">CSS-Tricks</a><p>Two decades of CSS technique, whose Flexbox and Grid guides became widely cited references.</p></li><li><a href="https://fastapi.tiangolo.com/" target="_blank" rel="noopener noreferrer">FastAPI</a><p>Derives validation and an OpenAPI schema from type hints, and a working test UI appears at <code>/docs</code> by itself.</p></li></ol></section><section class="hsec"><h2 class="k">Index<span>10 areas, 48 headings</span></h2><ol class="fx"><li class="fe"><a class="ft" href="?f=yazilim" data-field="yazilim"><span class="rn">I</span><span class="fn">Software</span><span class="ld"></span><span class="n">485</span></a><ul class="fc"><li><a href="k/en/diller.html" data-cat="diller">Programming Languages</a><span class="ld"></span><span class="n">62</span></li><li><a href="k/en/c_rust.html" data-cat="c_rust">C, C++ &amp; Rust</a><span class="ld"></span><span class="n">42</span></li><li><a href="k/en/jvm.html" data-cat="jvm">Java &amp; JVM</a><span class="ld"></span><span class="n">27</span></li><li><a href="k/en/web.html" data-cat="web">Web &amp; Frontend</a><span class="ld"></span><span class="n">71</span></li><li><a href="k/en/css.html" data-cat="css">CSS &amp; UI Kits</a><span class="ld"></span><span class="n">42</span></li><li><a href="k/en/backend.html" data-cat="backend">Backend, API &amp; System Design</a><span class="ld"></span><span class="n">60</span></li><li><a href="k/en/mobil.html" data-cat="mobil">Mobile &amp; Desktop</a><span class="ld"></span><span class="n">49</span></li><li><a href="k/en/veritabani.html" data-cat="veritabani">Databases</a><span class="ld"></span><span class="n">34</span></li><li><a href="k/en/test.html" data-cat="test">Testing &amp; QA</a><span class="ld"></span><span class="n">61</span></li><li><a href="k/en/oyun.html" data-cat="oyun">Game Development</a><span class="ld"></span><span class="n">37</span></li></ul></li><li class="fe"><a class="ft" href="?f=yapayzeka" data-field="yapayzeka"><span class="rn">II</span><span class="fn">Data &amp; AI</span><span class="ld"></span><span class="n">398</span></a><ul class="fc"><li><a href="k/en/yz_model.html" data-cat="yz_model">Models &amp; Assistants</a><span class="ld"></span><span class="n">39</span></li><li><a href="k/en/yz_altyapi.html" data-cat="yz_altyapi">Agents &amp; Infrastructure</a><span class="ld"></span><span class="n">85</span></li><li><a href="k/en/yz_rag.html" data-cat="yz_rag">RAG, Embeddings &amp; Vectors</a><span class="ld"></span><span class="n">35</span></li><li><a href="k/en/yz_arac.html" data-cat="yz_arac">Applied Tools</a><span class="ld"></span><span class="n">80</span></li><li><a href="k/en/yz_uretim.html" data-cat="yz_uretim">Generative Media</a><span class="ld"></span><span class="n">52</span></li><li><a href="k/en/veri.html" data-cat="veri">Data Science &amp; ML</a><span class="ld"></span><span class="n">83</span></li><li><a href="k/en/veri_muh.html" data-cat="veri_muh">Data Engineering</a><span class="ld"></span><span class="n">24</span></li></ul></li><li class="fe"><a class="ft" href="?f=sistem" data-field="sistem"><span class="rn">III</span><span class="fn">Infrastructure &amp; Systems</span><span class="ld"></span><span class="n">298</span></a><ul class="fc"><li><a href="k/en/devops.html" data-cat="devops">DevOps &amp; Infrastructure</a><span class="ld"></span><span class="n">76</span></li><li><a href="k/en/ag.html" data-cat="ag">Networking &amp; Sysadmin</a><span class="ld"></span><span class="n">75</span></li><li><a href="k/en/barindirma.html" data-cat="barindirma">Self-Hosting &amp; Personal Cloud</a><span class="ld"></span><span class="n">56</span></li><li><a href="k/en/donanim.html" data-cat="donanim">Hardware, CAD &amp; Embedded</a><span class="ld"></span><span class="n">44</span></li><li><a href="k/en/elektronik.html" data-cat="elektronik">Electrical &amp; Electronics</a><span class="ld"></span><span class="n">18</span></li><li><a href="k/en/gozluk.html" data-cat="gozluk">Smart Glasses &amp; Wearables</a><span class="ld"></span><span class="n">29</span></li></ul></li><li class="fe"><a class="ft" href="?f=guvenlikalan" data-field="guvenlikalan"><span class="rn">IV</span><span class="fn">Security</span><span class="ld"></span><span class="n">186</span></a><ul class="fc"><li><a href="k/en/guvenlik.html" data-cat="guvenlik">Privacy &amp; Personal Security</a><span class="ld"></span><span class="n">43</span></li><li><a href="k/en/guv_teknik.html" data-cat="guv_teknik">Offence, Defence &amp; OSINT</a><span class="ld"></span><span class="n">80</span></li><li><a href="k/en/guv_lab.html" data-cat="guv_lab">CTF &amp; Hands-on Labs</a><span class="ld"></span><span class="n">37</span></li><li><a href="k/en/guv_kariyer.html" data-cat="guv_kariyer">Certification &amp; Career</a><span class="ld"></span><span class="n">26</span></li></ul></li><li class="fe"><a class="ft" href="?f=bilimmat" data-field="bilimmat"><span class="rn">V</span><span class="fn">Science &amp; Mathematics</span><span class="ld"></span><span class="n">112</span></a><ul class="fc"><li><a href="k/en/bilim.html" data-cat="bilim">Science &amp; Academia</a><span class="ld"></span><span class="n">60</span></li><li><a href="k/en/matematik.html" data-cat="matematik">Mathematics</a><span class="ld"></span><span class="n">29</span></li><li><a href="k/en/kuantum.html" data-cat="kuantum">Quantum Computing</a><span class="ld"></span><span class="n">23</span></li></ul></li><li class="fe"><a class="ft" href="?f=ekonomialan" data-field="ekonomialan"><span class="rn">VI</span><span class="fn">Economics &amp; Finance</span><span class="ld"></span><span class="n">88</span></a><ul class="fc"><li><a href="k/en/ekonomi.html" data-cat="ekonomi">Economics</a><span class="ld"></span><span class="n">41</span></li><li><a href="k/en/finans.html" data-cat="finans">Finance, Markets &amp; Crypto</a><span class="ld"></span><span class="n">47</span></li></ul></li><li class="fe"><a class="ft" href="?f=tasarim" data-field="tasarim"><span class="rn">VII</span><span class="fn">Design &amp; Media</span><span class="ld"></span><span class="n">152</span></a><ul class="fc"><li><a href="k/en/arayuz.html" data-cat="arayuz">UI Design, Colour &amp; Type</a><span class="ld"></span><span class="n">43</span></li><li><a href="k/en/gorsel.html" data-cat="gorsel">Icons, Photos &amp; Illustration</a><span class="ld"></span><span class="n">40</span></li><li><a href="k/en/medya.html" data-cat="medya">Media, Files &amp; Diagrams</a><span class="ld"></span><span class="n">46</span></li><li><a href="k/en/mimari.html" data-cat="mimari">Architecture &amp; Building</a><span class="ld"></span><span class="n">23</span></li></ul></li><li class="fe"><a class="ft" href="?f=ogrenmealan" data-field="ogrenmealan"><span class="rn">VIII</span><span class="fn">Learning &amp; Reference</span><span class="ld"></span><span class="n">282</span></a><ul class="fc"><li><a href="k/en/ogrenme.html" data-cat="ogrenme">Learning &amp; Roadmaps</a><span class="ld"></span><span class="n">114</span></li><li><a href="k/en/pratik.html" data-cat="pratik">Practice &amp; Challenges</a><span class="ld"></span><span class="n">80</span></li><li><a href="k/en/kitaplik.html" data-cat="kitaplik">Free Books &amp; Long Reads</a><span class="ld"></span><span class="n">25</span></li><li><a href="k/en/referans.html" data-cat="referans">Cheat Sheets &amp; Quick Reference</a><span class="ld"></span><span class="n">63</span></li></ul></li><li class="fe"><a class="ft" href="?f=aracalan" data-field="aracalan"><span class="rn">IX</span><span class="fn">Dev Tools &amp; Discovery</span><span class="ld"></span><span class="n">220</span></a><ul class="fc"><li><a href="k/en/editor.html" data-cat="editor">Editors, IDEs &amp; Terminals</a><span class="ld"></span><span class="n">33</span></li><li><a href="k/en/oyunalani.html" data-cat="oyunalani">Online Playgrounds &amp; Compilers</a><span class="ld"></span><span class="n">20</span></li><li><a href="k/en/donusturucu.html" data-cat="donusturucu">Converters, Formatters &amp; Checkers</a><span class="ld"></span><span class="n">40</span></li><li><a href="k/en/araclar.html" data-cat="araclar">Productivity &amp; Everyday Tools</a><span class="ld"></span><span class="n">36</span></li><li><a href="k/en/acik_kaynak.html" data-cat="acik_kaynak">Open Source &amp; Contributing</a><span class="ld"></span><span class="n">18</span></li><li><a href="k/en/koleksiyon.html" data-cat="koleksiyon">Lists, Directories &amp; Discovery</a><span class="ld"></span><span class="n">73</span></li></ul></li><li class="fe"><a class="ft" href="?f=korsanalan" data-field="korsanalan"><span class="rn">X</span><span class="fn">Open Access &amp; Piracy</span><span class="ld"></span><span class="n">39</span></a><ul class="fc"><li><a href="k/en/acik_erisim.html" data-cat="acik_erisim">Open Access &amp; Archives</a><span class="ld"></span><span class="n">20</span></li><li><a href="k/en/korsan.html" data-cat="korsan">Piracy</a><span class="ld"></span><span class="n">19</span></li></ul></li></ol></section><p class="hlinks"><a href="?new=1" data-recent="1">Recently added</a><a href="?sort=az" data-all="1">See everything in one list</a></p></div></main>
 </div>
 
 <footer id="foot">
@@ -988,14 +1030,15 @@ html:not(.js) #foot-x,html:not(.js) #foot-kb,html:not(.js) #top{display:none}
     <button class="lnk" id="kbh-close" type="button" aria-label="Close">✕</button>
   </div>
   <dl id="kbh-list"></dl>
+  <p class="kbh-sw"><label><input type="checkbox" id="kbh-on"> <span id="kbh-on-t"></span></label></p>
 </dialog>
 
 <div class="tray" id="tray" hidden></div>
 
 <button class="btn" id="top" type="button" title="Back to top" aria-label="Back to top">↑</button>
 
-<script src="links.js?v=f3416b7f" defer></script>
-<script src="search.js?v=f79e90fd" defer></script>
-<script src="app.js?v=f1a87b1b" defer></script>
+<script src="links.js?v=4e899655" defer></script>
+<script src="search.js?v=07c92334" defer></script>
+<script src="app.js?v=040049b0" defer></script>
 </body>
 </html>

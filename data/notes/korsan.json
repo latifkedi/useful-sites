@@ -146,7 +146,8 @@
     ],
     "tr": "Reklamsız, açık kaynak BitTorrent istemcisi; yerleşik arama ve akış sırası var. Kapalı istemcilerden farkı paketli yazılım ya da reklam içermemesi.",
     "en": "An ad-free, open-source BitTorrent client with built-in search and sequential streaming. Unlike closed clients it carries no bundled software or ads.",
-    "src": "piracy"
+    "src": "piracy",
+    "repo": "qbittorrent/qBittorrent"
   },
   {
     "url": "https://www.reddit.com/r/Piracy/wiki/megathread/",
@@ -234,17 +235,6 @@
     "tr": "Dizileri izleyip yeni bölümleri indirici üzerinden otomatik alan ve düzenleyen araç. Elle takipten farkı kaliteyi, adlandırmayı ve arşivi kurala bağlaması.",
     "en": "A tool that watches TV series and automatically fetches and organises new episodes via a downloader. Unlike manual tracking it puts quality, naming and archiving under rules.",
     "src": "piracy"
-  },
-  {
-    "url": "https://torrent-finder.info/",
-    "name": "Torrent-Finder",
-    "tags": [
-      "araç",
-      "ücretsiz"
-    ],
-    "tr": "Onlarca torrent sitesini tek arayüzden aynı anda arayan üst-arama (meta-search) motoru. Tek bir tracker değil, hepsinin üstünde bir arama katmanı.",
-    "en": "A meta-search engine that queries dozens of torrent sites at once from one interface — a search layer over many trackers, not a single tracker.",
-    "src": "kedi"
   },
   {
     "url": "https://transmissionbt.com/",

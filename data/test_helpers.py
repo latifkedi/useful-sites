@@ -113,6 +113,53 @@ def main():
     check(gt('https://github.com/topics/rust') is None and gt('https://example.com/x') is None,
           'GitHub feature pages and other sites are neither')
 
+    check(any('"repo"' in p for p in notes.validate(dict(good, repo='https://github.com/a/b'), src))
+          and any('"repo"' in p for p in notes.validate(dict(good, url='https://github.com/a/b', repo='a/b'), src))
+          and notes.validate(dict(good, repo='a-b/c.d_e'), src) == [],
+          '"repo" is owner/name, and only for an entry hosted outside GitHub')
+
+    print('linkstate.pick_repo')
+    def page(*rs):
+        return ' '.join('<a href="https://github.com/%s">x</a>' % r for r in rs)
+    check(linkstate.pick_repo('https://pocketbase.io/', 'PocketBase', page('marcusolsson/gophers')) is None
+          and linkstate.pick_repo('https://dart.dev/', 'Dart', page('timsneath/time')) is None,
+          "a page whose only repository is a stranger's gives none, not the first link")
+    check(linkstate.pick_repo('https://docs.vllm.ai/', 'vLLM', page('squidfunk/mkdocs-material', 'vllm-project/vllm'))
+          == ('vllm-project', 'vllm'), 'docs. is not the name of the project')
+    check(linkstate.pick_repo('https://www.chartjs.org/', 'Chart.js', page('chartjs/awesome', 'chartjs/Chart.js'))
+          == ('chartjs', 'Chart.js'), "the repository named like the project beats the owner's other ones")
+    check(linkstate.pick_repo('https://orangedatamining.com/', 'Orange', page('biolab/orange3')) == ('biolab', 'orange3')
+          and linkstate.pick_repo('https://argoproj.github.io', 'Argo', page('sindresorhus/modern-normalize')) is None,
+          'the entry name counts too; a shared host (github.io) does not')
+    check(linkstate.site_stem('https://a.example.co.uk/x') == 'example'
+          and linkstate.site_stem('https://libredirect.codeberg.page/') == 'libredirect', 'site_stem reads the registered name')
+
+    print('linkstate.weekly_slice')
+    seen = set()
+    for w in (2950, 2951):
+        part = linkstate.weekly_slice(range(403), 240, w)
+        check(len(part) == 240 and len(set(part)) == 240, 'a week takes 240 different rows')
+        seen |= set(part)
+    check(len(seen) == 403, 'two weeks cover all 403')
+    check(linkstate.weekly_slice([1, 2], 240, 7) == [1, 2], 'a short list is taken whole')
+
+    print('ci_github.targets')
+    import ci_github
+    rows = [{'name': n, 'url': u, 'tags': ['açık-kaynak']} for n, u in (
+        ('Dart', 'https://dart.dev/'), ('PocketBase', 'https://pocketbase.io/'), ('Redis', 'https://redis.io/'),
+        ('Down', 'https://down.example/'), ('Direct', 'https://github.com/a/b'))]
+    old_err, sys.stderr = sys.stderr, io.StringIO()
+    try:
+        got, skipped = ci_github.targets(
+            rows, {'dart.dev': 'dart-lang/sdk'}, {'redis.io': 'redis/redis', 'pocketbase.io': 'marcusolsson/gophers'}, 0,
+            lambda r: (None, r['name'] != 'Down'))
+    finally:
+        sys.stderr = old_err
+    check(sorted('%s/%s' % (t[2], t[3]) for t in got) == ['a/b', 'dart-lang/sdk', 'redis/redis'],
+          'the "repo" field is used without a page read; an earlier find that is plainly its own is kept')
+    check(skipped == ['https://pocketbase.io/'],
+          "a stranger's repository from an older run is dropped; an unreachable page drops nothing")
+
     print('linkstate: name check, recheck, orphans')
     check(not linkstate.name_check_applies('https://www.youtube.com/@abdul_bari/videos', 'Abdul Bari'),
           'a YouTube page cannot be judged by its words')
@@ -242,6 +289,184 @@ def main():
     check(linkstate.may_write([], {'GITHUB_ACTIONS': 'true'}), 'the weekly workflow refreshes them')
     check(not linkstate.may_write([], {'GITHUB_ACTIONS': 'false'}), 'only a real Actions run counts')
 
+    print('ci_check: a link that answers from somewhere else')
+    M = linkstate.moved
+    check(M('https://windsurf.com/', 'https://devin.ai/desktop') == 'domain'
+          and M('https://a.github.io/x', 'https://b.github.io/x') == 'domain'
+          and M('https://www.a.co.uk/', 'https://b.co.uk/') == 'domain', 'another registered domain is a move')
+    check(M('https://kandi.openweaver.com/', 'https://openweaver.com:443/') == 'root', 'so is a subdomain sent to its bare domain')
+    check(M('https://junit.org/junit5/', 'https://junit.org/') == 'home', 'and a deep page sent to the front door')
+    check(not any((M('http://www.a.com', 'https://a.com/'), M('https://a.com', 'https://docs.a.com/en/'),
+                   M('https://a.com/x', 'https://a.com/en/x/'), M('https://a.com/#t', 'https://a.com/'),
+                   M('https://notes.google.com/', 'https://accounts.google.com/signin'), M('https://a.com/', ''))),
+          'https, www, a language folder, a sign-in page or no final address are not')
+    check(M('https://a.com/old', 'https://a.com/?ref=404') == 'home' and M('https://a.com/?lang=en', 'https://a.com/') is None,
+          'a query string is not a page, on either side')
+
+    class Answer(object):
+        def __init__(self, status, url, text=''):
+            self.status_code, self.url, self.text = status, url, text
+
+        def close(self):
+            pass
+    pages = {'https://windsurf.example/': (200, 'https://devin.example/desktop'),
+             'https://same.example/': (200, 'https://www.same.example/'),
+             'https://gone.example/': (404, 'https://elsewhere.example/')}
+    old_req = ci_check.requests.request
+    ci_check.requests.request = lambda method, url, **kw: Answer(*pages[url])
+    try:
+        got = {u: ci_check.check({'name': 'n', 'url': u, 'cat_tr': 'c'}) for u in pages}
+    finally:
+        ci_check.requests.request = old_req
+    mv = got['https://windsurf.example/']
+    check(mv['moved'] == 'domain' and mv['to'] == 'https://devin.example/desktop' and got['https://same.example/'] is None,
+          'the scan reports a move with where it went, and nothing for the same site')
+    check('moved' not in got['https://gone.example/'] and linkstate.classify(got['https://gone.example/']) == 'dead',
+          'a 404 behind a redirect is a failure, not a move')
+
+    def flaky(answers):
+        def request(method, url, **kw):
+            a = answers.pop(0)
+            if isinstance(a, Exception):
+                raise a
+            return Answer(a, url)
+        ci_check.requests.request = request
+        try:
+            return linkstate.classify(ci_check.check({'name': 'n', 'url': 'https://a.example/', 'cat_tr': 'c'}))
+        finally:
+            ci_check.requests.request = old_req
+    lost = ci_check.requests.exceptions.ConnectionError('Temporary failure in name resolution')
+    check(flaky([lost, 200]) == 'ok' and flaky([lost, lost]) == 'dead',
+          'one lost DNS lookup is asked again; only two in a row count towards dead')
+
+    def report_of(manual):
+        tmp = tempfile.mkdtemp()
+        old_root, old_out = ci_check.ROOT, sys.stdout
+        ci_check.ROOT, sys.stdout = tmp, io.StringIO()
+        try:
+            code = ci_check.report([{'name': 'n', 'cat_tr': 'c', 'url': mv['url']}], {}, {mv['url']: 'ok'}, manual, '2026-12-22', None, [mv])
+            p = os.path.join(tmp, 'rapor.md')
+            return code, io.open(p, encoding='utf-8').read() if os.path.exists(p) else ''
+        finally:
+            sys.stdout, ci_check.ROOT = old_out, old_root
+            shutil.rmtree(tmp, ignore_errors=True)
+    code, body = report_of({})
+    check(code == 0 and 'something else now (1)' in body and 'https://devin.example/desktop' in body and '0 dead' in body,
+          'the report lists it apart and does not call it dead')
+    day = {'d': '2026-12-01', 'r': '2027-06-01'}
+    held = {'windsurf.example': dict(day, to='devin.example')}
+    check('something else now' not in report_of(held)[1] and 'Nothing to report' in report_of(held)[1],
+          'a move a person has already accepted is left out, and a clean week still writes its report')
+    check('something else now (1)' in report_of({'windsurf.example': dict(day, to='other.example')})[1]
+          and 'something else now (1)' in report_of({'windsurf.example': dict(day, s='ok')})[1]
+          and 'something else now (1)' in report_of({'windsurf.example': dict(held['windsurf.example'], r='2026-12-20')})[1],
+          'it is listed again when it leads to another domain, when only its state was decided, or when the date has come')
+    check(linkstate.next_state({'s': 'engel', 'f': 1}, 'dead', held['windsurf.example'], '2026-12-22')['s'] == 'olu',
+          'accepting a move does not stop the entry from being marked dead')
+    check(linkstate.classify(mv) == 'ok', 'a move is not a failure')
+
+    import mark_ok
+    tmpm = tempfile.mkdtemp()
+    old_d, old_read, old_out = mark_ok.D, mark_ok.readlinks.read, sys.stdout
+    mark_ok.D, mark_ok.readlinks.read, sys.stdout = tmpm, lambda root: [{'url': 'https://a.example/', 'name': 'A'}], io.StringIO()
+    try:
+        io.open(os.path.join(tmpm, 'manual.json'), 'w', encoding='utf-8').write('{}')
+        def held_now():
+            return json.load(io.open(os.path.join(tmpm, 'manual.json'), encoding='utf-8')).get('a.example', {})
+        codes = [mark_ok.main(['--moved', 'https://a.example']), mark_ok.main(['--moved', 'https://b.example', 'https://c.example'])]
+        none = held_now()
+        codes.append(mark_ok.main(['--moved', 'https://a.example', 'https://www.new.example/home?x=1']))
+        only_to = held_now()
+        codes.append(mark_ok.main(['https://a.example']))
+        both = held_now()
+    finally:
+        mark_ok.D, mark_ok.readlinks.read, sys.stdout = old_d, old_read, old_out
+        shutil.rmtree(tmpm, ignore_errors=True)
+    check(codes == [1, 1, 0, 0] and none == {} and only_to['to'] == 'new.example' and 's' not in only_to and only_to['r'] > only_to['d']
+          and both['s'] == 'ok' and both['to'] == 'new.example',
+          'mark_ok --moved records the domain and no state; without a destination or for an unlisted entry it writes nothing')
+
+    import ci_roadmaps
+    tmpr = tempfile.mkdtemp()
+    old = ci_roadmaps.ROOT, ci_roadmaps.outside, ci_roadmaps.check, sys.stdout
+    ci_roadmaps.ROOT, ci_roadmaps.outside, sys.stdout = tmpr, lambda: {mv['url']: ('W', ['x / y'])}, io.StringIO()
+    ci_roadmaps.check = lambda rec: mv
+    try:
+        code = ci_roadmaps.main()
+        body = io.open(os.path.join(tmpr, 'rapor-harita.md'), encoding='utf-8').read()
+    finally:
+        ci_roadmaps.ROOT, ci_roadmaps.outside, ci_roadmaps.check, sys.stdout = old
+        shutil.rmtree(tmpr, ignore_errors=True)
+    check(code == 0 and '0 suspect' in body and '1 moved' in body and '-> <https://devin.example/desktop>' in body,
+          'the roadmap scan lists a move with where it leads, not as suspect')
+
+    import prune_verified
+    fitted = prune_verified.fit({'scanned': 'x', 'old.example': 1, 'gone.example': 2, 'b.example': 3, 'was-b.example': 4},
+                                ['https://new.example/', 'https://b.example'],
+                                ['https://old.example/\tre-addressed to https://new.example/ (x)', 'https://was-b.example\tre-addressed to https://b.example'])
+    check(fitted == ({'scanned': 'x', 'b.example': 3, 'new.example': 1}, 1, 2),
+          'a scan that ran while an entry moved keeps its result under the new key; a removed one is dropped')
+
+    import ci_fresh
+    old_get = ci_fresh.get
+    try:
+        flags = []
+        for t in ('Domain for sale', 'A working search engine'):
+            ci_fresh.get = lambda url, **kw: Answer(200, url, '<title>%s</title><p>text</p>' % t)
+            flags.append(ci_fresh.fetch({'name': 'Zed', 'url': 'https://zed.example/', 'src': 'kedi', 'tr': '', 'en': ''})['flags'])
+    finally:
+        ci_fresh.get = old_get
+    check(flags == [['park'], []], 'a "Domain for sale" title at the same address is flagged by the freshness scan')
+
+    print('linkstate.aliases, readdress')
+    al = linkstate.aliases(['# note', 'https://a.example/\tre-addressed to https://b.example (x)', 'https://b.example\tre-addressed to https://www.c.example/ (y)',
+                            'https://d.example\tre-addressed to https://gone.example', 'https://e.example\tnews, out of scope',
+                            'https://f.example\tre-addressed to https://c.example', 'https://x.example\tre-addressed to https://y.example',
+                            'https://y.example\tre-addressed to https://x.example'], {'c.example', 'f.example'}, notes.key)
+    check(al == {'a.example': 'c.example', 'b.example': 'c.example'},
+          'an old address follows its moves to a live entry; a dead end, a plain removal, a loop and a live address get none')
+    import readdress
+    tmpd = tempfile.mkdtemp()
+    try:
+        os.mkdir(os.path.join(tmpd, 'notes'))
+        def put(f, s):
+            io.open(os.path.join(tmpd, f), 'w', encoding='utf-8', newline='\n').write(s)
+        def got(f):
+            return io.open(os.path.join(tmpd, f), encoding='utf-8').read()
+        put('notes/a.json', '[{"url": "https://www.old.example/", "name": "Old.Example", "tr": "old.example güzel", "en": "Old.example"}, {"url": "https://old.example/deep"}]')
+        put('notes/b.json', '[{"url": "https://other.example", "vs": [{"u": "https://old.example", "a": "x"}]}]')
+        put('picks.py', "P = {\n    'https://www.old.example/',  # Old\n}\nT = 'ığ', 'https://old.example'\n")
+        put('paths.py', '')
+        put('roadmaps.py', "R = ['old.example', 'other.example', ('acik', 'old.example', 'https://x.example')]\nN = ('Old.Example', 'old.example')\n")
+        put('verified.json', '{\n "scanned": "2026-12-21",\n "old.example": {\n  "s": "ok"\n },\n "old.example/deep": {\n  "s": "ok"\n }\n}')
+        put('health.json', '{\n "new.example": {\n  "s": "yok"\n },\n "old.example": {\n  "r": "old.example",\n  "s": "aktif"\n }\n}')
+        put('manual.json', '{\n "other.example": {\n  "s": "ok"\n }\n}\n')
+        put('removed.txt', '# x')
+        readdress.readdress('https://old.example', 'https://new.example/', 'renamed', d=tmpd)
+        check([r['url'] for r in json.loads(got('notes/a.json'))] == ['https://new.example/', 'https://old.example/deep']
+              and json.loads(got('notes/a.json'))[0]['tr'] == 'old.example güzel'
+              and json.loads(got('notes/b.json'))[0]['vs'][0]['u'] == 'https://new.example/', 'the note and the comparisons move; text and longer addresses stay')
+        check("'https://new.example/',  # Old" in got('picks.py') and "['new.example', 'other.example', (" in got('roadmaps.py')
+              and sorted(json.loads(got('verified.json'))) == ['new.example', 'old.example/deep', 'scanned'],
+              'so do the picks, the roadmap keys and the check date')
+        rec = json.loads(got('notes/a.json'))[0]
+        check((rec['name'], rec['en']) == ('Old.Example', 'Old.example') and "('acik', 'old.example', 'https://x.example')" in got('roadmaps.py')
+              and "N = ('Old.Example', 'old.example')" in got('roadmaps.py') and "T = 'ığ', 'https://new.example/'" in got('picks.py'),
+              'a name or a title spelled like the address keeps its spelling')
+        check(got('health.json') == '{\n "new.example": {\n  "r": "old.example",\n  "s": "aktif"\n }\n}'
+              and got('manual.json') == '{\n "other.example": {\n  "s": "ok"\n }\n}\n',
+              'a key left over from an earlier record is replaced, not written twice; only keys change, and a file without the entry stays as it is')
+        check(got('removed.txt') == '# x\nhttps://www.old.example/\tre-addressed to https://new.example/ (renamed)\n', 'removed.txt records the move')
+        refused = 0
+        for a, b in (('https://nowhere.example', 'https://z.example'), ('https://new.example', 'https://other.example/')):
+            try:
+                readdress.readdress(a, b, d=tmpd)
+            except ValueError:
+                refused += 1
+        check(refused == 2 and 'z.example' not in got('removed.txt'), 'an unknown entry, or a target already listed, is refused')
+    finally:
+        shutil.rmtree(tmpd, ignore_errors=True)
+
     print('linkstate.classify')
     check(linkstate.classify(None) == 'ok', 'no failure is ok')
     check(linkstate.classify({'status': 404}) == 'dead', '404 is dead')
@@ -283,6 +508,17 @@ def main():
 
     # The same three cases as test_search.js checks against app.js
     # firstSentence(); the pre-rendered home depends on the two agreeing.
+    print('emit.trust, ld_json, home_html')
+    for L, once, engel in ((emit.LANGS['en'], 'checked 2026-12-21', 'Bot-blocked, last try 2026-12-21'),
+                           (emit.LANGS['tr'], 'doğrulandı 2026-12-21', 'Bot engeli, son deneme 2026-12-21')):
+        ok_, bl = {'url': 'https://a.example', 'ver': '2026-12-21'}, {'url': 'https://a.example', 'ver': '2026-12-21', 'verw': 1}
+        check(once in emit.trust(ok_, L) and engel in emit.trust(bl, L) and once not in emit.trust(bl, L),
+              'a bot-blocked entry shows a try, not a check (%s)' % L['code'])
+    ld = emit._jsonld('</script><b>', 'https://a.example', [(0, {'name': 'x</script>', 'url': 'https://a.example/</script>'})],
+                      emit.LANGS['en'], ['a'])
+    check('</' not in ld and json.loads(ld)['itemListElement'][0]['name'] == 'x</script>',
+          'a name with </script> in it cannot end the JSON-LD block, and reads back unchanged')
+
     print('emit._first')
     check(linkstate.is_bot_block({'status': 403}) and linkstate.is_bot_block({'status': 429}),
           '403 and 429 are bot walls')

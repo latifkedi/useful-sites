@@ -162,8 +162,8 @@
     "added": 1787000000
   },
   {
-    "url": "https://www.blueprint.am/",
-    "name": "Blueprint.am",
+    "url": "https://www.blueprint.io/",
+    "name": "Blueprint.io",
     "tags": [
       "ücretli",
       "donanım",
@@ -760,7 +760,7 @@
     "added": 1787000000
   },
   {
-    "url": "https://www.all-hands.dev/",
+    "url": "https://www.openhands.dev/",
     "name": "OpenHands",
     "tags": [
       "açık-kaynak",
@@ -925,25 +925,25 @@
     "added": 1787181531
   },
   {
-    "url": "https://roocode.com/",
-    "name": "Roo Code",
+    "url": "https://roomote.dev/",
+    "name": "Roomote",
     "tags": [
       "açık-kaynak",
-      "eklenti",
-      "sistem-tasarımı",
+      "self-hosted",
       "agent",
       "ücretsiz"
     ],
-    "tr": "Cline’dan çatallanmış kod agent’ı. Cline’dan farkı mimar, kodcu ve hata ayıklayıcı kiplerinin ayrı sistem istemi ve ayrı model kullanabilmesi: planlamaya güçlü, kodlamaya ucuz model koymak mümkün.",
-    "en": "A coding agent forked from Cline. Unlike Cline, its architect, coder and debugger modes can carry separate system prompts and models — a strong model on planning, a cheap one on coding.",
+    "tr": "Slack, Teams ya da web arayüzünden verilen işi yalıtılmış bir ortamda yapıp önizlemeli pull request açan kod agent’ı; kendi altyapına kuruyorsun, model anahtarını sen veriyorsun. Cline’dan farkı editörün içinde değil arka planda, birden çok işte paralel çalışması. Roo Code’un yapımcılarından; o eklentinin deposu Mayıs 2026’da arşivlendi.",
+    "en": "A coding agent that takes a task from Slack, Teams or its web UI, does it in an isolated sandbox and opens a pull request with a preview; you host it and bring the model key. Unlike Cline it works in the background, on several tasks at once, not inside the editor. From the makers of Roo Code, whose repository was archived in May 2026.",
     "src": "kedi",
     "added": 1787000000,
     "vs": [
       {
         "u": "https://cline.bot/",
-        "a": "kapsam"
+        "a": "yaklasim"
       }
-    ]
+    ],
+    "repo": "RooCodeInc/Roomote"
   },
   {
     "url": "https://www.scholarcy.com/",
@@ -1034,16 +1034,16 @@
     "added": 1787000000
   },
   {
-    "url": "https://windsurf.com/",
-    "name": "Windsurf",
+    "url": "https://devin.ai/desktop",
+    "name": "Devin Desktop (Windsurf)",
     "tags": [
       "masaüstü",
       "freemium",
       "sistem-tasarımı",
       "agent"
     ],
-    "tr": "Cursor’ın en yakın rakibi; Cascade kipi uzun görevleri kendi başına yürütüp gerektiğinde terminal komutu çalıştırıyor. Otonomi daha yüksek, denetim daha az.",
-    "en": "Cursor’s closest rival; its Cascade mode carries long tasks alone and runs terminal commands when needed. More autonomy, less oversight.",
+    "tr": "Windsurf’ün yeni adı: kod editörünün önüne, yereldeki ve buluttaki agent’ları tek panodan yöneten bir ekran kondu. Cursor’a yakın bir rakip; ondan farkı ağırlığı tek asistandan çok birden fazla agent’ı aynı anda yürütmeye vermesi, işi Devin’in bulutuna devredebilmen.",
+    "en": "Windsurf under its new name: the code editor now opens on a board that manages agents running locally and in the cloud. A close rival to Cursor; it differs by putting its weight on running several agents at once rather than one assistant, and by letting you hand work over to Devin’s cloud.",
     "src": "kedi",
     "added": 1787000000,
     "vs": [

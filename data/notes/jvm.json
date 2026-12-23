@@ -24,7 +24,8 @@
     ],
     "tr": "Java için bağımlılık yönetimi ve derlemeyi standart bir proje düzeniyle yapan araç. Elle jar toplamaktan farkı bağımlılıkları merkezî depodan çözüp yaşam döngüsünü tanımlaması.",
     "en": "A tool doing dependency management and builds for Java with a standard project layout. Unlike collecting jars by hand it resolves dependencies from a central repository and defines a lifecycle.",
-    "src": "kedi"
+    "src": "kedi",
+    "repo": "apache/maven"
   },
   {
     "url": "https://github.com/akullpp/awesome-java",
@@ -213,8 +214,8 @@
     "src": "javalinks"
   },
   {
-    "url": "https://junit.org/junit5/",
-    "name": "JUnit 5",
+    "url": "https://junit.org/",
+    "name": "JUnit",
     "tags": [
       "açık-kaynak",
       "dokümantasyon",
@@ -276,7 +277,8 @@
     ],
     "tr": "Nesne yönelimli ve işlevseli birleştiren, JVM üzerinde çalışan dil; Spark’ın yazıldığı dil. Java’dan farkı güçlü tip çıkarımı, desen eşleme ve işlevsel koleksiyonlar.",
     "en": "A language on the JVM uniting object-oriented and functional programming — the language Spark is written in. Unlike Java it has strong type inference, pattern matching and functional collections.",
-    "src": "awesomeproj"
+    "src": "awesomeproj",
+    "repo": "scala/scala"
   },
   {
     "url": "https://github.com/scalastyle/scalastyle",

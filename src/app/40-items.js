@@ -43,12 +43,22 @@ function srcLabel(d){
 }
 function srcNote(d){
   var s = SRCMAP[d.src], n = s ? s[lang === "tr" ? "note_tr" : "note_en"] : "";
-  if(d.ver) n += (n ? " · " : "") + T[lang].verified(d.ver) + (d.verw ? " " + T[lang].verwarn : "");
+  if(d.ver) n += (n ? " · " : "") + (d.verw ? checkText(d) : T[lang].verified(d.ver));
   return n;
 }
+/* Son kontrolun tek cumlesi: kart, karsilastirma ve emit.trust ayni seyi soyluyor.
+   verw: site taramayi geri cevirdi; tarih bir dogrulama degil, son deneme. */
+function checkText(d){
+  return !d.ver ? T[lang].unchecked : d.verw ? T[lang].blocked(fmtDay(d.ver)) : fmtDay(d.ver);
+}
 
-/* Aciklamalardaki `kod` parcalari kod olarak gorunsun. */
-function descPart(t){ return hl(t).replace(/`([^`<>]+)`/g, "<code>$1</code>") }
+/* Once `kod` parcalari ayriliyor, sonra her parca vurgulaniyor: tersi sirada
+   <mark> ters tirnaklarin arasina giriyor, kod ham tirnaklariyla kaliyordu. */
+function descPart(t){
+  return t.split(/(`[^`]+`)/).map(function(p, i){
+    return i % 2 ? "<code>"+hl(p.slice(1, -1))+"</code>" : hl(p);
+  }).join("");
+}
 /* Aciklamalarin cogu iki cumle: ilki ne yaptigi, ikincisi komsusundan farki
    ("Unlike X ...", "X'ten farki ..."). Iki parca ayri tasiniyor ki fark, dizinin
    asil soyledigi sey, tek bakista ayrilsin. Ayirma kurali emit._split ile ayni. */
@@ -79,6 +89,7 @@ function itemHTML(d, n, o){
   var chk = "";
   if(!d.dead){
     if(!d.ver) chk = '<span class="badge chk" title="'+esc(L.uncheckedTip)+'">'+esc(L.unchecked)+'</span>';
+    else if(d.verw) chk = '<span class="badge chk" title="'+esc(checkText(d))+'">'+esc(o.big ? checkText(d) : L.blockedB)+'</span>';
     else if(CHECKED_ISO && (Date.parse(CHECKED_ISO) - Date.parse(d.ver)) / 864e5 > STALE_DAYS)
       chk = '<span class="badge chk" title="'+esc(L.staleTip(d.ver))+'">'+esc(L.stale)+'</span>';
   }
@@ -93,8 +104,9 @@ function itemHTML(d, n, o){
      ucretli ve freemium farki gosteriyor. Suzgecte duruyor. */
   var tags = (d.tags||[]).filter(function(t){ return t !== "ücretsiz" }).sort(function(a, b){
     return (TAG_KIND[a] ? TAG_KIND[a] === "tp" ? 0 : 1 : 2) - (TAG_KIND[b] ? TAG_KIND[b] === "tp" ? 0 : 1 : 2);
-  }).map(function(t){
-    return '<span data-tag="'+esc(t)+'"'+(TAG_KIND[t] ? ' class="'+TAG_KIND[t]+'"' : '')+'>'+esc(tagLabel(t))+'</span>' }).join("");
+  }).map(function(t, i){
+    return '<a href="?tag='+encodeURIComponent(t)+'" data-tag="'+esc(t)+'"'+(TAG_KIND[t] ? ' class="'+TAG_KIND[t]+'"' : '')+
+           (activeTags.indexOf(t) >= 0 ? ' aria-current="true"' : '')+(i ? ' tabindex="-1"' : '')+'>'+esc(tagLabel(t))+'</a>' }).join("");
   /* Benzerleri tek bir Tab duragi: ilki sirada, digerlerine ok tuslariyla
      (roving tabindex, 60-events). */
   var nrel = 0;

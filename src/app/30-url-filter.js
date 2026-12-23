@@ -15,7 +15,7 @@ function keyList(v, max){
   if(!v || v.length > LIST_CHARS) return [];
   var out = [];
   v.split(",").forEach(function(k){
-    var d = KEYIDX[k];
+    var d = KEYIDX[liveKey(k)];
     if(d && out.indexOf(d._k) < 0 && out.length < max) out.push(d._k);
   });
   return out;
@@ -25,6 +25,23 @@ function keyList(v, max){
    duzeltilir. Ekim 2026: 'verialan' (Veri) Veri & Yapay Zeka'ya katildi. */
 var OLD_FIELDS = {verialan: "yapayzeka"};
 
+/* p=2 listenin kendisi. Cok bolumlu listede (?tag=python basliklara ayriliyor)
+   her bolumun sayfasi ayri: p=web.2, birden coksa p=web.2-diller.3. Yalnizca
+   ilki adrese yaziliyordu; bir kayda gidip donunce hepsi birinci sayfadaydi. */
+function readPages(v){
+  pages = {};
+  v.split("-").forEach(function(s){
+    var m = /^(?:([a-z0-9_]+)\.)?(\d{1,6})$/.exec(s);
+    if(!m || +m[2] < 2) return;
+    if(m[1] && !CATBYKEY[m[1].replace(/_l$/, "")]) return;
+    pages[m[1] || pageKey()] = +m[2];
+  });
+}
+function pageParam(){
+  var main = pageKey(), out = pages[main] > 1 ? [String(pages[main])] : [];
+  Object.keys(pages).forEach(function(k){ if(k !== main && pages[k] > 1) out.push(k + "." + pages[k]) });
+  return out.join("-");
+}
 function pageKey(){ return (activeCat && sortBy === "cat" && !q) ? activeCat : "_" }
 /* Sakin gezinme: arama/suzgec yok. Giris ve alan gorunumu sayfalanmiyor. */
 function calmView(){
@@ -37,7 +54,7 @@ function readURL(){
   var p = new URLSearchParams(location.search);
   /* Bozuk yuzde kodlamasi (%E0%A4%A) cozulunce yerine U+FFFD geliyor: kutuda
      "?" gibi gorunmesin, adres de checkURL ile temizleniyor. */
-  q          = (p.get("q") || "").replace(/�/g, "").trim();
+  q          = Search.clip((p.get("q") || "").replace(/�/g, "").trim());
   activeCat  = p.get("cat") || null;
   sortBy     = p.get("sort") || "cat";
   activeTags = (p.get("tag") || "").split(",").filter(Boolean);
@@ -46,7 +63,7 @@ function readURL(){
   single     = p.get("e") || null;
   recent     = p.get("new") === "1";
   activeField = p.get("f") || null;
-  var oldField = OLD_FIELDS.hasOwnProperty(activeField);
+  var oldField = Object.prototype.hasOwnProperty.call(OLD_FIELDS, activeField);
   if(oldField) activeField = OLD_FIELDS[activeField];
   hidePaid   = p.get("free") === "1";
   /* Eski ?tag=ucretsiz baglantilari: ayni sonucu veren anahtara. */
@@ -58,14 +75,14 @@ function readURL(){
   if(activeField && !FIELDBYKEY[activeField]) activeField = null;
   if(activeSrc && !SRCMAP[activeSrc]) activeSrc = null;
   lang       = p.get("lang") || store.get("lang") || "en";
-  if(!T[lang]) lang = "en";
-  if(!T.tr.sorts[sortBy]) sortBy = "cat";
+  if(lang !== "tr") lang = "en";
+  if(Object.keys(T.tr.sorts).indexOf(sortBy) < 0) sortBy = "cat";
+  /* Eski adres ya da ada dayali baglanti: bundan sonrasi bugunku anahtarla. */
+  single = single && byPerma(single) ? byPerma(single)._k : null;
   if(activeCat && !CATS.some(function(c){return c.key === activeCat})) activeCat = null;
   if(activeCat) activeField = CATFIELD[activeCat] || activeField;
   activeTags = activeTags.filter(function(t){ return TAGCOUNT[t] });
-  pages = {};
-  var pg = parseInt(p.get("p"), 10);
-  if(pg > 1) pages[pageKey()] = pg;
+  readPages(p.get("p") || "");
   if(oldField) writeURL(false);
 }
 
@@ -89,8 +106,7 @@ function urlQuery(){
   if(recent) p.set("new", "1");
   if(sortBy !== "cat") p.set("sort", sortBy);
   if(lang !== "en") p.set("lang", lang);
-  var pg = pages[pageKey()];
-  if(pg > 1 && pagedView()) p.set("p", pg);
+  if(pagedView() && pageParam()) p.set("p", pageParam());
   return p.toString();
 }
 
@@ -100,6 +116,13 @@ function urlQuery(){
    kisa bir not ve adres, ekranda gorunenin adresine cevriliyor. Varsayilan
    degerler (p=1, sort=cat, lang=en) ve izleme anahtarlari not gerektirmiyor. */
 var URL_DEFAULT = {p: "1", sort: "cat", lang: "en"};
+/* Kayit anahtari tasiyan parametrelerde eski anahtarin bugunku hali: adresi
+   degismis bir kaydin baglantisi anlasildi, yalnizca duzeltiliyor. */
+function liveParam(k, v){
+  if(k === "e") return (byPerma(v) || {})._k;
+  if(k !== "cmp" && k !== "list") return v;
+  return v.split(",").map(liveKey).filter(function(x, i, all){ return all.indexOf(x) === i }).join(",");
+}
 function checkURL(){
   var have = new URLSearchParams(location.search), want = new URLSearchParams(urlQuery());
   var bad = false, dirty = false;
@@ -107,12 +130,12 @@ function checkURL(){
     var w = want.get(k);
     if(/^(utm_[a-z]+|fbclid|gclid)$/.test(k)){ dirty = true; return }
     if(w === null){
-      /* Bos arama (?q=, ?q=%20) ve sayfasiz gorunumdeki p not gerektirmiyor. */
-      if(URL_DEFAULT[k] === v || (k === "q" && !v.trim()) || (k === "p" && !pagedView()) ||
+      /* Bos deger (?q=, ?tag=, ?sort=) ve sayfasiz gorunumdeki p not gerektirmiyor. */
+      if(URL_DEFAULT[k] === v || !v.trim() || (k === "p" && !pagedView()) ||
          (k === "f" && activeCat && CATFIELD[activeCat] === v)) dirty = true;
       else bad = true;
     } else if(w !== v){
-      if(w === v.trim()) dirty = true; else bad = true;
+      if(w === v.trim() || w === liveParam(k, v)) dirty = true; else bad = true;
     }
   });
   if(!bad && !dirty) return;
@@ -141,7 +164,9 @@ function passes(d, ignoreCat){
   if(savedView && !isSaved(d._k)) return false;
   if(listKeys && listKeys.indexOf(d._k) < 0) return false;
   if(activeSrc && d.src !== activeSrc) return false;
-  if(!ignoreCat && activeCat && d.cat !== activeCat) return false;
+  /* Bir alanin icindeki arama ve suzgec o alanda kaliyor (?cat= gibi); yan sutun
+     da o alani gosteriyor. Butun dizine cikis: wideHTML. */
+  if(!ignoreCat && (activeCat ? d.cat !== activeCat : activeField && CATFIELD[d.cat] !== activeField)) return false;
   for(var i=0;i<activeTags.length;i++){
     if((d.tags||[]).indexOf(activeTags[i]) < 0) return false;
   }

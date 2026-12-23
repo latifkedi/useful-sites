@@ -113,7 +113,7 @@ function tocItem(key){
   }
   return '<li><a class="tt" href="?cat='+esc(key)+'" data-cat="'+esc(key)+'">'+
            '<span class="tn">'+esc(shortCat(key))+'</span><span class="ld"></span><span class="n">'+rows.length+'</span></a>'+
-         (intro ? '<p class="td">'+esc(firstSentence(intro))+'</p>' : '')+
+         (intro ? '<p class="td">'+ticks(esc(firstSentence(intro)))+'</p>' : '')+
          '<p class="ts">'+esc(sec.map(function(d){ return d.name }).join(", "))+'</p></li>';
 }
 
@@ -194,7 +194,7 @@ function homeHTML(L){
       ? '<section class="hsec hp"><h2 class="k">'+esc(L.hStart)+'</h2><ol class="hpicks">'+
         strip.map(function(d){
           return '<li><a href="'+esc(d.url)+'" target="_blank" rel="noopener noreferrer">'+esc(d.name)+'</a>'+
-                 '<p>'+esc(firstSentence(descOf(d)))+'</p></li>';
+                 '<p>'+ticks(esc(firstSentence(descOf(d))))+'</p></li>';
         }).join("")+'</ol></section>'
       : "")+
     '<section class="hsec"><h2 class="k">'+esc(L.fxHead)+'<span>'+esc(L.fxNote(nf, CATS.length))+'</span></h2>'+
@@ -237,12 +237,16 @@ function fieldHTML(fk, L){
 
 
 
+/* Bu cizimde ekrana gelen listeler: adreste kalan baska bir sayfa numarasi
+   (?tag=rust&p=web.9, o bolum yokken) cizimden sonra dusuyor. */
+var drawnPages = {};
 /* Numarali liste. Sira numarasi sayfalar boyunca surer: ikinci sayfanin ilk
    kaydi 21. Baslik yalnizca verildiyse (listeler bolumu, ay, kategori). */
 function listBlock(key, heading, items, L, o){
   var total = Math.max(1, Math.ceil(items.length / PER_PAGE));
   var page  = Math.min(Math.max(pages[key]||1, 1), total);
   pages[key] = page;
+  drawnPages[key] = 1;
   var off = (page-1)*PER_PAGE;
   return '<section id="c-'+key+'">'+
     (heading ? '<h2 class="sh">'+esc(heading)+'<span class="n">'+items.length+'</span></h2>' : '')+
@@ -280,9 +284,22 @@ function qHelpHTML(L, n){
     return CATBYKEY[s.key] ? '<a href="?cat='+esc(s.key)+'" data-cat="'+esc(s.key)+'" data-noq="1">'+
                              esc(L.scCat)+': '+esc(catName(s.key))+'</a>' : "";
   }).filter(Boolean);
+  links.unshift(wideHTML(L, n));
+  links = links.filter(Boolean);
   if(links.length) out += '<p class="qhelp">'+links.join("")+'</p>';
   if(n < 3){ out += '<p class="qhelp" id="qsug"></p>'; askSuggest(q, n) }
   return out;
+}
+/* Alan ya da baslik icindeki aramadan butun dizine: sorgu ve suzgecler kaliyor.
+   Orada daha cok sonuc yoksa baglanti da yok. */
+function wideHTML(L, n){
+  if(!activeCat && !activeField) return "";
+  var c = activeCat, f = activeField, p = qParsed();
+  activeCat = activeField = null;
+  var all = data.filter(function(d){ return passes(d, false) && Search.match(d, p) }).length;
+  var href = "?" + urlQuery();
+  activeCat = c; activeField = f;
+  return all > n ? '<a href="'+esc(href)+'" data-wide="1">'+esc(L.wide(all))+'</a>' : "";
 }
 /* Oneri pahali (sozlukte en yakin kelime + bir tarama daha); her tus
    vurusunda degil, yazmaya 200 ms ara verilince hesaplaniyor ve cizimin
@@ -320,9 +337,22 @@ function quickHTML(L, on){
     if(on) return '<button class="chip on qf" type="button" '+at+' aria-label="'+esc(L.remove(lbl))+'">'+
                   esc(lbl)+'<span class="x" aria-hidden="true">✕</span></button>';
     var c = shown.filter(function(d){ return (d.tags||[]).indexOf(t) >= 0 }).length;
-    return c ? '<button class="chip qf" type="button" '+at+' aria-pressed="false">'+esc(lbl)+
+    return c ? '<button class="chip qf" type="button" '+at+' data-c="'+c+'" aria-pressed="false">'+esc(lbl)+
                ' <span class="c">'+fmtN(c)+'</span></button>' : "";
   }).join("");
+}
+
+/* Genis ekranda sayi ve siralama ciplerle ayni satirda kalsin: sigmayinca en
+   az sonuclu oneri gizleniyor (Suz panelinde hepsi var). Telefonda serit zaten
+   yana kayiyor, orada hicbiri gizlenmez. */
+function fitRow(){
+  var sp = document.querySelector(".tb .sp"); if(!sp) return;
+  var chips = [].slice.call(document.querySelectorAll(".tb .qf[data-c]"));
+  chips.forEach(function(b){ b.hidden = false });
+  if(matchMedia("(max-width:720px)").matches) return;
+  chips.sort(function(a, b){ return a.dataset.c - b.dataset.c });
+  function mid(n){ var r = n.getBoundingClientRect(); return r.top + r.height / 2 }
+  while(chips.length && mid(sp) - mid($("#filtb")) > 4) chips.shift().hidden = true;
 }
 
 function tbHTML(L, n, total){
@@ -487,7 +517,10 @@ var chromeLang = null;
 function listPageHTML(L, shown){
   var h = q ? L.results(q, shown.length)
             : listKeys ? L.shared : savedView ? L.saved
+            : activeField ? FIELDBYKEY[activeField][lang]
             : (onlyPicks && !activeTags.length && !activeSrc ? L.hStart : L.all);
+  var total = !activeField ? data.length
+    : FIELDBYKEY[activeField].cats.reduce(function(s, k){ return s + (BYCAT[k] ? BYCAT[k].length : 0) }, 0);
   var body, lead = "";
   if(listKeys){
     lead = '<p class="lede">'+esc(listKeys.length ? L.sharedLead : L.sharedBad)+'</p>'+
@@ -497,6 +530,8 @@ function listPageHTML(L, shown){
     lead = savedCount()
       ? '<p class="shelfx"><button class="btn" type="button" data-share="1">'+esc(L.share)+'</button></p>'
       : '<p class="lede">'+esc(L.savedEmpty)+'</p>';
+    if(savedGone().length) lead += '<p class="lede gone">'+esc(L.savedGone+savedGone().join(", "))+
+      ' <button class="btn" type="button" data-dropgone="1">'+esc(L.savedDrop)+'</button></p>';
   }
   var bare = !q && !activeTags.length && !activeSrc && !hidePaid && !onlyPicks;
   if(!shown.length) body = (savedView || listKeys) && bare ? "" : emptyHTML(L);
@@ -508,8 +543,8 @@ function listPageHTML(L, shown){
   } else {
     body = listBlock("_", null, sorted(shown), L, {year: sortBy === "new", path: true});
   }
-  return '<div class="catpage">'+crumbHTML(L)+'<h1 class="ph">'+esc(h)+'</h1>'+lead+
-    tbHTML(L, shown.length, data.length)+qHelpHTML(L, shown.length)+body+'</div>';
+  return '<div class="catpage">'+crumbHTML(L, activeField)+'<h1 class="ph">'+esc(h)+'</h1>'+lead+
+    tbHTML(L, shown.length, total)+qHelpHTML(L, shown.length)+body+'</div>';
 }
 
 /* Tek kayit: yol izi, kaydin kendisi buyuk (ad h1), benzerleri, geri donus. */
@@ -542,8 +577,10 @@ function singleHTML(L, d){
   '</div>';
 }
 
-/* Karsilastirma (?cmp=a,b,c): dizinin kendi alanlari yan yana. Ilk sutun
-   (satir adlari) telefonda yapisik, kayit sutunlari yatay kaydirmada yerine oturuyor. */
+/* Karsilastirma (?cmp=a,b,c): dizinin kendi alanlari yan yana. Telefonda satir
+   adi kendi satirinda, hucrelerin ustunde ve yapisik; iki kayit yan yana sigiyor,
+   ucuncusu yana kaydirinca yerine oturuyor. CSS orada tr'yi grid yaptigi icin
+   tablo rolleri acikca yazili. */
 var PRICE = ["ücretsiz", "freemium", "ücretli"];
 function cmpHTML(L){
   var rows = cmpKeys.map(function(k){ return KEYIDX[k] });
@@ -554,28 +591,31 @@ function cmpHTML(L){
     return out.filter(function(x, i){ return out.indexOf(x) === i }).join("<br>") || none;
   }
   var line = [
-    [R.what, function(d){ return esc(firstSentence(descOf(d))) }],
+    [R.what, function(d){ return ticks(esc(firstSentence(descOf(d)))) }],
     [R.price, function(d){
       var p = (d.tags||[]).filter(function(t){ return PRICE.indexOf(t) >= 0 });
       return p.length ? esc(tagLabel(p[0])) : none }],
     [R.src, function(d){ return esc(srcLabel(d)) }],
-    [R.ver, function(d){ return esc(d.ver ? fmtDay(d.ver) : L.unchecked) }],
+    [R.ver, function(d){ return esc(checkText(d)) }],
     [R.repo, function(d){ return d.hs ? esc(L.repo[d.hs]) : none }],
     [R.tags, function(d){
       return esc((d.tags||[]).filter(function(t){ return PRICE.indexOf(t) < 0 }).map(tagLabel).join(", ")) || none }],
     [R.vs, vsCell]
   ];
+  /* Hicbir kayitta bilgisi olmayan satir cizilmiyor. */
+  line = line.map(function(r){ return [r[0], rows.map(r[1])] }).filter(function(r){
+    return r[1].some(function(c){ return c !== none }) });
   return '<div class="cmppage">'+crumbHTML(L)+'<h1 class="ph">'+esc(L.cmpHead)+'</h1>'+
     (rows.length < 2 ? '<p class="lede">'+esc(L.cmpOne)+'</p>' : '')+
-    '<div class="cmpwrap" role="region" aria-labelledby="cmpcap" tabindex="0"><table class="cmp">'+
+    '<div class="cmpwrap" role="region" aria-labelledby="cmpcap" tabindex="0"><table class="cmp n'+rows.length+'" role="table">'+
     '<caption id="cmpcap" class="vh">'+esc(L.cmpHead)+'</caption>'+
-    '<thead><tr><td></td>'+rows.map(function(d){
-      return '<th scope="col"><a href="?e='+encodeURIComponent(d._k)+'" data-perma="'+esc(d._k)+'">'+esc(d.name)+'</a>'+
+    '<thead role="rowgroup"><tr role="row"><td></td>'+rows.map(function(d){
+      return '<th scope="col" role="columnheader"><a href="?e='+encodeURIComponent(d._k)+'" data-perma="'+esc(d._k)+'">'+esc(d.name)+'</a>'+
              '<span class="host">'+esc(d._h)+'</span>'+
              '<button class="lnk" type="button" data-cmpoff="'+esc(d._k)+'" aria-label="'+esc(L.cmpOff(d.name))+'">✕</button></th>';
-    }).join("")+'</tr></thead><tbody>'+
+    }).join("")+'</tr></thead><tbody role="rowgroup">'+
     line.map(function(r){
-      return '<tr><th scope="row">'+esc(r[0])+'</th>'+rows.map(function(d){ return '<td>'+r[1](d)+'</td>' }).join("")+'</tr>';
+      return '<tr role="row"><th scope="row" role="rowheader">'+esc(r[0])+'</th>'+r[1].map(function(c){ return '<td role="cell">'+c+'</td>' }).join("")+'</tr>';
     }).join("")+'</tbody></table></div></div>';
 }
 
@@ -616,7 +656,10 @@ function renderView(){
        yeniden yazmak belirme animasyonunu ikinci kez oynatirdi. */
     var pre = document.querySelector("#list [data-pre]");
     if(pre && lang === "en"){ pre.removeAttribute("data-pre"); return; }
-    $("#list").innerHTML = homeHTML(L); return;
+    $("#list").innerHTML = homeHTML(L);
+    /* Turkcede hazir giris yerine yenisi geliyor: icerik zaten ekranda, bir daha belirmesin. */
+    if(pre) $("#list").firstChild.classList.add("still");
+    return;
   }
   if(browsing && !activeCat){
     $("#list").innerHTML = fieldHTML(activeField, L);
@@ -625,13 +668,16 @@ function renderView(){
   }
 
   var shown = data.filter(keep);
+  drawnPages = {};
   $("#list").innerHTML = activeCat ? catPageHTML(L, shown) : listPageHTML(L, shown);
-  setTitle(L, q ? "“" + q + "”" + (activeCat ? " · " + shortCat(activeCat) : "")
-            : activeCat ? shortCat(activeCat)
+  Object.keys(pages).forEach(function(k){ if(!drawnPages[k]) delete pages[k] });
+  var here = activeCat ? shortCat(activeCat) : activeField ? FIELDBYKEY[activeField][lang] : "";
+  setTitle(L, q ? "“" + q + "”" + (here ? " · " + here : "")
+            : here ? here
             : listKeys ? L.shared : savedView ? L.saved
             : onlyPicks && !activeTags.length && !activeSrc ? L.hStart : L.all);
   $("#skipr").hidden = !$("#list .rec");
-  announce(q ? L.results(q, shown.length) : L.count(shown.length, data.length));
+  resultText = q ? L.results(q, shown.length) : L.count(shown.length, data.length);
 }
 /* Arama ve suzgec sonucu ekranda gorunuyor; ekran okuyucuya ise kimse
    soylemiyordu. Canli bolge yalnizca ilk cizimden sonra, sonuc sayisi
@@ -644,13 +690,64 @@ function announce(text){
 }
 /* Sekme basligi gorunumu soyluyor: "Squoosh — Useful Sites", "“regex” — Useful Sites". */
 function setTitle(L, s){ document.title = s ? s + " — " + L.title : L.title }
-function render(){ renderView(); syncFilt(); }
+
+/* ------------------------------------------------------------ odak ve duyuru
+   Her cizim #list ve #nav'i bastan yaziyor; tiklanan denetim yok olunca odak
+   BODY'ye dusuyor, klavye ve ekran okuyucu sayfanin basina donuyordu. Tek
+   kural: ayni gorunumde odak ayni denetime geri verilir; gorunum degistiyse
+   odak icerige gecer ve yeni baslik okunur. Yazarken (#q) odaga dokunulmaz. */
+var resultText = "", viewWas = null;
+function viewKey(){
+  return single ? "e:" + single : recent ? "new" : cmpKeys.length ? "cmp"
+    : activeCat ? "cat:" + activeCat : calmView() ? (activeField ? "f:" + activeField : "home")
+    : savedView ? "saved" : listKeys ? "shared" : "list";
+}
+var FOCUS_AT = ["pg","save","cmp","cmpoff","tag","src","free","pick","clrf","q","qf","cat","field","perma","rel","vs","wide",
+                "home","all","recent","go","share","saveall","near","olang","suggest","rand"];
+/* Cizimden once: odaktaki ogenin yeniden bulunabilecegi seciciler, dardan
+   genise (ayni kaydin ayni dugmesi, yoksa sayfadaki ilk benzeri). */
+function focusSel(el){
+  var box = el && el.closest && el.closest("#list,#nav,#tray");
+  if(!box || el === box) return null;
+  if(el.id) return ["#" + el.id];
+  var at = FOCUS_AT.filter(function(a){ return el.hasAttribute("data-" + a) })[0];
+  if(!at) return [];
+  var quote = function(v){ return '"' + String(v).replace(/["\\]/g, "\\$&") + '"' };
+  var own = "[data-" + at + "=" + quote(el.getAttribute("data-" + at)) + "]", rec = el.closest(".rec");
+  return (rec ? ["#list .rec[data-k=" + quote(rec.dataset.k) + "] " + own] : []).concat("#" + box.id + " " + own);
+}
+function focusTo(sels, show){
+  for(var i=0;i<sels.length;i++){
+    var n = document.querySelector(sels[i]);
+    if(n && n.getClientRects().length){ n.focus({preventScroll: !show}); if(document.activeElement === n) return }
+  }
+}
+function render(){
+  var el = document.activeElement, back = focusSel(el), key = false;
+  try{ key = !!back && el.matches(":focus-visible") }catch(e){}
+  resultText = "";
+  renderView(); fitRow(); syncFilt();
+  var was = viewWas;
+  viewWas = viewKey();
+  if(!liveReady) return;
+  if(was !== viewWas && el !== $("#q")){
+    focusTo(["#list"]);
+    var h = document.querySelector("#list h1") || $("#hero");
+    say([h ? h.textContent.trim() : "", q ? "" : resultText].filter(Boolean).join(". "));
+    return;
+  }
+  if(back) focusTo(back.concat("#filtb", "#list"), key);
+  if(resultText) announce(resultText);
+}
 
 function update(push){ writeURL(push); render(); }
 function resetView(){
   q = ""; activeTags = []; activeCat = null; activeField = null; onlyPicks = false; activeSrc = null;
   single = null; recent = false; hidePaid = false; savedView = false; listKeys = null; cmpKeys = []; pages = {};
 }
+/* Bir alanin sayfasi her zaman icindekiler gorunumu: "Tum baglantilar"dan
+   kalan A-Z siralamasi onu butun dizinin listesine ceviriyordu. */
+function openField(k){ resetView(); sortBy = "cat"; activeField = k; update(true); scrollTop() }
 function clearAll(){ resetView(); update(true) }
 /* Logo ve yol izinin "Fihrist" halkasi: her seyi birakip girise don. */
 function goHome(){

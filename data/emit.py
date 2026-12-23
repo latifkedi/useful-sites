@@ -41,6 +41,12 @@ def esc(s):
             .replace('>', '&gt;').replace('"', '&quot;'))
 
 
+def ld_json(v):
+    """A value for a <script type="application/ld+json"> block: a name with
+    "</script>" in it must not end the block."""
+    return json.dumps(v, ensure_ascii=False).replace('</', '<\\/')
+
+
 def _iso(ts):
     return datetime.datetime.fromtimestamp(ts, datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
 
@@ -60,7 +66,7 @@ HEAD = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>{title}</title>
 <meta name="description" content="{desc}">
@@ -82,6 +88,7 @@ HEAD = """<!doctype html>
 <link rel="alternate" hreflang="en" href="{alt_en}">
 <link rel="alternate" hreflang="x-default" href="{alt_x}">
 <script type="application/ld+json">{jsonld}</script>
+<script src="{tema}"></script>
 <link rel="stylesheet" href="{css}">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'><path d='M43 12A22 22 0 1 0 51 30' fill='none' stroke='%23b0301a' stroke-width='6' stroke-linecap='round'/></svg>">
 </head>
@@ -116,6 +123,13 @@ def _css_href(out_dir, L, sub=False):
     """sub: the page sits one folder below its language's root (k/yol/, k/en/tag/)."""
     h = hashlib.sha1(io.open(os.path.join(out_dir, 'style.css'), 'rb').read()).hexdigest()[:8]
     return ('../../' if L['dir'] else '../') + ('../' if sub else '') + 'style.css?v=' + h
+
+
+def _assets(out_dir, L, sub=False):
+    """The stylesheet and tema.js (the theme chosen in the app), for HEAD."""
+    css = _css_href(out_dir, L, sub)
+    h = hashlib.sha1(io.open(os.path.join(out_dir, 'tema.js'), 'rb').read()).hexdigest()[:8]
+    return {'css': css, 'tema': css.split('style.css')[0] + 'tema.js?v=' + h}
 
 
 def _og(out_dir, name):
@@ -165,19 +179,19 @@ def _jsonld(title, canon, rows, L, ids, light=False):
             # A tag page: the record is described on its heading page, so the
             # list names it and points at its anchor here, no more.
             ogeler.append('{"@type":"ListItem","position":%d,"url":%s,"name":%s}'
-                          % (i, json.dumps(canon + '#' + a), json.dumps(d['name'], ensure_ascii=False)))
+                          % (i, ld_json(canon + '#' + a), ld_json(d['name'])))
             continue
         ogeler.append(
             '{"@type":"ListItem","position":%d,"url":%s,"name":%s,'
             '"item":{"@type":"WebSite","name":%s,"url":%s}}'
-            % (i, json.dumps(canon + '#' + a), json.dumps(d['name'], ensure_ascii=False),
-               json.dumps(d['name'], ensure_ascii=False), json.dumps(d['url'], ensure_ascii=False)))
+            % (i, ld_json(canon + '#' + a), ld_json(d['name']),
+               ld_json(d['name']), ld_json(d['url'])))
     return ('{"@context":"https://schema.org","@type":"ItemList",'
             '"name":%s,"url":%s,"inLanguage":"%s","numberOfItems":%d,'
             '"itemListOrder":"https://schema.org/ItemListOrderAscending",'
             '"itemListElement":[%s]}'
-            % (json.dumps(title, ensure_ascii=False),
-               json.dumps(canon, ensure_ascii=False), L['code'],
+            % (ld_json(title),
+               ld_json(canon), L['code'],
                len(rows), ','.join(ogeler)))
 
 
@@ -281,7 +295,7 @@ LANGS = {
         'tag_foot': ('Bu sayfa dizinin {t} etiketli kayıtlarının metin hâli. Süzgeçleri birleştirmek '
                      've aramak için <a href="{s}/?tag={q}&amp;lang=tr">dizine dön</a>.'),
         # Records' trust line: the same words app.js T.tr uses on its cards.
-        'checked': 'doğrulandı', 'unchecked': 'Henüz taranmadı', 'dead': 'Ölü',
+        'checked': 'doğrulandı', 'blocked': 'Bot engeli, son deneme %s', 'unchecked': 'Henüz taranmadı', 'dead': 'Ölü',
         'dead_tip': 'Son iki taramada yanıt vermedi — arşivden bak',
         'repo': {'arşiv': 'Depo arşivlenmiş', 'bayat': 'Depo durgun', 'yok': 'Depo silinmiş'},
         'archived': 'Arşivlenmiş', 'arch': 'arşiv',
@@ -314,7 +328,7 @@ LANGS = {
                       'neighbours are on the heading page.'),
         'tag_foot': ('The plain-text edition of the entries tagged {t}. To combine filters and search, '
                      '<a href="{s}/?tag={q}">go to the directory</a>.'),
-        'checked': 'checked', 'unchecked': 'Not scanned yet', 'dead': 'Dead',
+        'checked': 'checked', 'blocked': 'Bot-blocked, last try %s', 'unchecked': 'Not scanned yet', 'dead': 'Dead',
         'dead_tip': 'No response on the last two scans — try the archive',
         'repo': {'arşiv': 'Repo archived', 'bayat': 'Repo dormant', 'yok': 'Repo deleted'},
         'archived': 'Archived', 'arch': 'archive',
@@ -369,7 +383,9 @@ def trust(d, L, full=True):
                    % ('warn' if d['hs'] == 'bayat' else 'stop', esc(L['repo'][d['hs']])))
     elif 'arşivlenmiş' in d.get('tags', ()):
         out.append('<span class="badge repo stop">%s</span>' % esc(L['archived']))
-    if d.get('ver'):
+    if d.get('ver') and d.get('verw'):   # app.js checkText(): a try, not a check
+        out.append('<span class="badge chk">%s</span>' % esc(L['blocked'] % d['ver']))
+    elif d.get('ver'):
         out.append('<span class="age">%s %s</span>' % (esc(L['checked']), esc(d['ver'])))
     else:
         out.append('<span class="badge chk">%s</span>' % esc(L['unchecked']))
@@ -455,7 +471,7 @@ def write_all(core, cats, intros, taglbl, out_dir, en_desc, scanned=None, real=N
                         other_lang='%s/k/%s%s.html' % (SITE, '' if L['li'] else 'en/', esc(k)),
                         other_word=esc(L['other_word']),
                         hub=_home(L), hub_name=esc(L['hub_name']),
-                        intro=_intro_links(intro, core, yer), css=_css_href(out_dir, L),
+                        intro=_intro_links(intro, core, yer), **_assets(out_dir, L),
                         count=len(rows), word_links=esc(L['links']),
                         feed_title=esc('%s — %s' % (label[k], L['name'])),
                         feed_url='%s/feed/%s%s.xml' % (SITE, L['dir'], k),
@@ -564,7 +580,7 @@ def _sub_page(L, out_dir, path_tr, path_en, **kw):
     """The fields every page one folder below k/ or k/en/ shares."""
     tr, en = '%s/k/%s' % (SITE, path_tr), '%s/k/en/%s' % (SITE, path_en)
     base = dict(lang=L['code'], site_name=esc(L['name']), site=SITE,
-                canon=en if L['li'] else tr, css=_css_href(out_dir, L, sub=True),
+                canon=en if L['li'] else tr, **_assets(out_dir, L, sub=True),
                 home=SITE + ('/?lang=en' if L['li'] else '/?lang=tr'),
                 app_link=esc(L['app_link']),
                 other_lang=tr if L['li'] else en, other_word=esc(L['other_word']),
@@ -670,8 +686,8 @@ def _paths(core, cats, en_desc, out_dir):
                 pairs.append(('%s/k/%s' % (SITE, path_tr), '%s/k/en/%s' % (SITE, path_en), newest(rows)))
         kw = _sub_page(L, out_dir, 'yol/index.html', 'path/index.html')
         ogeler = ','.join('{"@type":"ListItem","position":%d,"url":%s,"name":%s}'
-                          % (n, json.dumps('%s/k/%s%s/%s.html' % (SITE, L['dir'], L['pdir'], p[slug])),
-                             json.dumps(p[L['code']], ensure_ascii=False))
+                          % (n, ld_json('%s/k/%s%s/%s.html' % (SITE, L['dir'], L['pdir'], p[slug])),
+                             ld_json(p[L['code']]))
                           for n, p in enumerate(PATHS, 1))
         _write(out_dir, L, L['pdir'], 'index.html', HUB.replace(
             '<main class="fieldpage">',
@@ -684,7 +700,7 @@ def _paths(core, cats, en_desc, out_dir):
             jsonld=('{"@context":"https://schema.org","@type":"CollectionPage","name":%s,"url":%s,'
                     '"inLanguage":"%s","mainEntity":{"@type":"ItemList","numberOfItems":%d,'
                     '"itemListElement":[%s]}}'
-                    % (json.dumps(L['paths_head'], ensure_ascii=False), json.dumps(kw['canon']),
+                    % (ld_json(L['paths_head']), ld_json(kw['canon']),
                        L['code'], len(PATHS), ogeler)),
             **kw))
         _prune(out_dir, L, L['pdir'], {p[slug] + '.html' for p in PATHS} | {'index.html'})
@@ -839,13 +855,13 @@ def _credits(core, out_dir):
             home=home, app=home, app_link=esc(L['app_link']),
             other_lang=alt_en if lang == 'tr' else alt_tr, other_word=esc(L['other_word']),
             hub=_home(L), hub_name=esc(L['hub_name']),
-            intro=T['intro'], css=_css_href(out_dir, L),
+            intro=T['intro'], **_assets(out_dir, L),
             count=len([1 for k in order if count.get(k)]),
             word_links=esc('kaynak' if lang == 'tr' else 'sources'),
             feed_title=esc(L['feed_name']), feed_url='%s/%s' % (SITE, L['feed']),
             alt_tr=alt_tr, alt_en=alt_en, alt_x=alt_en, also='', og_image=SITE + '/og.png',
-            jsonld=json.dumps({'@context': 'https://schema.org', '@type': 'AboutPage',
-                               'name': T['title'], 'url': canon}, ensure_ascii=False),
+            jsonld=ld_json({'@context': 'https://schema.org', '@type': 'AboutPage',
+                               'name': T['title'], 'url': canon}),
             items='\n'.join(rows)
             + '\n<article class="rec"><span class="no"></span><div class="rb"><div class="nm">'
               '<span class="name">%s</span></div><p class="desc">%s</p></div></article>'
@@ -930,7 +946,7 @@ def _hubs(core, cats, intros, out_dir, tags, taglbl):
     io.open(os.path.join(out_dir, 'k', 'index.html'), 'w', encoding='utf-8', newline='\n').write(HUB.format(
         lang=L['code'], site_name=esc(L['name']), title=esc(L['name']), h1=esc(L['name']),
         desc=esc(L['hub_desc']), intro=esc(L['hub_desc']),
-        canon=canon, site=SITE, css=_css_href(out_dir, L),
+        canon=canon, site=SITE, **_assets(out_dir, L),
         home=SITE + '/?lang=tr', app=SITE + '/?lang=tr', app_link=esc(L['app_link']),
         other_lang=SITE + '/', other_word=esc(L['other_word']),
         feed_title=esc(L['feed_name']), feed_url='%s/%s' % (SITE, L['feed']),
@@ -952,14 +968,14 @@ def _hub_jsonld(L, canon, order, label, say):
             continue
         i += 1
         ogeler.append('{"@type":"ListItem","position":%d,"url":%s,"name":%s}'
-                      % (i, json.dumps('%s/k/%s%s.html' % (SITE, L['dir'], k)),
-                         json.dumps(label[k], ensure_ascii=False)))
+                      % (i, ld_json('%s/k/%s%s.html' % (SITE, L['dir'], k)),
+                         ld_json(label[k])))
     return ('{"@context":"https://schema.org","@type":"CollectionPage",'
             '"name":%s,"url":%s,"inLanguage":"%s",'
             '"mainEntity":{"@type":"ItemList","numberOfItems":%d,'
             '"itemListElement":[%s]}}'
-            % (json.dumps(L['name'], ensure_ascii=False),
-               json.dumps(canon), L['code'], i, ','.join(ogeler)))
+            % (ld_json(L['name']),
+               ld_json(canon), L['code'], i, ','.join(ogeler)))
 
 
 def _sitemap(pairs, out_dir):
@@ -1148,6 +1164,9 @@ HOME_TX = {
     'wAlts': 'All alternatives pages',
     'altOf': '%s alternatives',
 }
+# app.js T.tr.hero.
+HERO_TR = ('Elle derlenmiş <em>%s</em> bağlantı. Her biri benzerlerinden nerede '
+           'ayrıldığını söylüyor.')
 # app.js QF_HOME: the filters the "I need a tool" way starts from.
 HOME_QF = ['ücretsiz', 'açık-kaynak', 'tarayıcı-içi', 'self-hosted', 'hesap-gerekmez']
 # app.js T.en.tryQs: example queries under the hero, each one runs a search.
@@ -1257,7 +1276,7 @@ def home_html(core, cats, groups, en, labels=None, routes=None):
         picks = ('<section class="hsec hp"><h2 class="k">%s</h2><ol class="hpicks">%s</ol></section>'
                  % (esc(HOME_TX['hStart']), ''.join(
                      '<li><a href="%s" target="_blank" rel="noopener noreferrer">%s</a>'
-                     '<p>%s</p></li>' % (esc(d['url']), esc(d['name']), esc(_first(e)))
+                     '<p>%s</p></li>' % (esc(d['url']), esc(d['name']), _code(esc(_first(e))))
                      for d, e in strip)))
     return ('<div class="home" data-pre="1">'
             '<p class="proof">%s</p><p class="tryq"><span>%s</span>%s</p>%s%s'
@@ -1278,8 +1297,11 @@ def write_home(core, cats, groups, out_dir, en, labels=None, routes=None):
                  src, count=1, flags=re.S)
     # Giris cumlesi baslikta duruyor, <main>'de degil: arama kutusu onunla
     # icerik arasina girebilsin diye. Sayi her derlemede veriden yaziliyor.
-    out = re.sub(r'(<h1 class="hero" id="hero">)(.*?)(</h1>)',
-                 lambda m: m.group(1) + HOME_TX['hero'] % '{:,}'.format(len(core)) + m.group(3),
+    # Turkcesi data-trh'de bekliyor (boot.js).
+    out = re.sub(r'<h1 class="hero" id="hero"[^>]*>.*?</h1>',
+                 lambda m: '<h1 class="hero" id="hero" data-trh="%s">%s</h1>' % (
+                     esc(HERO_TR % '{:,}'.format(len(core)).replace(',', '.')),
+                     HOME_TX['hero'] % '{:,}'.format(len(core))),
                  out, count=1, flags=re.S)
     if out != src:
         io.open(path, 'w', encoding='utf-8', newline='').write(out)

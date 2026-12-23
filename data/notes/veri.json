@@ -108,8 +108,8 @@
       "akademik",
       "ücretsiz"
     ],
-    "tr": "2012–2016 arasının en çok atıf alan derin öğrenme makalelerini derleyen liste; artık güncellenmiyor. Papers with Code gibi güncel izleyicilerden farkı atıf sayısına göre seçilmiş sabit bir çekirdek sunması: alanın temellerine tarihsel bir giriş.",
-    "en": "A list compiling the most-cited deep-learning papers of 2012–2016; it is no longer maintained. Unlike live trackers such as Papers with Code, it offers a fixed core chosen by citation count — a historical entry point to the field’s foundations.",
+    "tr": "2012–2016 arasının en çok atıf alan derin öğrenme makalelerini derleyen liste; artık güncellenmiyor. Hugging Face Trending Papers gibi güncel izleyicilerden farkı atıf sayısına göre seçilmiş sabit bir çekirdek sunması: alanın temellerine tarihsel bir giriş.",
+    "en": "A list compiling the most-cited deep-learning papers of 2012–2016; it is no longer maintained. Unlike live trackers such as Hugging Face Trending Papers, it offers a fixed core chosen by citation count — a historical entry point to the field’s foundations.",
     "src": "awesomelist"
   },
   {
@@ -706,16 +706,16 @@
     "added": 1791450000
   },
   {
-    "url": "https://www.opendatasoft.com",
-    "name": "Opendatasoft",
+    "url": "https://hub.huwise.com/",
+    "name": "Huwise Data Hub (Opendatasoft)",
     "tags": [
       "veri-bilimi",
       "referans",
-      "freemium",
+      "ücretsiz",
       "veri-seti"
     ],
-    "tr": "Kurumların ve belediyelerin veri portalı kurduğu platform; portallar arası aranabilir veri kümeleri sunuyor. Tek tek portalları gezmek yerine bu platformu kullanan portalların verisinde birlikte arama yapabiliyorsun.",
-    "en": "A platform institutions and cities use to run data portals, with datasets searchable across portals. Rather than visiting portals one by one, you can search the data of every portal built on it together.",
+    "tr": "Huwise’ın (eski adıyla Opendatasoft) seçip bakımını yaptığı yaklaşık 450 açık veri kümesi: coğrafya, idare, ekonomi, çevre; ağırlık Fransa ve Avrupa’da. Kaggle’dan farkı yarışma verisi değil resmî referans verisi sunması; her küme tarayıcıda süzülebiliyor ve API’yle sorgulanabiliyor.",
+    "en": "About 450 open datasets picked and maintained by Huwise (formerly Opendatasoft): geography, administration, economy, environment, mostly France and Europe. Unlike Kaggle it offers official reference data rather than competition data; each set can be filtered in the browser and queried through an API.",
     "src": "dsbest"
   },
   {
@@ -732,15 +732,15 @@
     "src": "kedi"
   },
   {
-    "url": "https://paperswithcode.com/",
-    "name": "Papers with Code",
+    "url": "https://huggingface.co/papers/trending",
+    "name": "Hugging Face Trending Papers",
     "tags": [
       "veri-bilimi",
       "akademik",
       "ücretsiz"
     ],
-    "tr": "Makine öğrenmesi makalelerini uygulama koduyla ve karşılaştırma tablolarıyla eşleştiren site. Salt makaleden farkı sonucun kodunu ve en iyi yöntem sıralamasını yanına koyması.",
-    "en": "A site pairing machine-learning papers with their implementation code and benchmark tables. Unlike a paper alone it puts the result’s code and the leaderboard beside it.",
+    "tr": "İlgi gören makine öğrenmesi makalelerini günlük, haftalık ve aylık sıralayan akış; her makalenin yanında GitHub deposu, arXiv sayfası ve kısa özeti duruyor. arXiv listelerinden farkı topluluğun oyunu ve kodun olup olmadığını göstermesi. Papers with Code’un adresi buraya yönleniyor ama onun karşılaştırma tabloları burada yok.",
+    "en": "A feed ranking the machine-learning papers getting attention by day, week and month, each with its GitHub repository, arXiv page and a short summary. Unlike arXiv listings it shows the community’s votes and whether there is code. Papers with Code now leads here, but its benchmark tables are not part of it.",
     "src": "kedi"
   },
   {
@@ -1048,7 +1048,8 @@
     "tr": "Windows, macOS ve Linux’ta çalışan açık kaynak masaüstü coğrafi bilgi sistemi; shapefile, GeoPackage, PostGIS ve raster katmanlarını okuyup analiz ediyor, eklentilerle genişliyor. ArcGIS’ten farkı lisans ücreti olmaması; buna karşın kurumsal destek topluluk ve ticari ortaklardan geliyor.",
     "en": "An open-source desktop GIS for Windows, macOS and Linux; it reads and analyses shapefile, GeoPackage, PostGIS and raster layers and extends through plugins. Unlike ArcGIS there is no licence fee; in exchange support comes from the community and commercial partners.",
     "src": "bosluk",
-    "added": 1792281600
+    "added": 1792281600,
+    "repo": "qgis/QGIS"
   },
   {
     "url": "https://overpass-turbo.eu/",

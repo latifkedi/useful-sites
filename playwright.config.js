@@ -1,7 +1,8 @@
 // Browser tests: npm run e2e (after npm ci and npx playwright install chromium).
 //
-// They run against the committed files, served as-is by Python's static
-// server -- the same files GitHub Pages serves -- at desktop and phone size.
+// They run against the committed files, served as-is by e2e/serve.py (Python's
+// static server with a longer connection queue) -- the same files GitHub Pages
+// serves -- at desktop and phone size.
 // What they guard is written down in e2e/README.md.
 const { defineConfig } = require("@playwright/test");
 
@@ -25,7 +26,7 @@ module.exports = defineConfig({
     serviceWorkers: "block",
   },
   webServer: {
-    command: "python -m http.server " + PORT + " --bind 127.0.0.1",
+    command: "python e2e/serve.py " + PORT,
     url: "http://127.0.0.1:" + PORT + "/",
     reuseExistingServer: !process.env.CI,
   },

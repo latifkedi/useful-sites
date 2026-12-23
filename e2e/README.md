@@ -8,9 +8,13 @@ npm run e2e
 
 These are the only npm dependencies in the repository; the site itself has
 none. The tests run against the committed files, served as-is by
-`python -m http.server`, at two sizes:
+`e2e/serve.py`, at two sizes:
 - `desktop`: 1440×900
 - `phone`: 375×812, with mobile emulation and touch
+
+`serve.py` is Python's own static server with a queue of 128 waiting connections
+instead of five: with the short queue a busy machine refused connections and
+tests failed at random (`ERR_CONNECTION_REFUSED`).
 
 CI runs them on every push to main and on every pull request.
 

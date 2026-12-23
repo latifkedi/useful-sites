@@ -206,7 +206,8 @@
     ],
     "tr": "Google’ın geliştirdiği, Flutter’ın altındaki istemci odaklı dil. JavaScript’ten farkı sağlam tip sistemi ve null güvenliği; hem yerel makine koduna hem JavaScript’e derlenebiliyor.",
     "en": "Google’s client-oriented language, the one beneath Flutter. Unlike JavaScript it has a sound type system with null safety, and compiles both to native machine code and to JavaScript.",
-    "src": "awesomeproj"
+    "src": "awesomeproj",
+    "repo": "dart-lang/sdk"
   },
   {
     "url": "https://elixir-lang.org/",
@@ -285,7 +286,7 @@
     "added": 1770704659
   },
   {
-    "url": "https://golang.org/",
+    "url": "https://go.dev/",
     "name": "Go",
     "tags": [
       "go",
@@ -611,7 +612,8 @@
     "tr": "Python uygulamasını yorumlayıcısıyla tek bir çalıştırılabilir dosyaya paketleyen araç (Windows, macOS, Linux). py2exe gibi tek platformlu araçlardan farkı üç sistemi de desteklemesi.",
     "en": "Bundles a Python application with its interpreter into a single executable for Windows, macOS and Linux. Unlike single-platform tools such as py2exe it covers all three.",
     "src": "pycrumbs",
-    "added": 1791536400
+    "added": 1791536400,
+    "repo": "pyinstaller/pyinstaller"
   },
   {
     "url": "https://pyvideo.org/",
@@ -708,7 +710,8 @@
         "u": "https://kotlinlang.org/",
         "a": "platform"
       }
-    ]
+    ],
+    "repo": "swiftlang/swift"
   },
   {
     "url": "https://talkpython.fm/",

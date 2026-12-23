@@ -11,7 +11,8 @@ test("?cmp= draws a table with the curated 'differs in' axis", async ({ page }) 
   await expect(page.locator("h1:visible")).toHaveText("Comparison");
   await expect(page.locator(".cmp thead th")).toHaveText([/Squoosh/, /TinyPNG/]);
   const rows = await page.locator(".cmp tbody th").allTextContents();
-  expect(rows).toEqual(["What it does", "Price", "Source", "Last verified", "Repository", "Tags", "Differs in"]);
+  /* Neither project has a repository verdict, so that row is not drawn. */
+  expect(rows).toEqual(["What it does", "Price", "Source", "Last verified", "Tags", "Differs in"]);
   await expect(page.locator(".cmp tbody tr").last()).toContainText("Where it runs, where the data lives");
   expect(await overflow(page)).toBeLessThanOrEqual(0);
   expect(errors).toEqual([]);
@@ -46,9 +47,47 @@ test("Compare on two records, then the tray, opens the comparison", async ({ pag
   await expect(page.locator(".cmp thead th")).toHaveCount(1);
 });
 
-test("phone: the first column is sticky and the columns snap", async ({ page, isMobile }) => {
+test("a row no entry has a value for is not drawn; one value is enough to draw it", async ({ page }) => {
+  await page.goto("/");
+  await ready(page);
+  const [without, withRepo] = await page.evaluate(() => {
+    const k = f => window.LINKS.filter(f).map(d => d._k);
+    return [k(d => !d.hs).slice(0, 2), k(d => d.hs).slice(0, 1)];
+  });
+  const names = async keys => {
+    await page.goto("/?cmp=" + keys.map(encodeURIComponent).join(","));
+    await ready(page);
+    for (const r of await page.locator(".cmp tbody tr").all())
+      expect((await r.locator("td").allTextContents()).some(t => t !== "—")).toBe(true);
+    return page.locator(".cmp tbody th").allTextContents();
+  };
+  expect(await names(without)).not.toContain("Repository");
+  expect(await names(without.concat(withRepo))).toContain("Repository");
+});
+
+test("phone: two entries fit side by side with the row name above them", async ({ page, isMobile }) => {
   test.skip(!isMobile, "phone layout");
   await page.goto("/?cmp=squoosh.app,tinypng.com");
+  await ready(page);
+  const m = await page.evaluate(() => {
+    const box = s => document.querySelector(s).getBoundingClientRect(), w = document.querySelector(".cmpwrap");
+    return { fits: w.scrollWidth <= w.clientWidth, th: box(".cmp tbody th").bottom, td: box(".cmp tbody td").top,
+      right: box(".cmp tbody td:last-child").right, wrap: w.getBoundingClientRect().right };
+  });
+  expect(m.fits).toBe(true);
+  expect(m.right).toBeLessThanOrEqual(m.wrap + 0.5);
+  expect(m.td).toBeGreaterThanOrEqual(m.th - 0.5);
+  /* the table keeps its roles although its rows are laid out as grids */
+  await expect(page.getByRole("rowheader", { name: "Price" })).toBeVisible();
+  await expect(page.getByRole("columnheader")).toHaveCount(2);
+});
+
+test("phone: with three entries the row names are sticky, the columns snap, the last one scrolls clear of the fade", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "phone layout");
+  await page.goto("/");
+  await ready(page);
+  const third = await page.evaluate(() => window.LINKS[0]._k);
+  await page.goto("/?cmp=squoosh.app,tinypng.com," + encodeURIComponent(third));
   await ready(page);
   const st = await page.evaluate(() => ({
     pos: getComputedStyle(document.querySelector(".cmp tbody th")).position,
@@ -58,6 +97,14 @@ test("phone: the first column is sticky and the columns snap", async ({ page, is
   expect(st.pos).toBe("sticky");
   expect(st.snap).toContain("x");
   expect(st.scrolls).toBe(true);
+  const end = await page.evaluate(() => {
+    const w = document.querySelector(".cmpwrap");
+    w.scrollLeft = w.scrollWidth;
+    const r = s => document.querySelector(s).getBoundingClientRect();
+    return { gap: r(".cmpwrap").right - r(".cmp tbody td:last-child").right, name: r(".cmp tbody th").left - r(".cmpwrap").left };
+  });
+  expect(end.gap).toBeGreaterThanOrEqual(23);
+  expect(end.name).toBeGreaterThanOrEqual(-0.5);
   expect(await overflow(page)).toBeLessThanOrEqual(0);
 });
 

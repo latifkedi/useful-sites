@@ -17,6 +17,7 @@ directory grows; never lower it to make a red build green.
 """
 import collections
 import hashlib
+import html as html_mod
 import io
 import json
 import os
@@ -97,6 +98,13 @@ def main():
     _morph = linkstate.orphan_keys(_man, [d['url'] for d in rows], notes_key)
     check(not _morph, 'manual.json has no decision about a record that is gone'
           + (' -- %s' % _morph[:3] if _morph else ''))
+
+    _names = re.search(r'var OLD_NAMES = dict\((\{.*?\})\);', io.open(os.path.join(ROOT, 'app.js'), encoding='utf-8').read(), re.S)
+    _live = {notes_key(d['url']) for d in rows}
+    _old = json.loads(_names.group(1))
+    _moved = json.loads(re.search(r'window\.MOVED=(\{.*?\});', links_src).group(1))
+    _lost = [n for n, k in _old.items() if k not in _live and k not in _moved]
+    check(_old and not _lost, 'every former name in app.js OLD_NAMES leads to an entry' + (' -- %s' % _lost if _lost else ''))
 
     print('tags')
     _maliyet = ('ücretsiz', 'freemium', 'ücretli')
@@ -565,6 +573,13 @@ def main():
             kotu.append(os.path.relpath(p, ROOT))
     check(sayfalar and not kotu, 'static pages link style.css, allow only self styles, carry no inline style'
           + (' -- %s' % kotu[:3] if kotu else ''))
+    tema_v = hashlib.sha1(io.open(os.path.join(ROOT, 'tema.js'), 'rb').read()).hexdigest()[:8]
+    kotu = [os.path.relpath(p, ROOT) for p in sayfalar
+            for t in [io.open(p, encoding='utf-8').read()]
+            if not p.replace(os.sep, '/').endswith('k/en/index.html')
+            and not ("script-src 'self';" in t and 0 < t.find('tema.js?v=%s"></script>' % tema_v) < t.find('style.css?v='))]
+    check(not kotu, 'static pages load the current tema.js, the app\'s theme choice, before their styles'
+          + (' -- %s' % kotu[:3] if kotu else ''))
     # The pre-rendered homepage must describe the same fields app.js would draw,
     # and its strings must still be the ones app.js uses (they are copies).
     on = ix[ix.index('<main id="list"'):ix.index('</main>')]
@@ -576,6 +591,18 @@ def main():
     kopya = [k for k, v in HOME_TX.items() if not all(p in app for p in _parcalar(v))]
     check(not kopya, 'pre-render strings still match app.js'
           + (' -- drifted: %s' % kopya if kopya else ''))
+    # The header's words are in index.html before any script runs: English in
+    # the elements, Turkish in data-trh (boot.js swaps them in). Both are copies
+    # of app.js strings, and an empty one is a layout shift when app.js fills it.
+    ek = []
+    for i in ('t-title', 'hero', 'savedb', 'addbtn', 'rand', 'palb', 'langbtn'):
+        m = re.search(r'<(\w+)[^>]*\bid="%s"[^>]*\bdata-trh="([^"]+)"[^>]*>(.*?)</\1>' % i, ix, re.S)
+        for t in ([html_mod.unescape(m.group(2)), m.group(3)] if m else [None]):
+            t = t and re.sub(r'<(span|kbd|em)\b[^>]*>.*?</\1>', '\0', t).strip('\0 ')
+            if not t or not all('"%s' % p.strip() in app or p in app for p in t.split('\0')):
+                ek.append(i)
+    check(not ek, "index.html carries the header's words in both languages, as app.js has them"
+          + (' -- %s' % ek if ek else ''))
     check('app.js?v=' in ix and 'app.js?v=0"' not in ix, 'app.js carries a real cache stamp')
     parts = sorted(f for f in os.listdir(os.path.join(ROOT, 'src', 'app')) if f.endswith('.js'))
     joined = ''.join(io.open(os.path.join(ROOT, 'src', 'app', f), encoding='utf-8', newline='').read() for f in parts)
@@ -754,6 +781,16 @@ def extra_checks(rows, kullanilan):
     rem = [l.split('\t')[0] for l in io.open(os.path.join(D, 'removed.txt'), encoding='utf-8')
            if l.strip() and not l.startswith('#')]
     check(all(esc_html(u) in ch for u in rem), 'the changes page lists every removal in removed.txt (%d)' % len(rem))
+    # An entry that moved: its old address must lead to a live entry, or a saved
+    # list quietly loses it. (Moved and later removed is fine: a plain line says so.)
+    moved = json.loads(re.search(r'window\.MOVED=(\{.*?\});', io.open(os.path.join(ROOT, 'links.js'), encoding='utf-8').read()).group(1))
+    live = {notes_key(r['url']) for r in rows}
+    lines = [l.rstrip('\n').split('\t') for l in io.open(os.path.join(D, 'removed.txt'), encoding='utf-8') if '\t' in l]
+    plain = {notes_key(u) for u, w in lines if not w.startswith('re-addressed to ')}
+    lost = [u for u, w in lines if w.startswith('re-addressed to ') and notes_key(u) not in live
+            and notes_key(u) not in moved and notes_key(w.split()[2]) not in plain]
+    check(moved and set(moved.values()) <= live and not set(moved) & live and not lost,
+          'every address an entry moved from leads to that entry (%d)%s' % (len(moved), ' -- lost: %s' % lost[:3] if lost else ''))
     alts = sitepages.alt_clusters(rows)
     check(len([p for p in pages if p.startswith('k/alt/')]) == len(alts)
           == len([p for p in pages if p.startswith('k/en/alt/')])

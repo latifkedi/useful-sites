@@ -461,18 +461,6 @@
     "added": 1791536400
   },
   {
-    "url": "https://kandi.openweaver.com/",
-    "name": "kandi",
-    "tags": [
-      "referans",
-      "açık-kaynak",
-      "ücretsiz"
-    ],
-    "tr": "İhtiyacına uygun açık kaynak kütüphaneyi kalite ve lisans bilgisiyle bulmanı sağlayan arama. GitHub aramasından farkı sonuçları kalite puanı, lisans ve güvenlik gibi ölçütlerle sunması; erişimi zaman zaman kesintiye uğruyor.",
-    "en": "A search to find the right open-source library for a need, with quality and licence data. Unlike GitHub search it surfaces results with a quality score, licence and security signals; access is intermittent at times.",
-    "src": "bwapsv"
-  },
-  {
     "url": "https://www.libhunt.com/",
     "name": "LibHunt",
     "tags": [
@@ -483,24 +471,6 @@
     ],
     "tr": "Kütüphaneleri karşılaştıran ve alternatiflerini gösteren dizin; etkinlik ve popülerlik eğilimini birlikte veriyor. Awesome listelerinden farkı verinin güncel olması — proje yavaşladığında grafikte görünüyor.",
     "en": "A directory that compares libraries and shows their alternatives, with activity and popularity trends side by side. Against awesome lists the data is live — when a project slows down, the graph says so.",
-    "src": "awesome-uw",
-    "vs": [
-      {
-        "u": "https://libraries.io/",
-        "a": "kapsam"
-      }
-    ]
-  },
-  {
-    "url": "https://libraries.io/",
-    "name": "Libraries.io",
-    "tags": [
-      "referans",
-      "açık-kaynak",
-      "ücretsiz"
-    ],
-    "tr": "Otuzdan fazla paket yöneticisini tek yerde arayan dizin; bir kütüphanenin bağımlılıklarını ve ona bağımlı olanları gösteriyor. npm veya PyPI aramasından farkı ekosistemler arası olması ve terk edilmişlik sinyali vermesi.",
-    "en": "A directory searching more than thirty package managers at once, showing a library’s dependencies and its dependents. Against searching npm or PyPI directly it spans ecosystems and surfaces abandonment signals.",
     "src": "awesome-uw"
   },
   {

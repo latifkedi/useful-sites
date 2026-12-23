@@ -40,6 +40,154 @@ def github_target(url):
     return ('repo', owner, re.sub(r'\.git$', '', name).rstrip('.'))
 
 
+def _squash(s):
+    return re.sub(r'[^a-z0-9]', '', (s or '').lower())
+
+
+# Hosts where the project is the label in front, not the registered name.
+SHARED_HOSTS = ('github.io', 'gitlab.io', 'readthedocs.io', 'codeberg.page', 'sourceforge.io',
+                'netlify.app', 'vercel.app', 'pages.dev')
+
+
+# example.co.uk: the second label belongs to the country's registry.
+SECOND_LEVEL = ('co', 'com', 'org', 'ac', 'gov', 'edu', 'net')
+
+
+def site_stem(url):
+    """The word a project's address is built on: docs.vllm.ai -> 'vllm',
+    argoproj.github.io -> 'argoproj', scala-lang.org -> 'scalalang'."""
+    host = re.sub(r'^https?://(www\.)?', '', (url or '').lower())
+    host = re.split(r'[/:?#]', host)[0]
+    for h in SHARED_HOSTS:
+        if host.endswith('.' + h):
+            return _squash(host[:-len(h) - 1].split('.')[-1])
+    parts = host.split('.')
+    if len(parts) > 2 and len(parts[-1]) == 2 and parts[-2] in SECOND_LEVEL:
+        parts = parts[:-1]                        # example.co.uk
+    return _squash(parts[-2] if len(parts) > 1 else parts[0])
+
+
+def _host(url):
+    host = re.sub(r'^[a-z]+://', '', (url or '').strip().lower())
+    host = re.split(r'[/?#]', host)[0].rsplit('@', 1)[-1]
+    return re.sub(r'^www\.', '', re.sub(r':\d+$', '', host))
+
+
+def registered(url):
+    """The domain somebody registered: docs.example.co.uk -> example.co.uk.
+    On a shared host the project's label counts: a.github.io is not b.github.io."""
+    host = _host(url)
+    for h in SHARED_HOSTS:
+        if host.endswith('.' + h):
+            return '.'.join(host.split('.')[-len(h.split('.')) - 1:])
+    parts = host.split('.')
+    second = len(parts) > 2 and len(parts[-1]) == 2 and parts[-2] in SECOND_LEVEL
+    return '.'.join(parts[-3 if second else -2:])
+
+
+# A sign-in page is where the address led, not where the entry moved to.
+SIGN_IN = ('accounts.google.com', 'login.microsoftonline.com', 'login.live.com')
+
+
+def moved(url, final):
+    """How the page that answered is no longer the address in the directory:
+
+      'domain'  another registered domain (windsurf.com -> devin.ai)
+      'root'    a subdomain sent to its bare domain (kandi.example.com -> example.com)
+      'home'    a page inside a site sent to the site's front door
+      None      the same place
+
+    None of these is dead: a product that changed its address and one that was
+    bought and replaced both answer 200. A person looks and decides.
+    A query string is not a page: /old sent to /?ref=404 has left its page, and
+    /?lang=en sent to / has not.
+    """
+    if not final or _host(final) in SIGN_IN:
+        return None
+    if registered(url) != registered(final):
+        return 'domain'
+    path = lambda u: re.sub(r'^[a-z]+://[^/?#]*|[?#].*$', '', u.strip()).rstrip('/')  # noqa: E731
+    if _host(url) != _host(final) and _host(final) == registered(final):
+        return 'root'
+    if path(url) and not path(final):
+        return 'home'
+    return None
+
+
+READDRESSED = re.compile(r'^re-addressed to (https?://\S+)')
+
+
+def aliases(removed_lines, live, keyfn):
+    """{old key: today's key} from the "re-addressed to" lines of removed.txt.
+
+    An entry's identity is its address, so shared ?e= links and the list saved
+    in a visitor's browser hold the old one. Chains are followed (a -> b -> c);
+    an address that is in the directory again, or whose target has since left
+    it, gets no alias.
+    """
+    to = {}
+    for line in removed_lines:
+        old, _, why = line.partition('\t')
+        m = READDRESSED.match(why)
+        if m and not line.startswith('#'):
+            to[keyfn(old)] = keyfn(m.group(1))
+    out = {}
+    for old in to:
+        k, seen = old, set()
+        while k in to and k not in live and k not in seen:
+            seen.add(k)
+            k = to[k]
+        if k in live and k != old:
+            out[old] = k
+    return out
+
+
+def pick_repo(url, name, html):
+    """The project's own github.com (owner, repo) among a homepage's links, or None.
+
+    A repository counts only when its owner or name matches the entry's address
+    or its name. The page's first GitHub link used to stand in when nothing
+    matched, and that put "Repo archived" on PocketBase (a drawing of gophers it
+    credits) and "Repo dormant" on Dart (one engineer's side project). No badge
+    is better than a stranger's: an entry whose page does not name its own
+    repository carries "repo" in its note instead.
+    """
+    words = [w for w in (site_stem(url), _squash(name)) if len(w) >= 3]
+    best, best_score = None, 0
+    for m in re.finditer(r'https?://github\.com/[A-Za-z0-9._-]+/[A-Za-z0-9._-]+', html or ''):
+        t = github_target(m.group(0))
+        if not t or t[0] != 'repo' or t[2].lower().endswith(('.png', '.svg', '.jpg', '.css', '.js')) \
+                and _squash(t[2]) not in words:
+            continue
+        o, n = _squash(t[1]), _squash(t[2])
+        score = 0
+        for w in words:
+            # the repository named like the project, then the owner, then a part of either
+            for s, hit in ((4, n == w), (3, o == w and len(o) >= 3),
+                           (2, w in n or (len(n) >= 3 and n in w)),
+                           (1, w in o or (len(o) >= 3 and o in w))):
+                if hit:
+                    score = max(score, s)
+                    break
+        if score > best_score:
+            best, best_score = (t[1], t[2]), score
+    return best
+
+
+def weekly_slice(rows, limit, week):
+    """`limit` rows, a different stretch each week, wrapping round.
+
+    The audit reads a bounded number of homepages a week. It used to take the
+    first 240 of 403 every time, so 163 projects were never looked at; now
+    consecutive weeks take consecutive stretches and every row comes up within
+    ceil(len / limit) weeks.
+    """
+    if len(rows) <= limit:
+        return list(rows)
+    at = (week * limit) % len(rows)
+    return (list(rows) + list(rows))[at:at + limit]
+
+
 # A YouTube page is a JavaScript shell: the scan sees an empty or generic title
 # and almost no text, so "is the recorded name still on the page" has no answer.
 YOUTUBE = re.compile(r'https?://(?:[a-z0-9-]+\.)?(?:youtube\.com|youtu\.be)/', re.I)
@@ -250,8 +398,14 @@ def may_write(argv, env):
     return '--write' in argv or env.get('GITHUB_ACTIONS') == 'true'
 
 
+def moved_ok(entry, result):
+    """Whether manual.json already accepts where this link leads: "to" names the
+    domain a person saw there. Another domain a month later is news again."""
+    return bool(entry and entry.get('to')) and registered(result['to']) == entry['to']
+
+
 def classify(result):
-    if result is None:
+    if result is None or 'moved' in result:      # answered, from another address (moved)
         return 'ok'
     if result.get('status') in DEAD_CODES or result.get('dns'):
         return 'dead'
@@ -268,7 +422,9 @@ def next_state(prev, c, manual_entry, today, last_scan=None):
 
     Pure, so the rules can be tested without a network: ok resets the count;
     suspect keeps it (neither confirms nor clears); dead increments it and
-    only reaches "olu" at DEAD_AFTER. A manual decision overrides all three.
+    only reaches "olu" at DEAD_AFTER. A manual decision about the state ("s")
+    overrides all three; one that only accepts a redirect ("to") overrides none,
+    so the entry can still be found dead.
 
     The file carries the scan's date once, at the top ("scanned"), and an
     entry carries its own "d" only where that differs: a dead entry keeps the
@@ -279,7 +435,7 @@ def next_state(prev, c, manual_entry, today, last_scan=None):
     now only a change of state touches an entry. `today` is the date of this
     scan, `last_scan` the "scanned" date of the previous one.
     """
-    if manual_entry:
+    if manual_entry and manual_entry.get('s'):
         return {'s': manual_entry['s']}
     f = prev.get('f', 0)
     if c == 'ok':

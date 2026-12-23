@@ -65,7 +65,9 @@ check(!miscut.length, "no letter or digit in the BMP is treated as a separator" 
 console.log("stem");
 [["haritalar", "harita"], ["setleri", "set"], ["yoneticisi", "yonetici"],
  ["veritabanlari", "veritaban"], ["podcastler", "podcast"], ["icons", "icon"],
- ["veri", "veri"], ["class", "class"], ["analysis", "analysis"]].forEach(function (p) {
+ ["veri", "veri"], ["class", "class"], ["analysis", "analysis"],
+ ["haritalarinda", "harita"], ["orneklerinden", "ornek"], ["veritabanlarinda", "veritaban"], ["haritasinda", "harita"],
+ ["haritalarda", "harita"]].forEach(function (p) {
   check(Search.stem(p[0]) === p[1], 'stem("' + p[0] + '") is "' + p[1] + '"');
 });
 
@@ -106,6 +108,56 @@ check(Search.parse("veri tabanı")[0].alts.some(a => a.ws.length === 1 && a.ws[0
   "spaced words are also read joined when the joined word exists");
 check(hits("password manager").indexOf("Bitwarden") >= 0, "a synonym group member finds records using another member");
 check(hits("şifre yöneticileri").indexOf("Bitwarden") >= 0, "a synonym phrase still matches when inflected");
+
+/* C#, C++ and .NET: punctuation separates words, so all three used to be a
+   search for the letter "c" (or for "net"). */
+console.log("technical names, vowel drop, question words");
+const T = [
+  { name: "C#", url: "https://a.example", _xt: "Microsoft'un dili.", tags: [], cat: "x" },
+  { name: "Uslup Rehberi", url: "https://b.example.net", _xt: "C/C++ için, C++11 dahil.", tags: [], cat: "x" },
+  { name: "Fiddle", url: "https://c.example", _xt: "ASP.NET ve .NET denemeleri.", tags: [], cat: "x" },
+  { name: "C Dersi", url: "https://d.example", _xt: "C öğretir. Node.js yok.", tags: [], cat: "x" },
+  { name: "Şarj", url: "https://e.example", _xt: "Ekran görüntüsü ve ses kaydı; metni ve resmini saklar.", tags: [], cat: "x" },
+  { name: "Kaydırma", url: "https://f.example", _xt: "Sayfayı kaydırarak ekranı alır. Resmi site.", tags: [], cat: "x" },
+  { name: "Veritabanı Notları", url: "https://g.example", _xt: "Belinda yazdı.", tags: [], cat: "x" },
+  { name: "The How To Book", url: "https://h.example", _xt: "", tags: [], cat: "x" },
+  { name: "Another Book", url: "https://i.example", _xt: "", tags: [], cat: "x" },
+];
+Search.init({ records: T, synonyms: [], groups: [], cats: [["x", "C, C++ ve Rust", "C, C++ & Rust"]], tagLabels: {} });
+const th = q => { const p = Search.parse(q); return Search.rank(T.filter(d => Search.match(d, p)), p).map(d => d.name).join() };
+check(th("C#") === "C#", "C# finds C#, not every C: " + th("C#"));
+check(th("C++") === "Uslup Rehberi" && th("c++11") === "Uslup Rehberi", "C++ finds what mentions it, C++11 included, not its whole heading");
+check(th(".net") === "Fiddle" && th("asp.net") === "Fiddle", ".NET is not a .net address");
+check(th("nodejs") === "C Dersi" && th("node.js") === "C Dersi", "nodejs and Node.js are the same word");
+check(ids("c++").join() === "c:x", "C++ offers the heading named after it");
+check(Search.marks(Search.parse("c#")).some(x => x.s === "c#"), "the highlighter still marks C# as it is written");
+check(th("ekran kaydı") === "Şarj" && th("kayıt") === "Şarj", "kaydı and kayıt are one word, kaydırma another");
+check(th("metin") === "Şarj" && th("resim") === "Şarj" && th("resmi").indexOf("Kaydırma") >= 0,
+  "metni and resmini count as metin and resim; resmi (official) keeps its own meaning");
+check(th("veritabanında") === "Veritabanı Notları" && Search.stem("linda") === "linda",
+  "a locative ending is dropped from a long word, not from a short one");
+check(th("fiddle'da") === "Fiddle" && th("Fiddle’dan denemeler") === th("fiddle denemeler") && th("fiddle denemeler") === "Fiddle" &&
+  th("C++'ta") === "Uslup Rehberi", "a case suffix after an apostrophe is dropped: fiddle'da finds Fiddle");
+check(th("the how to book") === "The How To Book", "question words count when they spell the exact name of an entry");
+check(th("the best book") === "Another Book,The How To Book", "with nothing found they are dropped");
+check(th("the best") === "", "a query of nothing but question words is left as typed");
+const U = [
+  { name: "Eski", url: "https://a.example", _xt: "Yalnız C++17+ ile derlenir; haritayı çizer.", tags: [], cat: "x" },
+  { name: "Yeni", url: "https://b.example", _xt: ".NET8 gerektirir.", tags: [], cat: "x" },
+  { name: "Web", url: "https://c.example", _xt: "ASP.NET dersi, 8 bölüm değil 9.", tags: [], cat: "x" },
+];
+Search.init({ records: U, synonyms: [], groups: [], cats: [], tagLabels: {} });
+const uh = q => { const p = Search.parse(q); return U.filter(d => Search.match(d, p)).map(d => d.name).join() };
+check(uh("c++") === "Eski" && uh("c++17") === "Eski" && uh("c++17+") === "Eski", "C++17+ is C++ too");
+check(uh(".net") === "Yeni,Web" && uh(".net8") === uh(".net 8") && uh(".net8").indexOf("Yeni") === 0, ".NET8 is .NET and an 8");
+check(Search.marks(Search.parse(".net")).some(x => x.s === "asp.net"), "the highlighter marks ASP.NET for .net");
+check(uh("haritalarında") === "Eski" && uh("haritalarından") === "Eski", "a plural with a locative or ablative ending finds the stem");
+check(Search.clip("x".repeat(7000)).length === 200 && Search.clip("a".repeat(199) + "\ud83d\ude00").length === 199,
+  "a query is cut at 200 characters, never inside an emoji");
+Search.init({ records: R, synonyms: [["şifre yöneticisi", "parola yöneticisi", "password manager"], ["k8s", "kubernetes"]],
+  groups: [{ key: "g1", tr: "Yazılım", en: "Software", cats: ["c1", "c2"] }, { key: "g2", tr: "Güvenlik", en: "Security", cats: ["c3"] }],
+  cats: [["c1", "Araçlar", "Tools"], ["c2", "YZ · Modeller", "AI · Models"], ["c3", "Veritabanı", "Databases"]],
+  tagLabels: { devops: ["DevOps", "DevOps"] } });
 
 console.log("score");
 const sc = (n, q) => Search.score(by(n), Search.parse(q));
@@ -220,6 +272,9 @@ Search.init({ records: LINKS, synonyms: win.SYNONYMS || [], groups: win.GROUPS |
 do { budget = 100; calls++ } while (!Search.warm(slice));
 check(calls > 20, "warming in 100-record slices takes many idle callbacks (" + calls + ")");
 check(Search.warm(slice) === true, "once warm, warm() is a no-op that reports done");
+
+const own = LINKS.filter(d => { const p = Search.parse(d.name); return !Search.match(d, p) }).map(d => d.name);
+check(!own.length, "every record is found by its own name" + (own.length ? ": " + own.slice(0, 5).join(", ") : ""));
 
 console.log("benchmark");
 const cases = JSON.parse(fs.readFileSync(path.join(__dirname, "data", "search_cases.json"), "utf8"));

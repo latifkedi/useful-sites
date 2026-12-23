@@ -37,6 +37,13 @@
   <content type="html">&lt;p&gt;Claude model versions, context limits and token pricing. Unlike the chat app it takes the developer’s view, laying out cost-reducing features such as prompt caching and the batch API side by side.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://www.anthropic.com/claude&quot;&gt;https://www.anthropic.com/claude&lt;/a&gt;&lt;/p&gt;</content>
 </entry>
 <entry>
+  <title>Arena (LMArena)</title>
+  <link href="https://latifkedi.github.io/useful-sites/k/en/yz_model.html#arena-ai" rel="alternate" type="text/html"/>
+  <id>https://arena.ai/</id>
+  <updated>2026-08-17T20:53:20Z</updated>
+  <content type="html">&lt;p&gt;An arena ranking LLMs on an Elo leaderboard from human votes in blind battles. Unlike automated benchmarks it rests on real user preference; in exchange, style and answer length can skew the ranking.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://arena.ai/&quot;&gt;https://arena.ai/&lt;/a&gt;&lt;/p&gt;</content>
+</entry>
+<entry>
   <title>Artificial Analysis</title>
   <link href="https://latifkedi.github.io/useful-sites/k/en/yz_model.html#artificialanalysis-ai" rel="alternate" type="text/html"/>
   <id>https://artificialanalysis.ai</id>
@@ -86,13 +93,6 @@
   <content type="html">&lt;p&gt;A desktop app for finding GGUF models, downloading them and picking a quantisation level. Unlike Ollama it tells you upfront which quant fits your RAM; there you work that out yourself.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://lmstudio.ai/&quot;&gt;https://lmstudio.ai/&lt;/a&gt;&lt;/p&gt;</content>
 </entry>
 <entry>
-  <title>LMArena (Chatbot Arena)</title>
-  <link href="https://latifkedi.github.io/useful-sites/k/en/yz_model.html#lmarena-ai" rel="alternate" type="text/html"/>
-  <id>https://lmarena.ai</id>
-  <updated>2026-08-17T20:53:20Z</updated>
-  <content type="html">&lt;p&gt;An arena ranking LLMs on an Elo leaderboard from human votes in blind battles. Unlike automated benchmarks it rests on real user preference; in exchange, style and answer length can skew the ranking.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://lmarena.ai&quot;&gt;https://lmarena.ai&lt;/a&gt;&lt;/p&gt;</content>
-</entry>
-<entry>
   <title>Meta Llama</title>
   <link href="https://latifkedi.github.io/useful-sites/k/en/yz_model.html#llama-com" rel="alternate" type="text/html"/>
   <id>https://www.llama.com/</id>
@@ -101,10 +101,10 @@
 </entry>
 <entry>
   <title>Microsoft Copilot</title>
-  <link href="https://latifkedi.github.io/useful-sites/k/en/yz_model.html#copilot-microsoft-com" rel="alternate" type="text/html"/>
-  <id>https://copilot.microsoft.com/</id>
+  <link href="https://latifkedi.github.io/useful-sites/k/en/yz_model.html#copilot-com" rel="alternate" type="text/html"/>
+  <id>https://copilot.com/</id>
   <updated>2026-08-17T20:53:20Z</updated>
-  <content type="html">&lt;p&gt;Runs embedded in Word, Excel and the Windows shell, so you operate on a document without copying it to a website. Unlike ChatGPT the difference is the delivery point rather than the model — the models underneath are OpenAI’s.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://copilot.microsoft.com/&quot;&gt;https://copilot.microsoft.com/&lt;/a&gt;&lt;/p&gt;</content>
+  <content type="html">&lt;p&gt;Runs embedded in Word, Excel and the Windows shell, so you operate on a document without copying it to a website. Unlike ChatGPT the difference is the delivery point rather than the model — the models underneath are OpenAI’s.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://copilot.com/&quot;&gt;https://copilot.com/&lt;/a&gt;&lt;/p&gt;</content>
 </entry>
 <entry>
   <title>Mistral AI</title>
@@ -268,11 +268,11 @@
   <content type="html">&lt;p&gt;Sandboxed Python execution, image generation, file upload and custom GPTs in one window. The breadth costs it depth — no single capability is best-in-class.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://chatgpt.com/&quot;&gt;https://chatgpt.com/&lt;/a&gt;&lt;/p&gt;</content>
 </entry>
 <entry>
-  <title>NotebookLM</title>
-  <link href="https://latifkedi.github.io/useful-sites/k/en/yz_model.html#notebooklm-google-com" rel="alternate" type="text/html"/>
-  <id>https://notebooklm.google.com/</id>
+  <title>Gemini Notebook (NotebookLM)</title>
+  <link href="https://latifkedi.github.io/useful-sites/k/en/yz_model.html#notebook-google-com" rel="alternate" type="text/html"/>
+  <id>https://notebook.google.com/</id>
   <updated>2025-09-22T18:22:44Z</updated>
-  <content type="html">&lt;p&gt;Builds a context limited to the PDFs, docs and links you upload, and refuses to answer outside them. Unlike general chatbots it has that constraint — it cuts hallucination, at the price of not answering general questions.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://notebooklm.google.com/&quot;&gt;https://notebooklm.google.com/&lt;/a&gt;&lt;/p&gt;</content>
+  <content type="html">&lt;p&gt;A research notebook that builds its context only from the PDFs, docs and links you upload and ties each answer to its source; NotebookLM under its new name. Unlike general chatbots it has that constraint — it cuts hallucination, at the price of not answering general questions.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://notebook.google.com/&quot;&gt;https://notebook.google.com/&lt;/a&gt;&lt;/p&gt;</content>
 </entry>
 <entry>
   <title>Perplexity</title>

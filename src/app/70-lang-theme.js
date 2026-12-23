@@ -42,6 +42,9 @@ function toggleTheme(){
 }
 function applyTheme(){
   document.documentElement.setAttribute("data-theme", theme === "dark" ? "dark" : "light");
+  /* Telefonda tarayici cubugu da kagidin renginde (--bg). */
+  var tc = document.querySelector('meta[name="theme-color"]');
+  if(tc) tc.content = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
 }
 $("#theme").addEventListener("click", function(){
   hideMenu(); toggleTheme();
@@ -90,8 +93,10 @@ document.addEventListener("keydown", function(e){
     return;
   }
   var typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
-  if(e.key === "/" && !typing){ e.preventDefault(); $("#q").focus() }
-  var plain = !typing && !e.ctrlKey && !e.metaKey && !e.altKey;
+  /* Tek tuslu kisayollar "?" penceresinden kapatilabiliyor (WCAG 2.1.4: sesle
+     yazanlar istemeden tetikliyor). Ctrl/Cmd+K ve Esc kaliyor. */
+  var plain = !typing && !e.ctrlKey && !e.metaKey && !e.altKey && oneKeyOn();
+  if(e.key === "/" && plain){ e.preventDefault(); $("#q").focus() }
   if(e.key === "r" && plain){ openRandom() }
   if(e.key === "?" && plain){ e.preventDefault(); openKeys() }
   if((e.key === "j" || e.key === "k") && plain){ e.preventDefault(); stepRec(e.key === "j" ? 1 : -1) }

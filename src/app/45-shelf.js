@@ -7,20 +7,32 @@ var SHELF_KEY = "shelf", SEEN_MAX = 500;
 function readShelf(){
   var v = null;
   try{ v = JSON.parse(store.get(SHELF_KEY) || "null") }catch(e){}
-  var ok = function(a){ return Array.isArray(a) ? a.filter(function(k){ return typeof k === "string" }) : [] };
+  var ok = function(a){
+    return Array.isArray(a) ? a.filter(function(k){ return typeof k === "string" }).map(liveKey)
+      .filter(function(k, i, all){ return all.indexOf(k) === i }) : [];
+  };
   return { s: ok(v && v.s), v: ok(v && v.v) };
 }
 var shelf = readShelf();
 /* Baska sekme kaydettiyse onun yazdigini ez(me): her degisiklikten once diskten tazele. */
-function freshShelf(){ shelf = readShelf() }
+var shelfKept = true;   /* son yazma tuttu mu; tutmadiysa bellekteki raf tek kopya */
+function freshShelf(){ if(shelfKept) shelf = readShelf() }
 if(window.addEventListener) window.addEventListener("storage", function(e){
   if(e.key !== SHELF_KEY) return;
+  shelfKept = true;
   freshShelf();
   if(typeof paintSavedBtn === "function") paintSavedBtn();
 });
-function saveShelf(){ store.set(SHELF_KEY, JSON.stringify(shelf)) }
+function saveShelf(){ shelfKept = store.set(SHELF_KEY, JSON.stringify(shelf)) }
 function isSaved(k){ return shelf.s.indexOf(k) >= 0 }
 function savedCount(){ return shelf.s.filter(function(k){ return KEYIDX[k] }).length }
+/* Kaydedilmis ama dizinden cikarilmis olanlar: sessizce kaybolmasin. */
+function savedGone(){ return shelf.s.filter(function(k){ return !KEYIDX[k] }) }
+function dropGone(){
+  freshShelf();
+  shelf.s = shelf.s.filter(function(k){ return KEYIDX[k] });
+  saveShelf();
+}
 function toggleSave(k){
   freshShelf();
   var i = shelf.s.indexOf(k);
@@ -61,13 +73,14 @@ function toggleCmp(k){
   cmpPick.push(k);
   return true;
 }
-function paintTray(){
+/* full: dorduncu secildi; neden eklenmedigi tepside yaziyor. */
+function paintTray(full){
   var t = $("#tray"), L = T[lang];
   if(!t) return;
   var show = cmpPick.length && !cmpKeys.length;
   t.hidden = !show;
   if(!show){ t.innerHTML = ""; return }
-  t.innerHTML = '<a class="btn primary" href="?cmp='+cmpPick.map(encodeURIComponent).join(",")+'" data-cmpgo="1">'+
+  t.innerHTML = (full ? '<span class="tray-m">'+esc(L.cmpMax)+'</span>' : '')+'<a class="btn primary" href="?cmp='+cmpPick.map(encodeURIComponent).join(",")+'" data-cmpgo="1">'+
       esc(L.cmpGo(cmpPick.length))+'</a>'+
     '<button class="btn" type="button" data-cmpclear="1">'+esc(L.cmpClear)+'</button>';
 }

@@ -27,7 +27,7 @@
   "s": "aktif",
   "y": 43563
  },
- "ai.pydantic.dev": {
+ "pydantic.dev/docs/ai/overview": {
   "d": "2026-12-21",
   "p": "2026-12-21",
   "r": "pydantic/pydantic-ai",
@@ -49,13 +49,13 @@
   "y": 22556
  },
  "airflow.apache.org": {
-  "d": "2026-12-21",
-  "p": "2026-12-20",
-  "r": "apache/airflow-site",
+  "d": "2026-12-22",
+  "p": "2026-12-22",
+  "r": "apache/airflow",
   "s": "aktif",
-  "y": 179
+  "y": 48017
  },
- "all-hands.dev": {
+ "openhands.dev": {
   "d": "2026-12-21",
   "p": "2026-12-21",
   "r": "OpenHands/OpenHands",
@@ -69,26 +69,12 @@
   "s": "aktif",
   "y": 59109
  },
- "apt.izzysoft.de/fdroid/index.php": {
-  "d": "2026-12-21",
-  "p": "2026-12-15",
-  "r": "adapt-it/adapt-it-mobile",
-  "s": "aktif",
-  "y": 32
- },
- "argoproj.github.io": {
-  "d": "2026-12-21",
-  "p": "2026-09-18",
-  "r": "sindresorhus/modern-normalize",
-  "s": "aktif",
-  "y": 7451
- },
  "asahilinux.org": {
-  "d": "2026-12-21",
-  "p": "2026-05-06",
-  "r": "SAWARATSUKI/Logos",
+  "d": "2026-12-22",
+  "p": "2026-12-21",
+  "r": "AsahiLinux/linux",
   "s": "aktif",
-  "y": 6877
+  "y": 3098
  },
  "audiobookshelf.org": {
   "d": "2026-12-21",
@@ -98,11 +84,11 @@
   "y": 15392
  },
  "awesome-selfhosted.net": {
-  "d": "2026-12-21",
-  "p": "2026-09-02",
-  "r": "sindresorhus/awesome",
+  "d": "2026-12-22",
+  "p": "2026-12-20",
+  "r": "awesome-selfhosted/awesome-selfhosted",
   "s": "aktif",
-  "y": 555905
+  "y": 348580
  },
  "beekeeperstudio.io": {
   "d": "2026-12-21",
@@ -140,11 +126,11 @@
   "y": 15208
  },
  "chartjs.org": {
-  "d": "2026-12-21",
-  "p": "2026-03-23",
-  "r": "chartjs/awesome",
+  "d": "2026-12-22",
+  "p": "2026-12-21",
+  "r": "chartjs/Chart.js",
   "s": "aktif",
-  "y": 2745
+  "y": 67876
  },
  "clickhouse.com": {
   "d": "2026-12-21",
@@ -238,11 +224,11 @@
   "y": 16569
  },
  "dart.dev": {
-  "d": "2026-12-21",
-  "p": "2021-07-22",
-  "r": "timsneath/time",
-  "s": "bayat",
-  "y": 54
+  "d": "2026-12-22",
+  "p": "2026-12-22",
+  "r": "dart-lang/sdk",
+  "s": "aktif",
+  "y": 11381
  },
  "datahub.io": {
   "d": "2026-12-21",
@@ -294,11 +280,11 @@
   "y": 54187
  },
  "docs.flutter.dev/learn": {
-  "d": "2026-12-21",
-  "p": "2026-12-18",
-  "r": "flutter/rfc",
+  "d": "2026-12-22",
+  "p": "2026-12-22",
+  "r": "flutter/flutter",
   "s": "aktif",
-  "y": 91
+  "y": 181751
  },
  "docs.ragas.io": {
   "d": "2026-12-21",
@@ -308,11 +294,11 @@
   "y": 16651
  },
  "docs.vllm.ai": {
-  "d": "2026-12-21",
-  "p": "2026-12-17",
-  "r": "squidfunk/mkdocs-material",
+  "d": "2026-12-22",
+  "p": "2026-12-22",
+  "r": "vllm-project/vllm",
   "s": "aktif",
-  "y": 27688
+  "y": 99300
  },
  "docsify.js.org": {
   "d": "2026-12-21",
@@ -455,18 +441,18 @@
   "y": 583
  },
  "freecad.org": {
-  "d": "2026-10-12",
-  "p": "2026-10-12",
+  "d": "2026-12-22",
+  "p": "2026-12-21",
   "r": "FreeCAD/FreeCAD",
   "s": "aktif",
-  "y": 34195
+  "y": 36782
  },
  "get.foundation/sites.html": {
-  "d": "2026-12-21",
+  "d": "2026-12-22",
   "p": "2026-12-19",
-  "r": "foundation/foundation-sites",
+  "r": "foundation/yeti",
   "s": "aktif",
-  "y": 29829
+  "y": 29830
  },
  "getdbt.com": {
   "d": "2026-12-21",
@@ -4192,7 +4178,7 @@
   "s": "aktif",
   "y": 90789
  },
- "golang.org": {
+ "go.dev": {
   "d": "2026-12-21",
   "p": "2026-12-20",
   "r": "golang/go",
@@ -4284,11 +4270,11 @@
   "y": 49703
  },
  "httpbin.org": {
-  "d": "2026-10-26",
-  "p": "2024-05-24",
-  "r": "requests/httpbin",
-  "s": "bayat",
-  "y": 13644
+  "d": "2026-12-22",
+  "p": "2026-12-15",
+  "r": "postmanlabs/httpbin",
+  "s": "aktif",
+  "y": 13635
  },
  "httpd.apache.org/docs": {
   "d": "2026-12-21",
@@ -4324,6 +4310,13 @@
   "r": "apache/iceberg",
   "s": "aktif",
   "y": 9514
+ },
+ "iconify.design": {
+  "d": "2026-12-22",
+  "p": "2026-12-21",
+  "r": "iconify/iconify",
+  "s": "aktif",
+  "y": 6454
  },
  "immich.app": {
   "d": "2026-11-02",
@@ -4374,7 +4367,7 @@
   "s": "aktif",
   "y": 49339
  },
- "junit.org/junit5": {
+ "junit.org": {
   "d": "2026-12-21",
   "p": "2026-12-20",
   "r": "junit-team/junit-framework",
@@ -4494,11 +4487,11 @@
   "y": 25788
  },
  "libredirect.codeberg.page": {
-  "d": "2026-10-12",
-  "p": "2024-11-27",
-  "r": "badlogic/skyview",
+  "d": "2026-12-22",
+  "p": "2026-12-20",
+  "r": "libredirect/browser_extension",
   "s": "aktif",
-  "y": 88
+  "y": 4129
  },
  "libretranslate.com": {
   "d": "2026-12-21",
@@ -4508,11 +4501,11 @@
   "y": 18104
  },
  "llamaindex.ai": {
-  "d": "2026-12-21",
-  "p": "2026-12-20",
-  "r": "run-llama/liteparse",
+  "d": "2026-12-22",
+  "p": "2026-12-21",
+  "r": "run-llama/llama_index",
   "s": "aktif",
-  "y": 13766
+  "y": 53336
  },
  "lokinet.org": {
   "d": "2026-12-21",
@@ -4557,11 +4550,11 @@
   "y": 23588
  },
  "maven.apache.org": {
-  "d": "2026-12-21",
-  "p": "2026-12-20",
-  "r": "apache/maven-site",
+  "d": "2026-12-22",
+  "p": "2026-12-21",
+  "r": "apache/maven",
   "s": "aktif",
-  "y": 120
+  "y": 5401
  },
  "meltano.com": {
   "d": "2026-12-21",
@@ -4599,11 +4592,11 @@
   "y": 3308
  },
  "modelcontextprotocol.io": {
-  "d": "2026-12-21",
-  "p": "2026-02-25",
-  "r": "pacocoursey/next-themes",
+  "d": "2026-12-22",
+  "p": "2026-12-22",
+  "r": "modelcontextprotocol/modelcontextprotocol",
   "s": "aktif",
-  "y": 6362
+  "y": 9983
  },
  "mongodb.com": {
   "d": "2026-12-21",
@@ -4634,18 +4627,18 @@
   "y": 25719
  },
  "nextcloud.com": {
-  "d": "2026-10-12",
-  "p": "2026-10-12",
-  "r": "WordPress/gutenberg",
+  "d": "2026-12-22",
+  "p": "2026-12-22",
+  "r": "nextcloud/server",
   "s": "aktif",
-  "y": 11764
+  "y": 37950
  },
  "nginx.org/en/docs": {
-  "d": "2026-12-21",
+  "d": "2026-12-22",
   "p": "2026-12-21",
-  "r": "nginx/kubernetes-ingress",
+  "r": "nginx/nginx",
   "s": "aktif",
-  "y": 5127
+  "y": 34573
  },
  "o3de.org": {
   "d": "2026-12-21",
@@ -4724,6 +4717,13 @@
   "s": "aktif",
   "y": 161605
  },
+ "openzeppelin.com": {
+  "d": "2026-12-22",
+  "p": "2026-12-21",
+  "r": "OpenZeppelin/openzeppelin-contracts",
+  "s": "aktif",
+  "y": 27397
+ },
  "orangedatamining.com": {
   "d": "2026-12-21",
   "p": "2026-12-17",
@@ -4759,7 +4759,7 @@
   "s": "aktif",
   "y": 3867
  },
- "phoenix.arize.com": {
+ "arize.com/phoenix": {
   "d": "2026-12-21",
   "p": "2026-12-20",
   "r": "Arize-ai/phoenix",
@@ -4794,13 +4794,6 @@
   "s": "aktif",
   "y": 43343
  },
- "pocketbase.io": {
-  "d": "2026-12-21",
-  "p": "2021-10-12",
-  "r": "marcusolsson/gophers",
-  "s": "arşiv",
-  "y": 245
- },
  "pola.rs": {
   "d": "2026-12-21",
   "p": "2026-12-18",
@@ -4809,11 +4802,11 @@
   "y": 40828
  },
  "prefect.io": {
-  "d": "2026-12-21",
-  "p": "2026-12-21",
-  "r": "PrefectHQ/fastmcp",
+  "d": "2026-12-22",
+  "p": "2026-12-22",
+  "r": "PrefectHQ/prefect",
   "s": "aktif",
-  "y": 29070
+  "y": 24366
  },
  "privatebin.info": {
   "d": "2026-10-12",
@@ -4857,7 +4850,7 @@
   "s": "aktif",
   "y": 950
  },
- "purecss.io": {
+ "pure-css.github.io": {
   "d": "2026-12-21",
   "p": "2026-12-18",
   "r": "pure-css/pure",
@@ -4865,11 +4858,18 @@
   "y": 23706
  },
  "pyinstaller.org": {
-  "d": "2026-12-21",
-  "p": "2026-12-17",
-  "r": "readthedocs/sphinx_rtd_theme",
+  "d": "2026-12-22",
+  "p": "2026-12-21",
+  "r": "pyinstaller/pyinstaller",
   "s": "aktif",
-  "y": 5127
+  "y": 13175
+ },
+ "qbittorrent.org": {
+  "d": "2026-12-22",
+  "p": "2026-12-21",
+  "r": "qbittorrent/qBittorrent",
+  "s": "aktif",
+  "y": 42938
  },
  "qdrant.tech": {
   "d": "2026-12-21",
@@ -4879,11 +4879,11 @@
   "y": 36111
  },
  "qgis.org": {
-  "d": "2026-12-21",
+  "d": "2026-12-22",
   "p": "2026-12-21",
-  "r": "qgis/QGIS-Website",
+  "r": "qgis/QGIS",
   "s": "aktif",
-  "y": 79
+  "y": 15030
  },
  "quartz.jzhao.xyz": {
   "d": "2026-12-21",
@@ -4891,13 +4891,6 @@
   "r": "jackyzha0/quartz",
   "s": "aktif",
   "y": 13757
- },
- "r-project.org": {
-  "d": "2026-12-21",
-  "p": "2026-11-06",
-  "r": "Vincenius/bsky-embed",
-  "s": "aktif",
-  "y": 247
  },
  "rabbitmq.com/tutorials": {
   "d": "2026-12-21",
@@ -4948,14 +4941,14 @@
   "s": "aktif",
   "y": 77786
  },
- "rocket.chat": {
+ "rocketchat.com": {
   "d": "2026-10-05",
   "p": "2026-10-05",
   "r": "RocketChat/Rocket.Chat",
   "s": "aktif",
   "y": 46210
  },
- "roocode.com": {
+ "roomote.dev": {
   "d": "2026-12-21",
   "p": "2026-12-19",
   "r": "RooCodeInc/Roomote",
@@ -4970,11 +4963,11 @@
   "y": 19413
  },
  "scala-lang.org": {
-  "d": "2026-12-21",
-  "p": "2026-12-20",
-  "r": "softwaremill/sttp",
+  "d": "2026-12-22",
+  "p": "2026-12-21",
+  "r": "scala/scala",
   "s": "aktif",
-  "y": 1507
+  "y": 14512
  },
  "scikit-learn.org/stable": {
   "d": "2026-12-21",
@@ -5005,11 +4998,11 @@
   "y": 7048
  },
  "simplex.chat": {
-  "d": "2026-10-12",
-  "p": "2026-10-12",
-  "r": "simplex-chat/simplexmq",
+  "d": "2026-12-22",
+  "p": "2026-12-21",
+  "r": "simplex-chat/simplex-chat",
   "s": "aktif",
-  "y": 856
+  "y": 19938
  },
  "socket.io": {
   "d": "2026-12-21",
@@ -5082,11 +5075,11 @@
   "y": 18105
  },
  "swift.org": {
-  "d": "2026-12-21",
-  "p": "2026-12-20",
-  "r": "swiftlang/sourcekit-lsp",
+  "d": "2026-12-22",
+  "p": "2026-12-22",
+  "r": "swiftlang/swift",
   "s": "aktif",
-  "y": 3947
+  "y": 70742
  },
  "syncthing.net": {
   "d": "2026-10-12",

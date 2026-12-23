@@ -45,7 +45,7 @@ var T = {
     by:"Ekleyen",
     rel:"Benzerleri",
     verified:function(d){ return "Son doğrulama: " + d },
-    verwarn:"(Bot engeli — elle bakılmalı)",
+    blockedB:"Bot engeli", blocked:function(d){ return "Bot engeli, son deneme " + d },
     pickTip:"Bu alana ilk girenin gitmesi gereken yer",
     page:function(a,b){return a+" / "+b+" Sayfa"},
     prev:"Önceki", next:"Sonraki",
@@ -53,7 +53,8 @@ var T = {
     sortLbl:"Sırala:", sortAria:"Sıralama", more:"devamını oku",
     sib:"Bu alandaki diğer başlıklar", allAreas:"← Tüm alanlar",
     remove:function(x){ return x+" süzgecini kaldır" },
-    results:function(q,n){ return "“"+q+"” için "+n+" sonuç" },
+    results:function(q,n){ return "“"+q+"” için "+fmtN(n)+" sonuç" },
+    wide:function(n){ return "Bütün dizinde ara ("+fmtN(n)+")" },
     didYouMean:"Bunu mu demek istedin:", scArea:"Alan", scCat:"Başlık",
     relevance:"Alakaya göre",
     all:"Tüm bağlantılar",
@@ -118,6 +119,8 @@ var T = {
     tooBig:function(n){ return n+" bağlantı issue adresine sığmaz. Dosyayı indir, issue'ya ekle." },
     bIssue:"GitHub'da aç", bCopy:"Kopyala", bJson:"JSON indir", bCsv:"CSV indir",
     copied:"Kopyalandı",
+    fAll:"baglantilar", fSaved:"kayitli", fList:"liste", fTumu:"tumu", fNew:"yeni-baglantilar",
+    bulkT:function(n){ return "[toplu] "+n+" bağlantı önerisi" }, bulkB:"Dizinde bulunmayan bağlantılar:",
     kb:'<span><kbd>/</kbd> Ara</span><span><kbd>Ctrl K</kbd> Komutlar</span><span><kbd>r</kbd> Rastgele</span><span><kbd>?</kbd> Kısayollar</span><span><kbd>Esc</kbd> Temizle</span>',
     proof:function(n, d, a){ return n+" bağlantı, son kontrol "+d+". "+a+" kayıt arşiv ya da durgun diye işaretli. İzleyici yok, çevrimdışı çalışır." },
     tryLbl:"Dene:", tryQs:["llm", "postgres", "regex", "self-hosted", "diyagram", "renk paleti"],
@@ -125,6 +128,7 @@ var T = {
     nRes:function(n){ return fmtN(n)+" sonuç" },
     noPaid:"Ücretli ve freemium gizle", noPaidShort:"Yalnız ücretsiz",
     saved:"Kaydedilenler", savedEmpty:"Henüz kayıt yok. Bir kayıttaki ☆ ile buraya ekle; liste yalnızca bu tarayıcıda durur, hesap yok.",
+    savedGone:"Kaydetmiştin, artık dizinde değil: ", savedDrop:"Bunları unut",
     save:function(x){ return x+" kaydet" }, unsave:function(x){ return x+" kaydedilenlerden çıkar" },
     share:"Paylaşım bağlantısını kopyala", shared:"Paylaşılan liste",
     sharedLead:"Biri bu listeyi seninle paylaştı. Sen kaydetmedikçe hiçbir şey saklanmıyor.",
@@ -141,6 +145,7 @@ var T = {
     otherLang:"İngilizce açıklamalarda da ara",
     suggest:function(x){ return "“"+x+"” için bir site öner" },
     visit:"Siteyi aç ↗", another:"Başka bir rastgele kayıt",
+    oneKey:"Tek tuşlu kısayollar açık (/, r, j, k, ?)",
     palLabel:"Komut paleti", palPh:"Bir kayda, başlığa ya da komuta git…", palNone:"Eşleşen yok",
     gAct:"Komutlar", gField:"Alanlar", gCat:"Başlıklar", gRec:"Kayıtlar",
     aRand:"Rastgele kayıt", aHome:"Fihrist (giriş)", aKeys:"Klavye kısayolları",
@@ -163,7 +168,7 @@ var T = {
     by:"Added by",
     rel:"Similar",
     verified:function(d){ return "Last verified: " + d },
-    verwarn:"(Bot-blocked — needs a manual look)",
+    blockedB:"Bot-blocked", blocked:function(d){ return "Bot-blocked, last try " + d },
     pickTip:"Where to go first in this area",
     page:function(a,b){return "Page "+a+" / "+b},
     prev:"Prev", next:"Next"      ,
@@ -171,7 +176,8 @@ var T = {
     sortLbl:"Sort:", sortAria:"Sort order", more:"read more",
     sib:"Other headings in this area", allAreas:"← All areas",
     remove:function(x){ return "Remove filter: "+x },
-    results:function(q,n){ return n+" results for “"+q+"”" },
+    results:function(q,n){ return fmtN(n)+(n === 1 ? " result" : " results")+" for “"+q+"”" },
+    wide:function(n){ return "Search the whole index ("+fmtN(n)+")" },
     didYouMean:"Did you mean:", scArea:"Area", scCat:"Heading",
     relevance:"By relevance",
     all:"All links",
@@ -198,7 +204,7 @@ var T = {
     quick:"Quick filters",
     srcLess:"− Hide sources",
     srcShow:function(n){ return "Show "+n+" sources" },
-    fShow:function(n){ return "Show "+n+" results" },
+    fShow:function(n){ return "Show "+n+(n === 1 ? " result" : " results") },
     listsHead:"Lists & collections",
     backCat:"← Other entries under this heading", permaTip:"Link to this entry", perma:"link",
     recent:"Recently added", recentLead:function(n){ return "The "+n+" newest entries, by month." },
@@ -236,18 +242,21 @@ var T = {
     tooBig:function(n){ return n+" links will not fit in an issue URL. Download the file and attach it." },
     bIssue:"Open on GitHub", bCopy:"Copy", bJson:"Download JSON", bCsv:"Download CSV",
     copied:"Copied",
+    fAll:"links", fSaved:"saved", fList:"list", fTumu:"all", fNew:"new-links",
+    bulkT:function(n){ return "[bulk] "+n+" link suggestion"+(n === 1 ? "" : "s") }, bulkB:"Links not in the directory:",
     kb:'<span><kbd>/</kbd> Search</span><span><kbd>Ctrl K</kbd> Commands</span><span><kbd>r</kbd> Random</span><span><kbd>?</kbd> Shortcuts</span><span><kbd>Esc</kbd> Clear</span>',
     proof:function(n, d, a){ return n+" links, last checked "+d+". "+a+" flagged archived or dormant. No trackers, works offline." },
     tryLbl:"Try:", tryQs:["llm", "postgres", "regex", "self-hosted", "diagram", "color palette"],
     filtN:function(n){ return "Filter" + (n ? " (" + n + ")" : "") },
-    nRes:function(n){ return fmtN(n)+" results" },
+    nRes:function(n){ return fmtN(n)+(n === 1 ? " result" : " results") },
     noPaid:"Hide paid & freemium", noPaidShort:"Free only",
     saved:"Saved", savedEmpty:"Nothing saved yet. Use ☆ on any entry to keep it here; the list lives in this browser only, no account.",
+    savedGone:"You saved these, but they have left the directory: ", savedDrop:"Forget them",
     save:function(x){ return "Save "+x }, unsave:function(x){ return "Remove "+x+" from saved" },
     share:"Copy share link", shared:"Shared list",
     sharedLead:"Someone shared this list with you. Nothing is stored unless you save it.",
     sharedBad:"This shared list names no entry this directory knows.",
-    saveAll:"Save all", savedAll:function(n){ return "Saved "+n+" entries" },
+    saveAll:"Save all", savedAll:function(n){ return "Saved "+n+(n === 1 ? " entry" : " entries") },
     cmp:"Compare", cmpA:function(x){ return "Compare "+x }, cmpHead:"Comparison", cmpMax:"Up to 3 entries can be compared",
     cmpGo:function(n){ return "Compare ("+n+")" }, cmpClear:"Clear",
     cmpOff:function(x){ return "Remove "+x+" from the comparison" },
@@ -259,6 +268,7 @@ var T = {
     otherLang:"Search the Turkish descriptions too",
     suggest:function(x){ return "Suggest a site for “"+x+"”" },
     visit:"Open the site ↗", another:"Another random entry",
+    oneKey:"Single-key shortcuts on (/, r, j, k, ?)",
     palLabel:"Command palette", palPh:"Jump to an entry, heading or action…", palNone:"Nothing matches",
     gAct:"Actions", gField:"Areas", gCat:"Headings", gRec:"Entries",
     aRand:"Random entry", aHome:"Index (home)", aKeys:"Keyboard shortcuts",
@@ -273,7 +283,8 @@ var data  = window.LINKS || [];
    birakiyordu. Tercihler yalnizca bir kolaylik: okunamazsa varsayilanla devam. */
 var store = {
   get: function(k){ try{ return localStorage.getItem(k) }catch(e){ return null } },
-  set: function(k, v){ try{ localStorage.setItem(k, v) }catch(e){} }
+  /* Yazilip yazilamadigini donduruyor (raf, 45-shelf). */
+  set: function(k, v){ try{ localStorage.setItem(k, v); return true }catch(e){ return false } }
 };
 var theme = store.get("theme");
 var lang, q, activeTags, activeCat, sortBy, pages, onlyPicks, activeSrc, single, recent, activeField;
@@ -284,6 +295,9 @@ var fmtN = function(n){ return String(n).replace(/\B(?=(\d{3})+$)/g, lang === "t
 var esc = function(s){return String(s).replace(/[&<>"]/g,function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
 
+/* Metindeki `kod` parcalari <code> olarak (emit._code ile ayni); kacis once.
+   Vurgulu metin descPart'tan (40-items) geciyor. */
+var ticks = function(h){ return h.replace(/`([^`<>]+)`/g, "<code>$1</code>") };
 /* Arama motoru search.js'te; buradaki adlar eski cagrilar icin. */
 var fold = Search.fold, host = Search.host;
 function ukey(u){
@@ -292,7 +306,10 @@ function ukey(u){
 }
 /* Kategori etiketleri kayit basina degil, links.js'te bir kez (window.CATS)
    geliyor. */
-var CATLBL = {};
+/* Adresten gelen anahtarlarla bakilan sozluklerin hepsi prototipsiz:
+   ?f=constructor ya da ?lang=toString Object.prototype'a dusmesin. */
+function dict(o){ var r = Object.create(null); Object.keys(o || {}).forEach(function(k){ r[k] = o[k] }); return r }
+var CATLBL = dict();
 (window.CATS || []).forEach(function(c){ CATLBL[c[0]] = {tr:c[1], en:c[2]} });
 function catLbl(k, l){ return (CATLBL[k] || {})[l] || k }
 
@@ -353,12 +370,12 @@ var GROUPS = window.GROUPS || [];
 
 /* Ust kategori (alan) <-> kategori eslemeleri. Giris artik alanlari
    gosteriyor; bir alana girilince alt kategorileri, oradan kayitlar geliyor. */
-var FIELDBYKEY = {}, CATFIELD = {};
+var FIELDBYKEY = dict(), CATFIELD = dict();
 GROUPS.forEach(function(g){
   FIELDBYKEY[g.key] = g;
   (g.cats || []).forEach(function(k){ CATFIELD[k] = g.key; });
 });
-var CATBYKEY = {};
+var CATBYKEY = dict();
 CATS.forEach(function(c){ CATBYKEY[c.key] = c; });
 function catName(k){ return CATBYKEY[k] ? CATBYKEY[k][lang] : k; }
 /* Alanin icinde gosterilen baslik adi: "YZ · Modeller" -> "Modeller"; alanin
@@ -367,20 +384,20 @@ function catName(k){ return CATBYKEY[k] ? CATBYKEY[k][lang] : k; }
 function shortCat(k){ return catName(k).replace(/^\S{1,3} · /, "") }
 
 /* Kategori basina kayitlar: sayilar ve orneklem icin bir kez turetilir; veri sabit. */
-var BYCAT = {};
+var BYCAT = dict();
 data.forEach(function(d){ (BYCAT[d.cat] = BYCAT[d.cat] || []).push(d); });
 
-var TAGCOUNT = {};
+var TAGCOUNT = dict();
 data.forEach(function(d){ (d.tags||[]).forEach(function(t){ TAGCOUNT[t]=(TAGCOUNT[t]||0)+1 }) });
-var TAGLBL = window.TAGLABELS || {};
+var TAGLBL = dict(window.TAGLABELS);
 function tagLabel(t){
   var l = TAGLBL[t];
   return l ? l[lang === "tr" ? 0 : 1] : t;
 }
-var SRCMAP = window.SOURCES || {};
-var SRCCOUNT = {};
+var SRCMAP = dict(window.SOURCES);
+var SRCCOUNT = dict();
 data.forEach(function(d){ SRCCOUNT[d.src] = (SRCCOUNT[d.src]||0) + 1 });
-var INTROS = window.INTROS || {};
+var INTROS = dict(window.INTROS);
 /* Kuratorlu karsilastirma: kayit basina [rakibin sirasi, eksen]. Bir yonde yazilmis ama iki
    yonde gosteriliyor: A "B'ye karsi" diyorsa B'nin sayfasinda da A cikiyor. */
 var AXES = window.AXES || [];
@@ -394,10 +411,22 @@ data.forEach(function(d, i){
 /* Kalici baglanti URL anahtarina bagli (sema, www ve sondaki / atilmis adres).
    Ilk surum kayit adini kullaniyordu; ayni adli iki kayit oldugunda baglanti
    yanlis kayda gidiyordu. Eski ?e=<ad> baglantilari icin ad dizini de duruyor. */
-/* Object.create(null): ?cmp=constructor / ?e=toString must not hit Object.prototype */
-var NAMEIDX = Object.create(null), KEYIDX = Object.create(null);
+var NAMEIDX = dict(), KEYIDX = dict();
 data.forEach(function(d){ NAMEIDX[d.name] = d; KEYIDX[d._k] = d });
-function byPerma(v){ return KEYIDX[v] || NAMEIDX[v] || null }
+/* Adresi degisen kayitlar: eski anahtar bugunku kayda gidiyor. Paylasilan ?e=,
+   ?list=, ?cmp= baglantilari ve tarayicidaki raf (45-shelf) bosa dusmesin.
+   Kaynak: data/removed.txt'teki "re-addressed to" satirlari. */
+var MOVED = dict(window.MOVED);
+function liveKey(k){ return KEYIDX[k] ? k : MOVED[k] || k }
+/* Adi degisen kayitlarin ada dayali eski ?e= baglantilari (ilk surum). */
+var OLD_NAMES = dict({
+  "Windsurf": "devin.ai/desktop", "NotebookLM": "notebook.google.com", "LMArena (Chatbot Arena)": "arena.ai",
+  "Papers with Code": "huggingface.co/papers/trending", "Roo Code": "roomote.dev", "remove.bg": "canva.com/features/background-remover",
+  "Prompt Security": "sentinelone.com/platform/securing-ai", "Opendatasoft": "hub.huwise.com", "IT Governance": "grcsolutions.io",
+  "JUnit 5": "junit.org", "Blueprint.am": "blueprint.io",
+  "Full Page Screen Capture": "chromewebstore.google.com/detail/gofullpage-full-page-scre/fdpohaocaechififmbbbbbknoalclacl"
+});
+function byPerma(v){ return KEYIDX[liveKey(v)] || NAMEIDX[v] || KEYIDX[liveKey(OLD_NAMES[v])] || null }
 
 /* ------------------------------------------------------------ URL state */
 /* Sayfa numarasinin hangi listeye ait oldugu: yalnizca bir kategorinin kendi
@@ -416,7 +445,7 @@ function keyList(v, max){
   if(!v || v.length > LIST_CHARS) return [];
   var out = [];
   v.split(",").forEach(function(k){
-    var d = KEYIDX[k];
+    var d = KEYIDX[liveKey(k)];
     if(d && out.indexOf(d._k) < 0 && out.length < max) out.push(d._k);
   });
   return out;
@@ -426,6 +455,23 @@ function keyList(v, max){
    duzeltilir. Ekim 2026: 'verialan' (Veri) Veri & Yapay Zeka'ya katildi. */
 var OLD_FIELDS = {verialan: "yapayzeka"};
 
+/* p=2 listenin kendisi. Cok bolumlu listede (?tag=python basliklara ayriliyor)
+   her bolumun sayfasi ayri: p=web.2, birden coksa p=web.2-diller.3. Yalnizca
+   ilki adrese yaziliyordu; bir kayda gidip donunce hepsi birinci sayfadaydi. */
+function readPages(v){
+  pages = {};
+  v.split("-").forEach(function(s){
+    var m = /^(?:([a-z0-9_]+)\.)?(\d{1,6})$/.exec(s);
+    if(!m || +m[2] < 2) return;
+    if(m[1] && !CATBYKEY[m[1].replace(/_l$/, "")]) return;
+    pages[m[1] || pageKey()] = +m[2];
+  });
+}
+function pageParam(){
+  var main = pageKey(), out = pages[main] > 1 ? [String(pages[main])] : [];
+  Object.keys(pages).forEach(function(k){ if(k !== main && pages[k] > 1) out.push(k + "." + pages[k]) });
+  return out.join("-");
+}
 function pageKey(){ return (activeCat && sortBy === "cat" && !q) ? activeCat : "_" }
 /* Sakin gezinme: arama/suzgec yok. Giris ve alan gorunumu sayfalanmiyor. */
 function calmView(){
@@ -438,7 +484,7 @@ function readURL(){
   var p = new URLSearchParams(location.search);
   /* Bozuk yuzde kodlamasi (%E0%A4%A) cozulunce yerine U+FFFD geliyor: kutuda
      "?" gibi gorunmesin, adres de checkURL ile temizleniyor. */
-  q          = (p.get("q") || "").replace(/�/g, "").trim();
+  q          = Search.clip((p.get("q") || "").replace(/�/g, "").trim());
   activeCat  = p.get("cat") || null;
   sortBy     = p.get("sort") || "cat";
   activeTags = (p.get("tag") || "").split(",").filter(Boolean);
@@ -447,7 +493,7 @@ function readURL(){
   single     = p.get("e") || null;
   recent     = p.get("new") === "1";
   activeField = p.get("f") || null;
-  var oldField = OLD_FIELDS.hasOwnProperty(activeField);
+  var oldField = Object.prototype.hasOwnProperty.call(OLD_FIELDS, activeField);
   if(oldField) activeField = OLD_FIELDS[activeField];
   hidePaid   = p.get("free") === "1";
   /* Eski ?tag=ucretsiz baglantilari: ayni sonucu veren anahtara. */
@@ -459,14 +505,14 @@ function readURL(){
   if(activeField && !FIELDBYKEY[activeField]) activeField = null;
   if(activeSrc && !SRCMAP[activeSrc]) activeSrc = null;
   lang       = p.get("lang") || store.get("lang") || "en";
-  if(!T[lang]) lang = "en";
-  if(!T.tr.sorts[sortBy]) sortBy = "cat";
+  if(lang !== "tr") lang = "en";
+  if(Object.keys(T.tr.sorts).indexOf(sortBy) < 0) sortBy = "cat";
+  /* Eski adres ya da ada dayali baglanti: bundan sonrasi bugunku anahtarla. */
+  single = single && byPerma(single) ? byPerma(single)._k : null;
   if(activeCat && !CATS.some(function(c){return c.key === activeCat})) activeCat = null;
   if(activeCat) activeField = CATFIELD[activeCat] || activeField;
   activeTags = activeTags.filter(function(t){ return TAGCOUNT[t] });
-  pages = {};
-  var pg = parseInt(p.get("p"), 10);
-  if(pg > 1) pages[pageKey()] = pg;
+  readPages(p.get("p") || "");
   if(oldField) writeURL(false);
 }
 
@@ -490,8 +536,7 @@ function urlQuery(){
   if(recent) p.set("new", "1");
   if(sortBy !== "cat") p.set("sort", sortBy);
   if(lang !== "en") p.set("lang", lang);
-  var pg = pages[pageKey()];
-  if(pg > 1 && pagedView()) p.set("p", pg);
+  if(pagedView() && pageParam()) p.set("p", pageParam());
   return p.toString();
 }
 
@@ -501,6 +546,13 @@ function urlQuery(){
    kisa bir not ve adres, ekranda gorunenin adresine cevriliyor. Varsayilan
    degerler (p=1, sort=cat, lang=en) ve izleme anahtarlari not gerektirmiyor. */
 var URL_DEFAULT = {p: "1", sort: "cat", lang: "en"};
+/* Kayit anahtari tasiyan parametrelerde eski anahtarin bugunku hali: adresi
+   degismis bir kaydin baglantisi anlasildi, yalnizca duzeltiliyor. */
+function liveParam(k, v){
+  if(k === "e") return (byPerma(v) || {})._k;
+  if(k !== "cmp" && k !== "list") return v;
+  return v.split(",").map(liveKey).filter(function(x, i, all){ return all.indexOf(x) === i }).join(",");
+}
 function checkURL(){
   var have = new URLSearchParams(location.search), want = new URLSearchParams(urlQuery());
   var bad = false, dirty = false;
@@ -508,12 +560,12 @@ function checkURL(){
     var w = want.get(k);
     if(/^(utm_[a-z]+|fbclid|gclid)$/.test(k)){ dirty = true; return }
     if(w === null){
-      /* Bos arama (?q=, ?q=%20) ve sayfasiz gorunumdeki p not gerektirmiyor. */
-      if(URL_DEFAULT[k] === v || (k === "q" && !v.trim()) || (k === "p" && !pagedView()) ||
+      /* Bos deger (?q=, ?tag=, ?sort=) ve sayfasiz gorunumdeki p not gerektirmiyor. */
+      if(URL_DEFAULT[k] === v || !v.trim() || (k === "p" && !pagedView()) ||
          (k === "f" && activeCat && CATFIELD[activeCat] === v)) dirty = true;
       else bad = true;
     } else if(w !== v){
-      if(w === v.trim()) dirty = true; else bad = true;
+      if(w === v.trim() || w === liveParam(k, v)) dirty = true; else bad = true;
     }
   });
   if(!bad && !dirty) return;
@@ -542,7 +594,9 @@ function passes(d, ignoreCat){
   if(savedView && !isSaved(d._k)) return false;
   if(listKeys && listKeys.indexOf(d._k) < 0) return false;
   if(activeSrc && d.src !== activeSrc) return false;
-  if(!ignoreCat && activeCat && d.cat !== activeCat) return false;
+  /* Bir alanin icindeki arama ve suzgec o alanda kaliyor (?cat= gibi); yan sutun
+     da o alani gosteriyor. Butun dizine cikis: wideHTML. */
+  if(!ignoreCat && (activeCat ? d.cat !== activeCat : activeField && CATFIELD[d.cat] !== activeField)) return false;
   for(var i=0;i<activeTags.length;i++){
     if((d.tags||[]).indexOf(activeTags[i]) < 0) return false;
   }
@@ -607,12 +661,22 @@ function srcLabel(d){
 }
 function srcNote(d){
   var s = SRCMAP[d.src], n = s ? s[lang === "tr" ? "note_tr" : "note_en"] : "";
-  if(d.ver) n += (n ? " · " : "") + T[lang].verified(d.ver) + (d.verw ? " " + T[lang].verwarn : "");
+  if(d.ver) n += (n ? " · " : "") + (d.verw ? checkText(d) : T[lang].verified(d.ver));
   return n;
 }
+/* Son kontrolun tek cumlesi: kart, karsilastirma ve emit.trust ayni seyi soyluyor.
+   verw: site taramayi geri cevirdi; tarih bir dogrulama degil, son deneme. */
+function checkText(d){
+  return !d.ver ? T[lang].unchecked : d.verw ? T[lang].blocked(fmtDay(d.ver)) : fmtDay(d.ver);
+}
 
-/* Aciklamalardaki `kod` parcalari kod olarak gorunsun. */
-function descPart(t){ return hl(t).replace(/`([^`<>]+)`/g, "<code>$1</code>") }
+/* Once `kod` parcalari ayriliyor, sonra her parca vurgulaniyor: tersi sirada
+   <mark> ters tirnaklarin arasina giriyor, kod ham tirnaklariyla kaliyordu. */
+function descPart(t){
+  return t.split(/(`[^`]+`)/).map(function(p, i){
+    return i % 2 ? "<code>"+hl(p.slice(1, -1))+"</code>" : hl(p);
+  }).join("");
+}
 /* Aciklamalarin cogu iki cumle: ilki ne yaptigi, ikincisi komsusundan farki
    ("Unlike X ...", "X'ten farki ..."). Iki parca ayri tasiniyor ki fark, dizinin
    asil soyledigi sey, tek bakista ayrilsin. Ayirma kurali emit._split ile ayni. */
@@ -643,6 +707,7 @@ function itemHTML(d, n, o){
   var chk = "";
   if(!d.dead){
     if(!d.ver) chk = '<span class="badge chk" title="'+esc(L.uncheckedTip)+'">'+esc(L.unchecked)+'</span>';
+    else if(d.verw) chk = '<span class="badge chk" title="'+esc(checkText(d))+'">'+esc(o.big ? checkText(d) : L.blockedB)+'</span>';
     else if(CHECKED_ISO && (Date.parse(CHECKED_ISO) - Date.parse(d.ver)) / 864e5 > STALE_DAYS)
       chk = '<span class="badge chk" title="'+esc(L.staleTip(d.ver))+'">'+esc(L.stale)+'</span>';
   }
@@ -657,8 +722,9 @@ function itemHTML(d, n, o){
      ucretli ve freemium farki gosteriyor. Suzgecte duruyor. */
   var tags = (d.tags||[]).filter(function(t){ return t !== "ücretsiz" }).sort(function(a, b){
     return (TAG_KIND[a] ? TAG_KIND[a] === "tp" ? 0 : 1 : 2) - (TAG_KIND[b] ? TAG_KIND[b] === "tp" ? 0 : 1 : 2);
-  }).map(function(t){
-    return '<span data-tag="'+esc(t)+'"'+(TAG_KIND[t] ? ' class="'+TAG_KIND[t]+'"' : '')+'>'+esc(tagLabel(t))+'</span>' }).join("");
+  }).map(function(t, i){
+    return '<a href="?tag='+encodeURIComponent(t)+'" data-tag="'+esc(t)+'"'+(TAG_KIND[t] ? ' class="'+TAG_KIND[t]+'"' : '')+
+           (activeTags.indexOf(t) >= 0 ? ' aria-current="true"' : '')+(i ? ' tabindex="-1"' : '')+'>'+esc(tagLabel(t))+'</a>' }).join("");
   /* Benzerleri tek bir Tab duragi: ilki sirada, digerlerine ok tuslariyla
      (roving tabindex, 60-events). */
   var nrel = 0;
@@ -725,20 +791,32 @@ var SHELF_KEY = "shelf", SEEN_MAX = 500;
 function readShelf(){
   var v = null;
   try{ v = JSON.parse(store.get(SHELF_KEY) || "null") }catch(e){}
-  var ok = function(a){ return Array.isArray(a) ? a.filter(function(k){ return typeof k === "string" }) : [] };
+  var ok = function(a){
+    return Array.isArray(a) ? a.filter(function(k){ return typeof k === "string" }).map(liveKey)
+      .filter(function(k, i, all){ return all.indexOf(k) === i }) : [];
+  };
   return { s: ok(v && v.s), v: ok(v && v.v) };
 }
 var shelf = readShelf();
 /* Baska sekme kaydettiyse onun yazdigini ez(me): her degisiklikten once diskten tazele. */
-function freshShelf(){ shelf = readShelf() }
+var shelfKept = true;   /* son yazma tuttu mu; tutmadiysa bellekteki raf tek kopya */
+function freshShelf(){ if(shelfKept) shelf = readShelf() }
 if(window.addEventListener) window.addEventListener("storage", function(e){
   if(e.key !== SHELF_KEY) return;
+  shelfKept = true;
   freshShelf();
   if(typeof paintSavedBtn === "function") paintSavedBtn();
 });
-function saveShelf(){ store.set(SHELF_KEY, JSON.stringify(shelf)) }
+function saveShelf(){ shelfKept = store.set(SHELF_KEY, JSON.stringify(shelf)) }
 function isSaved(k){ return shelf.s.indexOf(k) >= 0 }
 function savedCount(){ return shelf.s.filter(function(k){ return KEYIDX[k] }).length }
+/* Kaydedilmis ama dizinden cikarilmis olanlar: sessizce kaybolmasin. */
+function savedGone(){ return shelf.s.filter(function(k){ return !KEYIDX[k] }) }
+function dropGone(){
+  freshShelf();
+  shelf.s = shelf.s.filter(function(k){ return KEYIDX[k] });
+  saveShelf();
+}
 function toggleSave(k){
   freshShelf();
   var i = shelf.s.indexOf(k);
@@ -779,13 +857,14 @@ function toggleCmp(k){
   cmpPick.push(k);
   return true;
 }
-function paintTray(){
+/* full: dorduncu secildi; neden eklenmedigi tepside yaziyor. */
+function paintTray(full){
   var t = $("#tray"), L = T[lang];
   if(!t) return;
   var show = cmpPick.length && !cmpKeys.length;
   t.hidden = !show;
   if(!show){ t.innerHTML = ""; return }
-  t.innerHTML = '<a class="btn primary" href="?cmp='+cmpPick.map(encodeURIComponent).join(",")+'" data-cmpgo="1">'+
+  t.innerHTML = (full ? '<span class="tray-m">'+esc(L.cmpMax)+'</span>' : '')+'<a class="btn primary" href="?cmp='+cmpPick.map(encodeURIComponent).join(",")+'" data-cmpgo="1">'+
       esc(L.cmpGo(cmpPick.length))+'</a>'+
     '<button class="btn" type="button" data-cmpclear="1">'+esc(L.cmpClear)+'</button>';
 }
@@ -906,7 +985,7 @@ function tocItem(key){
   }
   return '<li><a class="tt" href="?cat='+esc(key)+'" data-cat="'+esc(key)+'">'+
            '<span class="tn">'+esc(shortCat(key))+'</span><span class="ld"></span><span class="n">'+rows.length+'</span></a>'+
-         (intro ? '<p class="td">'+esc(firstSentence(intro))+'</p>' : '')+
+         (intro ? '<p class="td">'+ticks(esc(firstSentence(intro)))+'</p>' : '')+
          '<p class="ts">'+esc(sec.map(function(d){ return d.name }).join(", "))+'</p></li>';
 }
 
@@ -987,7 +1066,7 @@ function homeHTML(L){
       ? '<section class="hsec hp"><h2 class="k">'+esc(L.hStart)+'</h2><ol class="hpicks">'+
         strip.map(function(d){
           return '<li><a href="'+esc(d.url)+'" target="_blank" rel="noopener noreferrer">'+esc(d.name)+'</a>'+
-                 '<p>'+esc(firstSentence(descOf(d)))+'</p></li>';
+                 '<p>'+ticks(esc(firstSentence(descOf(d))))+'</p></li>';
         }).join("")+'</ol></section>'
       : "")+
     '<section class="hsec"><h2 class="k">'+esc(L.fxHead)+'<span>'+esc(L.fxNote(nf, CATS.length))+'</span></h2>'+
@@ -1030,12 +1109,16 @@ function fieldHTML(fk, L){
 
 
 
+/* Bu cizimde ekrana gelen listeler: adreste kalan baska bir sayfa numarasi
+   (?tag=rust&p=web.9, o bolum yokken) cizimden sonra dusuyor. */
+var drawnPages = {};
 /* Numarali liste. Sira numarasi sayfalar boyunca surer: ikinci sayfanin ilk
    kaydi 21. Baslik yalnizca verildiyse (listeler bolumu, ay, kategori). */
 function listBlock(key, heading, items, L, o){
   var total = Math.max(1, Math.ceil(items.length / PER_PAGE));
   var page  = Math.min(Math.max(pages[key]||1, 1), total);
   pages[key] = page;
+  drawnPages[key] = 1;
   var off = (page-1)*PER_PAGE;
   return '<section id="c-'+key+'">'+
     (heading ? '<h2 class="sh">'+esc(heading)+'<span class="n">'+items.length+'</span></h2>' : '')+
@@ -1073,9 +1156,22 @@ function qHelpHTML(L, n){
     return CATBYKEY[s.key] ? '<a href="?cat='+esc(s.key)+'" data-cat="'+esc(s.key)+'" data-noq="1">'+
                              esc(L.scCat)+': '+esc(catName(s.key))+'</a>' : "";
   }).filter(Boolean);
+  links.unshift(wideHTML(L, n));
+  links = links.filter(Boolean);
   if(links.length) out += '<p class="qhelp">'+links.join("")+'</p>';
   if(n < 3){ out += '<p class="qhelp" id="qsug"></p>'; askSuggest(q, n) }
   return out;
+}
+/* Alan ya da baslik icindeki aramadan butun dizine: sorgu ve suzgecler kaliyor.
+   Orada daha cok sonuc yoksa baglanti da yok. */
+function wideHTML(L, n){
+  if(!activeCat && !activeField) return "";
+  var c = activeCat, f = activeField, p = qParsed();
+  activeCat = activeField = null;
+  var all = data.filter(function(d){ return passes(d, false) && Search.match(d, p) }).length;
+  var href = "?" + urlQuery();
+  activeCat = c; activeField = f;
+  return all > n ? '<a href="'+esc(href)+'" data-wide="1">'+esc(L.wide(all))+'</a>' : "";
 }
 /* Oneri pahali (sozlukte en yakin kelime + bir tarama daha); her tus
    vurusunda degil, yazmaya 200 ms ara verilince hesaplaniyor ve cizimin
@@ -1113,9 +1209,22 @@ function quickHTML(L, on){
     if(on) return '<button class="chip on qf" type="button" '+at+' aria-label="'+esc(L.remove(lbl))+'">'+
                   esc(lbl)+'<span class="x" aria-hidden="true">✕</span></button>';
     var c = shown.filter(function(d){ return (d.tags||[]).indexOf(t) >= 0 }).length;
-    return c ? '<button class="chip qf" type="button" '+at+' aria-pressed="false">'+esc(lbl)+
+    return c ? '<button class="chip qf" type="button" '+at+' data-c="'+c+'" aria-pressed="false">'+esc(lbl)+
                ' <span class="c">'+fmtN(c)+'</span></button>' : "";
   }).join("");
+}
+
+/* Genis ekranda sayi ve siralama ciplerle ayni satirda kalsin: sigmayinca en
+   az sonuclu oneri gizleniyor (Suz panelinde hepsi var). Telefonda serit zaten
+   yana kayiyor, orada hicbiri gizlenmez. */
+function fitRow(){
+  var sp = document.querySelector(".tb .sp"); if(!sp) return;
+  var chips = [].slice.call(document.querySelectorAll(".tb .qf[data-c]"));
+  chips.forEach(function(b){ b.hidden = false });
+  if(matchMedia("(max-width:720px)").matches) return;
+  chips.sort(function(a, b){ return a.dataset.c - b.dataset.c });
+  function mid(n){ var r = n.getBoundingClientRect(); return r.top + r.height / 2 }
+  while(chips.length && mid(sp) - mid($("#filtb")) > 4) chips.shift().hidden = true;
 }
 
 function tbHTML(L, n, total){
@@ -1280,7 +1389,10 @@ var chromeLang = null;
 function listPageHTML(L, shown){
   var h = q ? L.results(q, shown.length)
             : listKeys ? L.shared : savedView ? L.saved
+            : activeField ? FIELDBYKEY[activeField][lang]
             : (onlyPicks && !activeTags.length && !activeSrc ? L.hStart : L.all);
+  var total = !activeField ? data.length
+    : FIELDBYKEY[activeField].cats.reduce(function(s, k){ return s + (BYCAT[k] ? BYCAT[k].length : 0) }, 0);
   var body, lead = "";
   if(listKeys){
     lead = '<p class="lede">'+esc(listKeys.length ? L.sharedLead : L.sharedBad)+'</p>'+
@@ -1290,6 +1402,8 @@ function listPageHTML(L, shown){
     lead = savedCount()
       ? '<p class="shelfx"><button class="btn" type="button" data-share="1">'+esc(L.share)+'</button></p>'
       : '<p class="lede">'+esc(L.savedEmpty)+'</p>';
+    if(savedGone().length) lead += '<p class="lede gone">'+esc(L.savedGone+savedGone().join(", "))+
+      ' <button class="btn" type="button" data-dropgone="1">'+esc(L.savedDrop)+'</button></p>';
   }
   var bare = !q && !activeTags.length && !activeSrc && !hidePaid && !onlyPicks;
   if(!shown.length) body = (savedView || listKeys) && bare ? "" : emptyHTML(L);
@@ -1301,8 +1415,8 @@ function listPageHTML(L, shown){
   } else {
     body = listBlock("_", null, sorted(shown), L, {year: sortBy === "new", path: true});
   }
-  return '<div class="catpage">'+crumbHTML(L)+'<h1 class="ph">'+esc(h)+'</h1>'+lead+
-    tbHTML(L, shown.length, data.length)+qHelpHTML(L, shown.length)+body+'</div>';
+  return '<div class="catpage">'+crumbHTML(L, activeField)+'<h1 class="ph">'+esc(h)+'</h1>'+lead+
+    tbHTML(L, shown.length, total)+qHelpHTML(L, shown.length)+body+'</div>';
 }
 
 /* Tek kayit: yol izi, kaydin kendisi buyuk (ad h1), benzerleri, geri donus. */
@@ -1335,8 +1449,10 @@ function singleHTML(L, d){
   '</div>';
 }
 
-/* Karsilastirma (?cmp=a,b,c): dizinin kendi alanlari yan yana. Ilk sutun
-   (satir adlari) telefonda yapisik, kayit sutunlari yatay kaydirmada yerine oturuyor. */
+/* Karsilastirma (?cmp=a,b,c): dizinin kendi alanlari yan yana. Telefonda satir
+   adi kendi satirinda, hucrelerin ustunde ve yapisik; iki kayit yan yana sigiyor,
+   ucuncusu yana kaydirinca yerine oturuyor. CSS orada tr'yi grid yaptigi icin
+   tablo rolleri acikca yazili. */
 var PRICE = ["ücretsiz", "freemium", "ücretli"];
 function cmpHTML(L){
   var rows = cmpKeys.map(function(k){ return KEYIDX[k] });
@@ -1347,28 +1463,31 @@ function cmpHTML(L){
     return out.filter(function(x, i){ return out.indexOf(x) === i }).join("<br>") || none;
   }
   var line = [
-    [R.what, function(d){ return esc(firstSentence(descOf(d))) }],
+    [R.what, function(d){ return ticks(esc(firstSentence(descOf(d)))) }],
     [R.price, function(d){
       var p = (d.tags||[]).filter(function(t){ return PRICE.indexOf(t) >= 0 });
       return p.length ? esc(tagLabel(p[0])) : none }],
     [R.src, function(d){ return esc(srcLabel(d)) }],
-    [R.ver, function(d){ return esc(d.ver ? fmtDay(d.ver) : L.unchecked) }],
+    [R.ver, function(d){ return esc(checkText(d)) }],
     [R.repo, function(d){ return d.hs ? esc(L.repo[d.hs]) : none }],
     [R.tags, function(d){
       return esc((d.tags||[]).filter(function(t){ return PRICE.indexOf(t) < 0 }).map(tagLabel).join(", ")) || none }],
     [R.vs, vsCell]
   ];
+  /* Hicbir kayitta bilgisi olmayan satir cizilmiyor. */
+  line = line.map(function(r){ return [r[0], rows.map(r[1])] }).filter(function(r){
+    return r[1].some(function(c){ return c !== none }) });
   return '<div class="cmppage">'+crumbHTML(L)+'<h1 class="ph">'+esc(L.cmpHead)+'</h1>'+
     (rows.length < 2 ? '<p class="lede">'+esc(L.cmpOne)+'</p>' : '')+
-    '<div class="cmpwrap" role="region" aria-labelledby="cmpcap" tabindex="0"><table class="cmp">'+
+    '<div class="cmpwrap" role="region" aria-labelledby="cmpcap" tabindex="0"><table class="cmp n'+rows.length+'" role="table">'+
     '<caption id="cmpcap" class="vh">'+esc(L.cmpHead)+'</caption>'+
-    '<thead><tr><td></td>'+rows.map(function(d){
-      return '<th scope="col"><a href="?e='+encodeURIComponent(d._k)+'" data-perma="'+esc(d._k)+'">'+esc(d.name)+'</a>'+
+    '<thead role="rowgroup"><tr role="row"><td></td>'+rows.map(function(d){
+      return '<th scope="col" role="columnheader"><a href="?e='+encodeURIComponent(d._k)+'" data-perma="'+esc(d._k)+'">'+esc(d.name)+'</a>'+
              '<span class="host">'+esc(d._h)+'</span>'+
              '<button class="lnk" type="button" data-cmpoff="'+esc(d._k)+'" aria-label="'+esc(L.cmpOff(d.name))+'">✕</button></th>';
-    }).join("")+'</tr></thead><tbody>'+
+    }).join("")+'</tr></thead><tbody role="rowgroup">'+
     line.map(function(r){
-      return '<tr><th scope="row">'+esc(r[0])+'</th>'+rows.map(function(d){ return '<td>'+r[1](d)+'</td>' }).join("")+'</tr>';
+      return '<tr role="row"><th scope="row" role="rowheader">'+esc(r[0])+'</th>'+r[1].map(function(c){ return '<td role="cell">'+c+'</td>' }).join("")+'</tr>';
     }).join("")+'</tbody></table></div></div>';
 }
 
@@ -1409,7 +1528,10 @@ function renderView(){
        yeniden yazmak belirme animasyonunu ikinci kez oynatirdi. */
     var pre = document.querySelector("#list [data-pre]");
     if(pre && lang === "en"){ pre.removeAttribute("data-pre"); return; }
-    $("#list").innerHTML = homeHTML(L); return;
+    $("#list").innerHTML = homeHTML(L);
+    /* Turkcede hazir giris yerine yenisi geliyor: icerik zaten ekranda, bir daha belirmesin. */
+    if(pre) $("#list").firstChild.classList.add("still");
+    return;
   }
   if(browsing && !activeCat){
     $("#list").innerHTML = fieldHTML(activeField, L);
@@ -1418,13 +1540,16 @@ function renderView(){
   }
 
   var shown = data.filter(keep);
+  drawnPages = {};
   $("#list").innerHTML = activeCat ? catPageHTML(L, shown) : listPageHTML(L, shown);
-  setTitle(L, q ? "“" + q + "”" + (activeCat ? " · " + shortCat(activeCat) : "")
-            : activeCat ? shortCat(activeCat)
+  Object.keys(pages).forEach(function(k){ if(!drawnPages[k]) delete pages[k] });
+  var here = activeCat ? shortCat(activeCat) : activeField ? FIELDBYKEY[activeField][lang] : "";
+  setTitle(L, q ? "“" + q + "”" + (here ? " · " + here : "")
+            : here ? here
             : listKeys ? L.shared : savedView ? L.saved
             : onlyPicks && !activeTags.length && !activeSrc ? L.hStart : L.all);
   $("#skipr").hidden = !$("#list .rec");
-  announce(q ? L.results(q, shown.length) : L.count(shown.length, data.length));
+  resultText = q ? L.results(q, shown.length) : L.count(shown.length, data.length);
 }
 /* Arama ve suzgec sonucu ekranda gorunuyor; ekran okuyucuya ise kimse
    soylemiyordu. Canli bolge yalnizca ilk cizimden sonra, sonuc sayisi
@@ -1437,13 +1562,64 @@ function announce(text){
 }
 /* Sekme basligi gorunumu soyluyor: "Squoosh — Useful Sites", "“regex” — Useful Sites". */
 function setTitle(L, s){ document.title = s ? s + " — " + L.title : L.title }
-function render(){ renderView(); syncFilt(); }
+
+/* ------------------------------------------------------------ odak ve duyuru
+   Her cizim #list ve #nav'i bastan yaziyor; tiklanan denetim yok olunca odak
+   BODY'ye dusuyor, klavye ve ekran okuyucu sayfanin basina donuyordu. Tek
+   kural: ayni gorunumde odak ayni denetime geri verilir; gorunum degistiyse
+   odak icerige gecer ve yeni baslik okunur. Yazarken (#q) odaga dokunulmaz. */
+var resultText = "", viewWas = null;
+function viewKey(){
+  return single ? "e:" + single : recent ? "new" : cmpKeys.length ? "cmp"
+    : activeCat ? "cat:" + activeCat : calmView() ? (activeField ? "f:" + activeField : "home")
+    : savedView ? "saved" : listKeys ? "shared" : "list";
+}
+var FOCUS_AT = ["pg","save","cmp","cmpoff","tag","src","free","pick","clrf","q","qf","cat","field","perma","rel","vs","wide",
+                "home","all","recent","go","share","saveall","near","olang","suggest","rand"];
+/* Cizimden once: odaktaki ogenin yeniden bulunabilecegi seciciler, dardan
+   genise (ayni kaydin ayni dugmesi, yoksa sayfadaki ilk benzeri). */
+function focusSel(el){
+  var box = el && el.closest && el.closest("#list,#nav,#tray");
+  if(!box || el === box) return null;
+  if(el.id) return ["#" + el.id];
+  var at = FOCUS_AT.filter(function(a){ return el.hasAttribute("data-" + a) })[0];
+  if(!at) return [];
+  var quote = function(v){ return '"' + String(v).replace(/["\\]/g, "\\$&") + '"' };
+  var own = "[data-" + at + "=" + quote(el.getAttribute("data-" + at)) + "]", rec = el.closest(".rec");
+  return (rec ? ["#list .rec[data-k=" + quote(rec.dataset.k) + "] " + own] : []).concat("#" + box.id + " " + own);
+}
+function focusTo(sels, show){
+  for(var i=0;i<sels.length;i++){
+    var n = document.querySelector(sels[i]);
+    if(n && n.getClientRects().length){ n.focus({preventScroll: !show}); if(document.activeElement === n) return }
+  }
+}
+function render(){
+  var el = document.activeElement, back = focusSel(el), key = false;
+  try{ key = !!back && el.matches(":focus-visible") }catch(e){}
+  resultText = "";
+  renderView(); fitRow(); syncFilt();
+  var was = viewWas;
+  viewWas = viewKey();
+  if(!liveReady) return;
+  if(was !== viewWas && el !== $("#q")){
+    focusTo(["#list"]);
+    var h = document.querySelector("#list h1") || $("#hero");
+    say([h ? h.textContent.trim() : "", q ? "" : resultText].filter(Boolean).join(". "));
+    return;
+  }
+  if(back) focusTo(back.concat("#filtb", "#list"), key);
+  if(resultText) announce(resultText);
+}
 
 function update(push){ writeURL(push); render(); }
 function resetView(){
   q = ""; activeTags = []; activeCat = null; activeField = null; onlyPicks = false; activeSrc = null;
   single = null; recent = false; hidePaid = false; savedView = false; listKeys = null; cmpKeys = []; pages = {};
 }
+/* Bir alanin sayfasi her zaman icindekiler gorunumu: "Tum baglantilar"dan
+   kalan A-Z siralamasi onu butun dizinin listesine ceviriyordu. */
+function openField(k){ resetView(); sortBy = "cat"; activeField = k; update(true); scrollTop() }
 function clearAll(){ resetView(); update(true) }
 /* Logo ve yol izinin "Fihrist" halkasi: her seyi birakip girise don. */
 function goHome(){
@@ -1455,7 +1631,7 @@ var typeTimer;
 $("#q").addEventListener("input", function(e){
   /* Aciklama dizini bos zamana birakildi; yazmaya baslandiysa beklenmiyor. */
   indexDescs();
-  q = e.target.value.trim(); single = null; recent = false; cmpKeys = []; pages = {}; render();
+  q = Search.clip(e.target.value.trim()); single = null; recent = false; cmpKeys = []; pages = {}; render();
   clearTimeout(typeTimer);
   typeTimer = setTimeout(function(){ writeURL(false) }, 400);   /* do not pollute the history stack */
 });
@@ -1486,12 +1662,7 @@ document.addEventListener("click", function(e){
     paintSavedBtn();
     say(on ? L0.save(d0.name) + " ✓" : L0.unsave(d0.name) + " ✓");
     /* Kayitli gorunumde cikarilan kart listeden dusuyor; baska yerde yerinde guncelleniyor ki odak kaybolmasin. */
-    if(savedView){
-      render();
-      var nx = $("#list .name") || $("#list");
-      if(nx){ if(!nx.hasAttribute("tabindex") && nx.id === "list") nx.setAttribute("tabindex", "-1"); nx.focus() }
-      return;
-    }
+    if(savedView){ render(); focusTo(["#list .name", "#list"], true); return }
     svb.setAttribute("aria-pressed", String(on));
     svb.title = on ? L0.unsave(d0.name) : L0.save(d0.name);
     svb.firstChild.textContent = on ? "★" : "☆";
@@ -1499,8 +1670,9 @@ document.addEventListener("click", function(e){
   }
   var cb = e.target.closest("[data-cmp]");
   if(cb){
-    if(toggleCmp(cb.dataset.cmp)) cb.setAttribute("aria-pressed", String(cmpPick.indexOf(cb.dataset.cmp) >= 0));
-    paintTray();
+    var took = toggleCmp(cb.dataset.cmp);
+    if(took) cb.setAttribute("aria-pressed", String(cmpPick.indexOf(cb.dataset.cmp) >= 0));
+    paintTray(!took);
     return;
   }
   if(e.target.closest("[data-cmpgo]")){
@@ -1512,7 +1684,7 @@ document.addEventListener("click", function(e){
   if(e.target.closest("[data-cmpclear]")){
     cmpPick = [];
     document.querySelectorAll("[data-cmp]").forEach(function(b){ b.setAttribute("aria-pressed", "false") });
-    paintTray();
+    paintTray(); focusTo(["#list"]);
     return;
   }
   var co = e.target.closest("[data-cmpoff]");
@@ -1527,6 +1699,7 @@ document.addEventListener("click", function(e){
     render(); say(T[lang].savedAll((listKeys || []).length));
     return;
   }
+  if(e.target.closest("[data-dropgone]")){ dropGone(); render(); return }
   var shb = e.target.closest("[data-share]");
   if(shb){
     var keep2 = shelf.s.filter(function(k){ return KEYIDX[k] }).slice(0, LIST_MAX);
@@ -1547,8 +1720,7 @@ document.addEventListener("click", function(e){
   /* Arac cubugundaki "Suzgecleri temizle": sorgu ve baslik kaliyor, suzgecler gidiyor. */
   if(e.target.closest("[data-clrf]")){
     activeTags = []; activeSrc = null; hidePaid = false; onlyPicks = false; pages = {};
-    update(true);
-    var fb0 = $("#filtb"); if(fb0) fb0.focus();
+    update(true); focusTo(["#filtb"], true);
     return;
   }
   if(e.target.closest("#palb")){ hideMenu(); openPal(); return }
@@ -1578,13 +1750,18 @@ document.addEventListener("click", function(e){
      acsin (href'ler gercek adresler), uygulama araya girmesin. */
   var al = e.target.closest("a[href]");
   if(al && (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) &&
-     al.matches("[data-home],[data-recent],[data-all],[data-perma],[data-vs],[data-rel],[data-field],[data-cat],[data-q]")) return;
+     al.matches("[data-home],[data-recent],[data-all],[data-perma],[data-vs],[data-rel],[data-field],[data-cat],[data-q],[data-wide],[data-tag]")) return;
+  if(e.target.closest("[data-wide]")){
+    e.preventDefault();
+    activeCat = null; activeField = null; pages = {}; update(true);
+    return;
+  }
   var hm = e.target.closest("[data-home]");
   if(hm){ e.preventDefault(); goHome(); return }
   var ex = e.target.closest("[data-exp]");
   if(ex){ exportAs(ex.dataset.exp); return }
   var mr = e.target.closest("[data-more]");
-  if(mr){ var ld = mr.previousElementSibling; if(ld) ld.classList.add("open"); mr.remove(); return }
+  if(mr){ var ld = mr.previousElementSibling; if(ld){ ld.classList.add("open"); ld.tabIndex = -1; ld.focus({preventScroll: true}) } mr.remove(); return }
   var pg = e.target.closest("[data-pg]");
   if(pg){
     var parts = pg.dataset.pg.split(":");
@@ -1647,6 +1824,7 @@ document.addEventListener("click", function(e){
   }
   var tg = e.target.closest("[data-tag]");
   if(tg){
+    e.preventDefault();
     var t = tg.dataset.tag, i = activeTags.indexOf(t);
     if(t === "ücretsiz") hidePaid = !hidePaid;
     else if(i >= 0) activeTags.splice(i,1); else activeTags.push(t);
@@ -1660,8 +1838,7 @@ document.addEventListener("click", function(e){
   var fv = e.target.closest("[data-field]");
   if(fv){
     e.preventDefault();
-    var fk = fv.dataset.field;
-    resetView(); activeField = fk; update(true); scrollTop();
+    openField(fv.dataset.field);
     return;
   }
   var nv = e.target.closest("[data-cat]");
@@ -1715,9 +1892,9 @@ $("#skipr").addEventListener("click", function(e){
   e.preventDefault();
   first.focus();
 });
-/* Benzerleri (.rel) tek Tab duragi; aralarinda ok tuslariyla geziliyor. */
+/* Benzerleri (.rel) ve etiketler (.itags) birer Tab duragi; aralarinda ok tuslariyla geziliyor. */
 document.addEventListener("keydown", function(e){
-  var a = e.target.closest && e.target.closest(".rel a");
+  var a = e.target.closest && e.target.closest(".rel a, .itags a");
   if(!a || !/^Arrow(Left|Right|Up|Down)$/.test(e.key)) return;
   var all = Array.prototype.slice.call(a.parentNode.querySelectorAll("a"));
   var i = all.indexOf(a) + (/Right|Down/.test(e.key) ? 1 : -1);
@@ -1734,7 +1911,7 @@ function exportRows(){
             tags:(d.tags||[]).map(tagLabel),
             source:srcLabel(d),
             added:new Date(d.added*1000).toISOString().slice(0,7),
-            verified:d.ver || "",
+            verified:d.verw ? "" : d.ver || "",
             description:descOf(d)};
   });
 }
@@ -1778,7 +1955,7 @@ function download(name, text, mime){
   setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove() }, 4000);
 }
 function exportAs(kind){
-  var base = "baglantilar-" + (savedView ? "kayitli" : listKeys ? "liste" : activeCat || "tumu");
+  var L = T[lang], base = L.fAll + "-" + (savedView ? L.fSaved : listKeys ? L.fList : activeCat || activeField || L.fTumu);
   if(kind === "bookmarks"){
     download(base + ".html", bookmarksHTML(), "text/html;charset=utf-8");
     return;
@@ -1786,8 +1963,8 @@ function exportAs(kind){
   var rows = exportRows();
   if(kind === "json"){
     download(base + ".json", JSON.stringify({
-      source:"Kullanışlı Siteler", checked:CHECKED, lang:lang,
-      filter:{q:q||null, category:activeCat, tags:activeTags, source:activeSrc,
+      source:L.title, checked:CHECKED, lang:lang,
+      filter:{q:q||null, area:activeField, category:activeCat, tags:activeTags, source:activeSrc,
               picksOnly:onlyPicks, hidePaid:hidePaid, saved:savedView, sort:sortBy},
       count:rows.length, links:rows
     }, null, 2), "application/json");
@@ -1847,6 +2024,9 @@ function toggleTheme(){
 }
 function applyTheme(){
   document.documentElement.setAttribute("data-theme", theme === "dark" ? "dark" : "light");
+  /* Telefonda tarayici cubugu da kagidin renginde (--bg). */
+  var tc = document.querySelector('meta[name="theme-color"]');
+  if(tc) tc.content = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
 }
 $("#theme").addEventListener("click", function(){
   hideMenu(); toggleTheme();
@@ -1895,8 +2075,10 @@ document.addEventListener("keydown", function(e){
     return;
   }
   var typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
-  if(e.key === "/" && !typing){ e.preventDefault(); $("#q").focus() }
-  var plain = !typing && !e.ctrlKey && !e.metaKey && !e.altKey;
+  /* Tek tuslu kisayollar "?" penceresinden kapatilabiliyor (WCAG 2.1.4: sesle
+     yazanlar istemeden tetikliyor). Ctrl/Cmd+K ve Esc kaliyor. */
+  var plain = !typing && !e.ctrlKey && !e.metaKey && !e.altKey && oneKeyOn();
+  if(e.key === "/" && plain){ e.preventDefault(); $("#q").focus() }
   if(e.key === "r" && plain){ openRandom() }
   if(e.key === "?" && plain){ e.preventDefault(); openKeys() }
   if((e.key === "j" || e.key === "k") && plain){ e.preventDefault(); stepRec(e.key === "j" ? 1 : -1) }
@@ -1998,12 +2180,12 @@ function palBuild(text){
     ].forEach(function(a){ add(L.gGo, a[0], go(a[1])) });
     GROUPS.forEach(function(g){
       var n = g.cats.reduce(function(s, k){ return s + (BYCAT[k] ? BYCAT[k].length : 0) }, 0);
-      if(n) add(L.gField, g[lang], function(){ resetView(); activeField = g.key; update(true); scrollTop() }, fmtN(n));
+      if(n) add(L.gField, g[lang], function(){ openField(g.key) }, fmtN(n));
     });
     return out;
   }
   GROUPS.filter(function(g){ return hit(g[lang]) }).slice(0, 4).forEach(function(g){
-    add(L.gField, g[lang], function(){ resetView(); activeField = g.key; update(true); scrollTop() });
+    add(L.gField, g[lang], function(){ openField(g.key) });
   });
   CATS.filter(function(c){ return hit(c[lang]) }).slice(0, 6).forEach(function(c){
     add(L.gCat, c[lang], function(){ resetView(); activeCat = c.key; activeField = CATFIELD[c.key] || null; update(true); scrollTop() },
@@ -2076,6 +2258,11 @@ kbh.addEventListener("close", backFocus(kbh));
   });
 });
 
+/* Tek tuslu kisayollar acik mi. Depolama yazilamiyorsa secim bu ziyaret icin
+   bellekte duruyor; yoksa kutuyu kapatmak hicbir seyi kapatmiyordu. */
+var oneKeyMem = null;
+function oneKeyOn(){ return oneKeyMem === null ? store.get("keys") !== "off" : oneKeyMem }
+
 /* "?" klavye yardimi. */
 function openKeys(){
   var L = T[lang];
@@ -2085,8 +2272,13 @@ function openKeys(){
   $("#kbh-list").innerHTML = L.keys.map(function(k){
     return '<dt>'+k[0].split(" · ").map(function(x){ return '<kbd>'+esc(x)+'</kbd>' }).join(" ")+'</dt><dd>'+esc(k[1])+'</dd>';
   }).join("");
+  $("#kbh-on-t").textContent = L.oneKey;
+  $("#kbh-on").checked = oneKeyOn();
   kbh.showModal(); $("#kbh-close").focus();
 }
+$("#kbh-on").addEventListener("change", function(){
+  oneKeyMem = store.set("keys", this.checked ? "on" : "off") ? null : this.checked;
+});
 $("#kbh-close").addEventListener("click", function(){ kbh.close() });
 
 /* j/k: listedeki kayitlar arasinda, kaydin adina odaklanarak. */
@@ -2133,7 +2325,8 @@ function bare(k){ return k.replace(/[?#].*$/, "").replace(/\/+$/, "") }
 /* Index of what is already here. Both the full and the query-stripped
    form, so the same page arriving with "?utm_source=..." is not counted
    as something new. */
-var HAVE = {};
+var HAVE = dict();
+Object.keys(MOVED).forEach(function(k){ HAVE[k] = KEYIDX[MOVED[k]].name });
 data.forEach(function(d){
   var k = nkey(d.url);
   HAVE[k] = d.name;
@@ -2223,9 +2416,9 @@ function bulkURL(list){
     return "- [ ] " + (x.name ? x.name + " — " : "") + x.url;
   }).join("\n");
   var u = new URLSearchParams();
-  u.set("title", "[toplu] " + list.length + " bağlantı önerisi");
+  u.set("title", T[lang].bulkT(list.length));
   u.set("labels", "new-link");
-  u.set("body", "Dizinde bulunmayan bağlantılar:\n\n" + body);
+  u.set("body", T[lang].bulkB + "\n\n" + body);
   return REPO + "/issues/new?" + u.toString();
 }
 
@@ -2245,10 +2438,13 @@ function asText(f){
 }
 
 function copy(text, btn){
-  var old = btn.textContent;
+  /* Asil metin dugmenin kendisinde: 1,4 sn icinde ikinci basista "Kopyalandi"
+     eski metin saniliyor ve kalici oluyordu. */
   var done = function(){
+    if(!btn.dataset.old) btn.dataset.old = btn.textContent;
     btn.textContent = T[lang].copied;
-    setTimeout(function(){ btn.textContent = old }, 1400);
+    clearTimeout(btn._t);
+    btn._t = setTimeout(function(){ btn.textContent = btn.dataset.old; delete btn.dataset.old }, 1400);
   };
   var manual = function(){
     var t = document.createElement("textarea");
@@ -2348,12 +2544,12 @@ function paintFoot(){
   });
   if(n){
     $("#b-json").addEventListener("click", function(){
-      download("yeni-baglantilar.json", JSON.stringify(bulkNew, null, 2), "application/json");
+      download(L.fNew + ".json", JSON.stringify(bulkNew, null, 2), "application/json");
     });
     $("#b-csv").addEventListener("click", function(){
       var NL = String.fromCharCode(10), BOM = String.fromCharCode(0xFEFF);
       var q2 = function(v){ return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"' };
-      download("yeni-baglantilar.csv",
+      download(L.fNew + ".csv",
         BOM + "name,url" + NL +
         bulkNew.map(function(x){ return q2(x.name) + "," + q2(x.url) }).join(NL),
         "text/csv;charset=utf-8");
@@ -2478,6 +2674,9 @@ needDesc(lang, function(){
   render(); liveReady = true; takeGo(); checkURL();
   idle(function(){ indexDescs(); warmLayout(); warmSearch() });
 });
+/* Suzgec satiri genislige gore cip gizliyor: genislik ya da yazi tipi degisince yeniden. */
+addEventListener("resize", fitRow);
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(fitRow);
 /* Tekrar ziyaretlerde anlik acilis ve cevrimdisi okuma (sw.js). Yukleme
    bittikten sonra: ilk acilisla ag ve islemci icin yarismasin. */
 if("serviceWorker" in navigator){

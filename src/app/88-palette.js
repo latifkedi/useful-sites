@@ -31,12 +31,12 @@ function palBuild(text){
     ].forEach(function(a){ add(L.gGo, a[0], go(a[1])) });
     GROUPS.forEach(function(g){
       var n = g.cats.reduce(function(s, k){ return s + (BYCAT[k] ? BYCAT[k].length : 0) }, 0);
-      if(n) add(L.gField, g[lang], function(){ resetView(); activeField = g.key; update(true); scrollTop() }, fmtN(n));
+      if(n) add(L.gField, g[lang], function(){ openField(g.key) }, fmtN(n));
     });
     return out;
   }
   GROUPS.filter(function(g){ return hit(g[lang]) }).slice(0, 4).forEach(function(g){
-    add(L.gField, g[lang], function(){ resetView(); activeField = g.key; update(true); scrollTop() });
+    add(L.gField, g[lang], function(){ openField(g.key) });
   });
   CATS.filter(function(c){ return hit(c[lang]) }).slice(0, 6).forEach(function(c){
     add(L.gCat, c[lang], function(){ resetView(); activeCat = c.key; activeField = CATFIELD[c.key] || null; update(true); scrollTop() },
@@ -109,6 +109,11 @@ kbh.addEventListener("close", backFocus(kbh));
   });
 });
 
+/* Tek tuslu kisayollar acik mi. Depolama yazilamiyorsa secim bu ziyaret icin
+   bellekte duruyor; yoksa kutuyu kapatmak hicbir seyi kapatmiyordu. */
+var oneKeyMem = null;
+function oneKeyOn(){ return oneKeyMem === null ? store.get("keys") !== "off" : oneKeyMem }
+
 /* "?" klavye yardimi. */
 function openKeys(){
   var L = T[lang];
@@ -118,8 +123,13 @@ function openKeys(){
   $("#kbh-list").innerHTML = L.keys.map(function(k){
     return '<dt>'+k[0].split(" · ").map(function(x){ return '<kbd>'+esc(x)+'</kbd>' }).join(" ")+'</dt><dd>'+esc(k[1])+'</dd>';
   }).join("");
+  $("#kbh-on-t").textContent = L.oneKey;
+  $("#kbh-on").checked = oneKeyOn();
   kbh.showModal(); $("#kbh-close").focus();
 }
+$("#kbh-on").addEventListener("change", function(){
+  oneKeyMem = store.set("keys", this.checked ? "on" : "off") ? null : this.checked;
+});
 $("#kbh-close").addEventListener("click", function(){ kbh.close() });
 
 /* j/k: listedeki kayitlar arasinda, kaydin adina odaklanarak. */

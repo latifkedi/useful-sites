@@ -18,7 +18,7 @@ import json
 import os
 
 import emit
-from emit import esc, SITE, LANGS, _host, _first, _code, trust, site_foot, _places, _anchors
+from emit import esc, ld_json, SITE, LANGS, _host, _first, _code, trust, site_foot, _places, _anchors
 from notes import key as url_key
 from roadmaps import ROADMAPS, TYPES, KINDS
 
@@ -56,12 +56,7 @@ TX = {
     },
 }
 
-# One script, from the site itself; everything else stays as strict as the
-# other static pages.
-CSP_OLD = "default-src 'none'; style-src 'self';"
-CSP_NEW = "default-src 'none'; script-src 'self'; style-src 'self';"
-
-PAGE = emit.HEAD.replace(CSP_OLD, CSP_NEW) + """<main class="catpage rmpage" data-rm="{slug}">
+PAGE = emit.HEAD + """<main class="catpage rmpage" data-rm="{slug}">
 <p class="crumb"><a href="{hub}">{hub_name}</a><b>/</b><a href="index.html">{head}</a></p>
 <h1 class="ph">{h1}</h1>
 <p class="lede">{intro}</p>
@@ -173,12 +168,11 @@ def write(core, cats, en_desc, out_dir):
             rows = [byurl[url_key(x)] for s in r['stages'] for t in s['topics'] for x in t['res']
                     if isinstance(x, str)]
             nt, nr, nd = counts(r)
-            ld = json.dumps({'@context': 'https://schema.org', '@type': 'LearningResource',
+            ld = ld_json({'@context': 'https://schema.org', '@type': 'LearningResource',
                              'name': title, 'url': kw['canon'], 'inLanguage': L['code'],
                              'description': r['intro'][li], 'learningResourceType': 'roadmap',
                              'hasPart': [{'@type': 'LearningResource', 'name': t[L['code']]}
-                                         for s in r['stages'] for t in s['topics']]},
-                            ensure_ascii=False)
+                                         for s in r['stages'] for t in s['topics']]})
             emit._write(out_dir, L, T['dir'], r[slug] + '.html', PAGE.format(
                 title=esc('%s — %s' % (title, T['head'])), h1=esc(title), slug=esc(r['en_slug']),
                 desc=esc(r['intro'][li][:180]), intro=esc(r['intro'][li]), app=kw['home'],
@@ -186,7 +180,7 @@ def write(core, cats, en_desc, out_dir):
                 legend=esc(T['legend']), key=key, stages='\n'.join(stages),
                 others_head=esc(T['others']), others=others, js=_js_href(out_dir, L),
                 foot='<p>%s</p>\n%s' % (esc(T['foot']), site_foot(L, sub=True)),
-                jsonld=ld.replace('</', '<\\/'), **kw))
+                jsonld=ld, **kw))
             toc.append('<li><a class="tt" href="%s.html"><span class="tn">%s</span><span class="ld"></span>'
                        '<span class="n">%d %s, %d %s</span></a><p class="td">%s</p></li>'
                        % (esc(r[slug]), esc(title), nt, esc(T['topics']), nr, esc(T['res']),
@@ -196,8 +190,8 @@ def write(core, cats, en_desc, out_dir):
                 pairs.append(('%s/k/%s' % (SITE, path_tr), '%s/k/en/%s' % (SITE, path_en), emit.newest(rows)))
         kw = emit._sub_page(L, out_dir, 'harita/index.html', 'roadmap/index.html')
         items = ','.join('{"@type":"ListItem","position":%d,"url":%s,"name":%s}'
-                         % (n, json.dumps('%s/k/%s%s/%s.html' % (SITE, L['dir'], T['dir'], r[slug])),
-                            json.dumps(r[L['code']], ensure_ascii=False))
+                         % (n, ld_json('%s/k/%s%s/%s.html' % (SITE, L['dir'], T['dir'], r[slug])),
+                            ld_json(r[L['code']]))
                          for n, r in enumerate(ROADMAPS, 1))
         emit._write(out_dir, L, T['dir'], 'index.html', emit.HUB.replace(
             '<main class="fieldpage">',
@@ -213,7 +207,7 @@ def write(core, cats, en_desc, out_dir):
             jsonld=('{"@context":"https://schema.org","@type":"CollectionPage","name":%s,"url":%s,'
                     '"inLanguage":"%s","mainEntity":{"@type":"ItemList","numberOfItems":%d,'
                     '"itemListElement":[%s]}}'
-                    % (json.dumps(T['head'], ensure_ascii=False), json.dumps(kw['canon']),
+                    % (ld_json(T['head']), ld_json(kw['canon']),
                        L['code'], len(ROADMAPS), items)),
             **kw))
         emit._prune(out_dir, L, T['dir'], {r[slug] + '.html' for r in ROADMAPS} | {'index.html'})

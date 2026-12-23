@@ -2,7 +2,7 @@
 // record keys, no account. The saved view, the "seen" state, the share link
 // and its read-only shared list, and export of what is saved.
 const { test, expect } = require("@playwright/test");
-const { ready, watchErrors } = require("./helpers");
+const { ready, watchErrors, overflow } = require("./helpers");
 
 const shelf = page => page.evaluate(() => JSON.parse(localStorage.getItem("shelf") || "null"));
 
@@ -103,7 +103,7 @@ test("export from the saved view writes only what is saved", async ({ page }) =>
   await page.goto("/?saved=1");
   await ready(page);
   const [dl] = await Promise.all([page.waitForEvent("download"), page.locator('[data-exp="json"]').click()]);
-  expect(dl.suggestedFilename()).toBe("baglantilar-kayitli.json");
+  expect(dl.suggestedFilename()).toBe("links-saved.json");
   const j = JSON.parse(require("fs").readFileSync(await dl.path(), "utf8"));
   expect(j.count).toBe(3);
 });
@@ -128,4 +128,71 @@ test("broken JSON in the shelf key is treated as an empty shelf", async ({ page 
   await ready(page);
   await expect(page.locator("#list .lede")).toContainText("Nothing saved yet");
   expect(errors).toEqual([]);
+});
+
+test("an entry that changed its address keeps its old links and its place in saved lists", async ({ page }) => {
+  await page.goto("/");
+  await ready(page);
+  const [old, now, name] = await page.evaluate(() => {
+    const [o, n] = Object.entries(window.MOVED)[0];
+    return [o, n, window.LINKS.find(d => d._k === n).name];
+  });
+  await page.evaluate(([o, n]) => localStorage.setItem("shelf", JSON.stringify({ s: [o, "python.swaroopch.com", n], v: [o] })), [old, now]);
+  /* the old ?e= opens the entry */
+  await page.goto("/?e=" + encodeURIComponent(old));
+  await ready(page);
+  await expect(page.locator(".one .rec").first()).toHaveAttribute("data-k", now);
+  await expect(page.locator(".one .rec").first()).toContainText(name);
+  /* saved once under either address: counted once, shown once, still saved and seen */
+  await expect(page.locator("#savedb .c")).toHaveText("2");
+  await page.goto("/?saved=1");
+  await ready(page);
+  await expect(page.locator("#list .rec")).toHaveCount(2);
+  await expect(page.locator('#list .rec.seen[data-k="' + now + '"] .save')).toHaveAttribute("aria-pressed", "true");
+  /* removing it removes it for good, not only the new spelling */
+  await page.locator('#list .rec[data-k="' + now + '"] .save').click();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("shelf")).s)).toEqual(["python.swaroopch.com"]);
+  /* shared lists and comparisons too */
+  await page.goto("/?cmp=" + encodeURIComponent(old) + ",python.swaroopch.com");
+  await ready(page);
+  await expect(page.locator(".cmp thead th")).toHaveCount(2);
+  /* understood in full: the address is brought up to date without a warning */
+  await expect(page.locator(".urlnote")).toHaveCount(0);
+  expect(new URL(page.url()).searchParams.get("cmp")).toBe(now + ",python.swaroopch.com");
+  await page.goto("/?list=" + encodeURIComponent([old, now, "python.swaroopch.com"].join(",")));
+  await ready(page);
+  await expect(page.locator("#list .rec")).toHaveCount(2);
+  await expect(page.locator(".urlnote")).toHaveCount(0);
+  await page.goto("/?e=" + encodeURIComponent(old));
+  await ready(page);
+  await expect(page.locator(".urlnote")).toHaveCount(0);
+  expect(new URL(page.url()).searchParams.get("e")).toBe(now);
+  /* an unknown key beside an old one is still said */
+  await page.goto("/?list=" + encodeURIComponent(old) + ",not-a-record.example");
+  await ready(page);
+  await expect(page.locator(".urlnote")).toHaveCount(1);
+});
+
+test("a link by an entry's former name, or its present one, opens it under its key", async ({ page }) => {
+  for (const [name, key] of [["Windsurf", "devin.ai/desktop"], ["JUnit 5", "junit.org"], ["Rocket.Chat", "rocketchat.com"]]) {
+    await page.goto("/?e=" + encodeURIComponent(name));
+    await ready(page);
+    await expect(page.locator(".one .rec").first(), name).toHaveAttribute("data-k", key);
+    await expect(page.locator(".urlnote"), name).toHaveCount(0);
+    expect(new URL(page.url()).searchParams.get("e")).toBe(key);
+  }
+});
+
+test("a saved entry that left the directory is named, and can be forgotten", async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem("shelf")) localStorage.setItem("shelf", JSON.stringify({ s: ["libraries.io", "python.swaroopch.com"], v: [] }));
+  });
+  await page.goto("/?saved=1");
+  await ready(page);
+  await expect(page.locator("#list .rec")).toHaveCount(1);
+  await expect(page.locator("#list .gone")).toContainText("have left the directory: libraries.io");
+  expect(await overflow(page)).toBe(0);
+  await page.locator("[data-dropgone]").click();
+  await expect(page.locator("#list .gone")).toHaveCount(0);
+  expect((await shelf(page)).s).toEqual(["python.swaroopch.com"]);
 });

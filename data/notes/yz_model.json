@@ -277,8 +277,8 @@
     ]
   },
   {
-    "url": "https://lmarena.ai",
-    "name": "LMArena (Chatbot Arena)",
+    "url": "https://arena.ai/",
+    "name": "Arena (LMArena)",
     "tags": [
       "llm",
       "referans",
@@ -316,7 +316,7 @@
     "added": 1787000000
   },
   {
-    "url": "https://copilot.microsoft.com/",
+    "url": "https://copilot.com/",
     "name": "Microsoft Copilot",
     "tags": [
       "llm",
@@ -355,15 +355,15 @@
     ]
   },
   {
-    "url": "https://notebooklm.google.com/",
-    "name": "NotebookLM",
+    "url": "https://notebook.google.com/",
+    "name": "Gemini Notebook (NotebookLM)",
     "tags": [
       "rag",
       "akademik",
       "freemium"
     ],
-    "tr": "Yüklediğin PDF, doküman ve bağlantılarla sınırlı bir bağlam kuruyor; kaynak dışına çıkmayı reddediyor. Genel sohbet botlarından farkı bu kısıt: uydurma oranını düşürüyor, karşılığında genel bilgi soramıyorsun.",
-    "en": "Builds a context limited to the PDFs, docs and links you upload, and refuses to answer outside them. Unlike general chatbots it has that constraint — it cuts hallucination, at the price of not answering general questions.",
+    "tr": "Yüklediğin PDF, doküman ve bağlantılarla sınırlı bir bağlam kurup her yanıtı kaynağına bağlayan araştırma defteri; NotebookLM’in yeni adı. Genel sohbet botlarından farkı bu kısıt: uydurma oranını düşürüyor, karşılığında genel bilgi soramıyorsun.",
+    "en": "A research notebook that builds its context only from the PDFs, docs and links you upload and ties each answer to its source; NotebookLM under its new name. Unlike general chatbots it has that constraint — it cuts hallucination, at the price of not answering general questions.",
     "src": "kedi",
     "added": 1758565364
   },
@@ -475,7 +475,7 @@
     "added": 1740787299,
     "vs": [
       {
-        "u": "https://notebooklm.google.com/",
+        "u": "https://notebook.google.com/",
         "a": "kapsam"
       }
     ]
