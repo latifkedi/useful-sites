@@ -354,7 +354,7 @@ def main():
     check(code == 0 and 'something else now (1)' in body and 'https://devin.example/desktop' in body and '0 dead' in body,
           'the report lists it apart and does not call it dead')
     day = {'d': '2026-12-01', 'r': '2027-06-01'}
-    held = {'windsurf.example': dict(day, to='devin.example')}
+    held = {'windsurf.example': dict(day, to='devin.example/desktop')}
     check('something else now' not in report_of(held)[1] and 'Nothing to report' in report_of(held)[1],
           'a move a person has already accepted is left out, and a clean week still writes its report')
     check('something else now (1)' in report_of({'windsurf.example': dict(day, to='other.example')})[1]
@@ -382,9 +382,14 @@ def main():
     finally:
         mark_ok.D, mark_ok.readlinks.read, sys.stdout = old_d, old_read, old_out
         shutil.rmtree(tmpm, ignore_errors=True)
-    check(codes == [1, 1, 0, 0] and none == {} and only_to['to'] == 'new.example' and 's' not in only_to and only_to['r'] > only_to['d']
-          and both['s'] == 'ok' and both['to'] == 'new.example',
-          'mark_ok --moved records the domain and no state; without a destination or for an unlisted entry it writes nothing')
+    check(codes == [1, 1, 0, 1] and none == {} and only_to['to'] == 'new.example/home' and 's' not in only_to
+          and only_to['r'] > only_to['d'] and both == only_to,
+          'mark_ok --moved records the page and no state; it writes nothing without a destination, for an unlisted '
+          'entry, or without the flag on a moved entry')
+    seen = lambda to: linkstate.moved_ok(only_to, {'to': to})
+    check(seen('http://new.example/home/?y=2') and not seen('https://new.example/other')
+          and not seen('https://new.example/') and not seen('https://elsewhere.example/home'),
+          'an accepted move covers that page only: another path or domain is reported again')
 
     import ci_roadmaps
     tmpr = tempfile.mkdtemp()

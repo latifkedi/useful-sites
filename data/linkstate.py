@@ -398,10 +398,20 @@ def may_write(argv, env):
     return '--write' in argv or env.get('GITHUB_ACTIONS') == 'true'
 
 
+def address(url):
+    """Host and path, the part of an address that names a page: no scheme, "www.",
+    query string or trailing slash."""
+    s = re.split(r'[?#]', re.sub(r'^[a-z]+://', '', (url or '').strip(), flags=re.I))[0]
+    host, _, path = s.partition('/')
+    path = path.rstrip('/')
+    return _host(host) + ('/' + path if path else '')
+
+
 def moved_ok(entry, result):
     """Whether manual.json already accepts where this link leads: "to" names the
-    domain a person saw there. Another domain a month later is news again."""
-    return bool(entry and entry.get('to')) and registered(result['to']) == entry['to']
+    page (address()) a person saw there. Another domain or another path a month
+    later is news again."""
+    return bool(entry and entry.get('to')) and address(result['to']) == address(entry['to'])
 
 
 def classify(result):

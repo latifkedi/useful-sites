@@ -173,12 +173,6 @@
   "s": "engel",
   "note": "Opens with curl and browsers (redirects to ekapv2.kik.gov.tr, an Angular app), but the server only negotiates TLS settings Python requests refuses (handshake failure), so the scanner cannot reach it. Checked 2026-10-18."
  },
- "engineering.teknasyon.com/androidler-neden-elektrikli-koyun-d%c3%bc%c5%9fleyemez-dab0ee1e85be": {
-  "d": "2026-10-01",
-  "r": "2027-05-14",
-  "note": "Opened in a real browser (Chromium) on 2026-10-01 with the full page content shown; the weekly scanner gets a bot-block response (403/429) from this site.",
-  "s": "ok"
- },
  "exercism.org": {
   "d": "2026-10-01",
   "r": "2027-09-06",
@@ -351,6 +345,12 @@
   "d": "2026-10-01",
   "r": "2027-07-11",
   "note": "Opened in a real browser (Chromium) on 2026-10-01 with the full page content shown; the weekly scanner gets a bot-block response (403/429) from this site.",
+  "s": "ok"
+ },
+ "medium.com/teknasyon-engineering/androidler-neden-elektrikli-koyun-d%c3%bc%c5%9fleyemez-dab0ee1e85be": {
+  "d": "2026-12-24",
+  "r": "2027-06-22",
+  "note": "Opened in a real browser on 2026-12-24 with its real page; the weekly scanner gets a bot-block response from this site.",
   "s": "ok"
  },
  "meta.com/tr/ai-glasses/meta-ray-ban-display-shiny-sand-transitions-and-neural-band-sand": {
@@ -560,12 +560,6 @@
  "topcoder.com": {
   "d": "2026-10-01",
   "r": "2027-04-04",
-  "note": "Opened in a real browser (Chromium) on 2026-10-01 with the full page content shown; the weekly scanner gets a bot-block response (403/429) from this site.",
-  "s": "ok"
- },
- "topcoder.com/community/competitive-programming/tutorials": {
-  "d": "2026-10-01",
-  "r": "2027-08-29",
   "note": "Opened in a real browser (Chromium) on 2026-10-01 with the full page content shown; the weekly scanner gets a bot-block response (403/429) from this site.",
   "s": "ok"
  },

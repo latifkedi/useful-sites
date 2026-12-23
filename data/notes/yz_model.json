@@ -1,14 +1,15 @@
 [
   {
-    "url": "https://www.anthropic.com/claude",
+    "url": "https://platform.claude.com/docs/en/models/overview",
     "name": "Anthropic Claude",
     "tags": [
       "api",
       "ücretli",
-      "llm"
+      "llm",
+      "dokümantasyon"
     ],
-    "tr": "Claude modellerinin sürümleri, bağlam limitleri ve jeton fiyatları. Sohbet uygulamasının aksine geliştirici gözüyle bakıyor: prompt caching ve batch API gibi maliyet düşüren özellikler yan yana karşılaştırılmış.",
-    "en": "Claude model versions, context limits and token pricing. Unlike the chat app it takes the developer’s view, laying out cost-reducing features such as prompt caching and the batch API side by side.",
+    "tr": "Claude modellerinin sürümleri, özellikleri ve jeton fiyatları, geliştirici dokümanında. Sohbet uygulamasının aksine geliştirici gözüyle bakıyor: prompt caching ve batch API gibi maliyet düşüren özelliklerin sayfaları da aynı yerde.",
+    "en": "Claude model versions, capabilities and token pricing, in the developer documentation. Unlike the chat app it takes the developer’s view: the pages on cost-reducing features such as prompt caching and the batch API sit beside it.",
     "src": "kedi",
     "added": 1787000000
   },
@@ -109,16 +110,16 @@
     ]
   },
   {
-    "url": "https://ai.google.dev/",
-    "name": "Google AI for Developers",
+    "url": "https://aistudio.google.com/docs",
+    "name": "Gemini API Docs",
     "tags": [
       "api",
       "dokümantasyon",
       "llm",
       "ücretsiz"
     ],
-    "tr": "Gemini API ve açık ağırlıklı Gemma ailesinin geliştirici kapısı. OpenAI API’sine kıyasla ücretsiz kotası gerçek bir prototip taşıyacak kadar geniş ve kredi kartı istemiyor.",
-    "en": "Developer gateway for the Gemini API and the open-weight Gemma family. Compared with the OpenAI API, its free tier is wide enough to carry a real prototype and asks for no card.",
+    "tr": "Gemini API’nin geliştirici dokümanı, AI Studio içinde. OpenAI API’sine kıyasla ücretsiz kotası gerçek bir prototip taşıyacak kadar geniş ve kredi kartı istemiyor.",
+    "en": "Developer documentation for the Gemini API, inside AI Studio. Compared with the OpenAI API, its free tier is wide enough to carry a real prototype and asks for no card.",
     "src": "kedi",
     "added": 1776690084
   },
@@ -302,7 +303,7 @@
     "added": 1784183180
   },
   {
-    "url": "https://www.llama.com/",
+    "url": "https://huggingface.co/meta-llama",
     "name": "Meta Llama",
     "tags": [
       "açık-ağırlık",
@@ -310,8 +311,8 @@
       "self-hosted",
       "ücretsiz"
     ],
-    "tr": "Ağırlıklar indirilebilir ve kendi donanımında çalışır. Lisans tam OSI uyumlu değil — büyük ölçekli ticari kullanımda aylık aktif kullanıcı eşiği var, okumadan geçme.",
-    "en": "Weights are downloadable and run on your own hardware. The licence is not fully OSI-compliant: there is a monthly-active-user threshold for large commercial use — read it before shipping.",
+    "tr": "Meta’nın Llama ağırlıkları: lisans onayıyla indirilir ve kendi donanımında çalışır. Lisans tam OSI uyumlu değil — büyük ölçekli ticari kullanımda aylık aktif kullanıcı eşiği var, okumadan geçme. llama.com artık Meta’nın başka modellerine gidiyor.",
+    "en": "Meta’s Llama weights: downloadable after accepting the licence, and they run on your own hardware. The licence is not fully OSI-compliant: there is a monthly-active-user threshold for large commercial use — read it before shipping. llama.com now leads to other Meta models.",
     "src": "kedi",
     "added": 1787000000
   },

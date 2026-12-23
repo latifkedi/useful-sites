@@ -529,12 +529,14 @@ function listPageHTML(L, shown){
   } else if(savedView){
     lead = savedCount()
       ? '<p class="shelfx"><button class="btn" type="button" data-share="1">'+esc(L.share)+'</button></p>'
-      : '<p class="lede">'+esc(L.savedEmpty)+'</p>';
+      : savedGone().length ? "" : '<p class="lede">'+esc(L.savedEmpty)+'</p>';
     if(savedGone().length) lead += '<p class="lede gone">'+esc(L.savedGone+savedGone().join(", "))+
       ' <button class="btn" type="button" data-dropgone="1">'+esc(L.savedDrop)+'</button></p>';
   }
   var bare = !q && !activeTags.length && !activeSrc && !hidePaid && !onlyPicks;
-  if(!shown.length) body = (savedView || listKeys) && bare ? "" : emptyHTML(L);
+  /* Bos raf ya da okunamayan liste bunu yukarida zaten soyluyor: "eslesen yok" eklenmez. */
+  var said = (listKeys && !listKeys.length) || (savedView && !savedCount());
+  if(!shown.length) body = said || ((savedView || listKeys) && bare) ? "" : emptyHTML(L);
   else if(sortBy === "cat" && !q){
     body = CATS.map(function(c){
       var items = shown.filter(function(d){ return d.cat === c.key });

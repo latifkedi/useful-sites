@@ -226,9 +226,10 @@ When a link is flagged but opens fine in a browser, record that in
 ```
 
 `s` is `ok` or `engel` (reachable, but the scanner is blocked), and it wins over the
-scan. An entry that answers from another domain and is fine as it is carries `to`
-(that domain) instead, written by `python data/mark_ok.py --moved ADDRESS WHERE_IT_LEADS`:
-the report stops listing the move, and the entry can still be found dead. The key is the
+scan. An entry that answers from another address and is fine as it is carries `to`
+(host and path of that page) instead, written by `python data/mark_ok.py --moved ADDRESS WHERE_IT_LEADS`:
+the report stops listing the move, and the entry can still be found dead. Running
+`mark_ok.py` without the flag on such an entry is refused. The key is the
 URL without scheme, `www` or trailing slash.
 
 `r` is the date to look at the decision again, and it is required: `ci_check.py`
