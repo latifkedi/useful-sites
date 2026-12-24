@@ -430,11 +430,15 @@ def main():
     try:
         code = ci_roadmaps.main()
         body = io.open(os.path.join(tmpr, 'rapor-harita.md'), encoding='utf-8').read()
+        ci_roadmaps.check = lambda rec: dict(mv, to='https://devin.example/a> |b')
+        ci_roadmaps.main()
+        odd = io.open(os.path.join(tmpr, 'rapor-harita.md'), encoding='utf-8').read()
     finally:
         ci_roadmaps.ROOT, ci_roadmaps.outside, ci_roadmaps.check, sys.stdout = old
         shutil.rmtree(tmpr, ignore_errors=True)
     check(code == 0 and '0 suspect' in body and '1 moved' in body and '-> <https://devin.example/desktop>' in body,
           'the roadmap scan lists a move with where it leads, not as suspect')
+    check('-> <https://devin.example/a%3E%20%7Cb>' in odd, 'the roadmap report encodes where a link leads')
 
     import prune_verified
     fitted = prune_verified.fit({'scanned': 'x', 'old.example': 1, 'gone.example': 2, 'b.example': 3, 'was-b.example': 4},
