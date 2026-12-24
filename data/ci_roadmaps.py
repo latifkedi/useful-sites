@@ -26,7 +26,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ci_check import check  # noqa: E402
-from linkstate import classify, is_bot_block  # noqa: E402
+from linkstate import classify, is_bot_block, shown  # noqa: E402
 from roadmaps import ROADMAPS  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -62,7 +62,7 @@ def main():
             suspect.append((rec, res))
 
     def row(rec, res):
-        why = '-> <%s>' % res['to'] if 'moved' in res else str(res.get('status') or res.get('error') or '?')
+        why = '-> <%s>' % shown(res['to']) if 'moved' in res else str(res.get('status') or res.get('error') or '?')
         return '| %s | <%s> | %s | %s |' % (rec['name'].replace('|', '/'), rec['url'], why,
                                            ', '.join(links[rec['url']][1]))
 
