@@ -259,6 +259,38 @@ test("submit: another page of a listed site is not called a duplicate", async ({
   await expect(warn).toContainText("JUnit");
 });
 
+test("submit: closing and reopening keeps the heading; the duplicate note follows the address", async ({ page, isMobile }) => {
+  await page.goto("/?q=zzqqxx");
+  await ready(page);
+  await openSubmit(page, isMobile);
+  await page.locator("#f-url").fill("https://junit.org/");
+  await expect(page.locator("#s-warn")).toContainText("JUnit");
+  await page.locator("#f-cat").selectOption("Not sure");
+  await page.locator("#s-close").click();
+  await openSubmit(page, isMobile);
+  await expect(page.locator("#f-cat")).toHaveValue("Not sure");
+  await expect(page.locator("#s-warn")).toContainText("JUnit");
+  await page.locator("#s-close").click();
+  await page.locator("[data-suggest]").click();
+  await expect(page.locator("#f-url")).toHaveValue("");
+  await expect(page.locator("#s-warn")).toHaveText("");
+});
+
+test("a refused clipboard is not reported as copied", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("shelf", JSON.stringify({ s: ["junit.org"], v: [] })));
+  await page.goto("/?saved=1");
+  await ready(page);
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "clipboard", { value: { writeText: () => Promise.reject(new Error("denied")) } });
+    document.execCommand = () => false;
+  });
+  const b = page.locator("[data-share]");
+  await b.click();
+  await expect(b).toHaveText("Could not copy");
+  await expect(b).toBeFocused();
+  await expect(b).toHaveText("Copy share link", { timeout: 4000 });
+});
+
 test("bulk: files as browsers and a Turkish Excel write them are read; the CSV out holds no formula", async ({ page, isMobile }) => {
   await page.goto("/");
   await ready(page);

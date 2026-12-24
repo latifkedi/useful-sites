@@ -61,9 +61,12 @@ function paintSub(){
   /* The label follows the language but the submitted value is always
      English: it has to match the issue template's dropdown exactly, or
      GitHub silently ignores the selection. */
+  var cat = $("#f-cat").value;   /* reopening the dialog keeps the choice, like the other fields */
   $("#f-cat").innerHTML = CATS.map(function(c){
     return '<option value="'+esc(c.en)+'">'+esc(lang === "tr" ? c.tr : c.en)+'</option>';
   }).join("") + '<option value="Not sure">'+esc(L.catAsk)+'</option>';
+  if(cat) $("#f-cat").value = cat;
+  warnDup();
 
   if(bulkStat) $("#s-stat").innerHTML = L.stat("<b>"+bulkStat.read+"</b>",
     "<b>"+bulkStat.dup+"</b>", "<b>"+bulkNew.length+"</b>");
@@ -104,10 +107,11 @@ dlg.addEventListener("click", function(e){
      e.clientY < r.top  || e.clientY > r.bottom) dlg.close();
 });
 
-$("#f-url").addEventListener("input", function(){
-  var hit = this.value.trim() ? known(this.value) : null;
+function warnDup(){
+  var u = $("#f-url").value, hit = u.trim() ? known(u) : null;
   $("#s-warn").textContent = hit ? T[lang].dupWarn(hit) : "";
-});
+}
+$("#f-url").addEventListener("input", warnDup);
 
 $("#s-drop").addEventListener("click", function(){ $("#s-file").click() });
 $("#s-drop").addEventListener("keydown", function(e){

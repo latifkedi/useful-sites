@@ -251,6 +251,7 @@ function suggestSite(text){
   var url = /^(https?:\/\/|www\.)|^[^\s]+\.[a-z]{2,}(\/|$)/i.test(text);
   $("#f-url").value = url ? text : "";
   $("#f-name").value = url ? "" : text;
+  warnDup();
   dlg.showModal();
   $(url ? "#f-name" : "#f-url").focus();
 }

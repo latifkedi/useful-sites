@@ -154,22 +154,24 @@ function asText(f){
 function copy(text, btn){
   /* Asil metin dugmenin kendisinde: 1,4 sn icinde ikinci basista "Kopyalandi"
      eski metin saniliyor ve kalici oluyordu. */
-  var done = function(){
+  var done = function(failed){
     if(!btn.dataset.old) btn.dataset.old = btn.textContent;
-    btn.textContent = T[lang].copied;
+    btn.textContent = failed === true ? T[lang].copyBad : T[lang].copied;
     clearTimeout(btn._t);
     btn._t = setTimeout(function(){ btn.textContent = btn.dataset.old; delete btn.dataset.old }, 1400);
   };
   var manual = function(){
-    var t = document.createElement("textarea");
+    var t = document.createElement("textarea"), ok = false;
     t.value = text; t.setAttribute("readonly", "");
     t.style.cssText = "position:fixed;top:-1000px";
-    document.body.appendChild(t); t.select();
-    try{ document.execCommand("copy"); done() }catch(e){}
-    t.remove();
+    /* Acik pencerenin disi "inert": secim ancak pencerenin icinde tutuyor. */
+    (btn.closest("dialog") || document.body).appendChild(t); t.select();
+    try{ ok = document.execCommand("copy") }catch(e){}
+    t.remove(); btn.focus({preventScroll: true});
+    done(!ok);
   };
   if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(text).then(done, manual);
+    navigator.clipboard.writeText(text).then(function(){ done() }, manual);
   } else manual();
 }
 
