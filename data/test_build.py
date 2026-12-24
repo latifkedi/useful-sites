@@ -86,6 +86,13 @@ def main():
     check(tr_n == len(rows),
           'Turkish descriptions (desc.tr.js) match record count: %d vs %d' % (tr_n, len(rows)))
     links_src = io.open(os.path.join(ROOT, 'links.js'), encoding='utf-8').read()
+    # Files of two builds can meet in a browser (offline, or an old cache); the
+    # digest of the record order is how the pages tell, when the lengths agree.
+    sig = hashlib.sha1('\n'.join(d['url'] for d in rows).encode('utf-8')).hexdigest()[:8]
+    check('window.LINKS_SIG="%s";' % sig in links_src
+          and all('window.%s_SIG="%s";' % (v, sig) in s and '!=="%s"?null:[' % sig in s
+                  for v, s in (('DESC_TR', tr_src), ('LINKS_EN', en))),
+          'links.js and both description files carry the digest of the same record order')
     check('"tr":"' not in links_src.split('window.LINKS=', 1)[1],
           'links.js carries no descriptions (they live in desc.tr.js and links.en.js)')
 
