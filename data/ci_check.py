@@ -51,7 +51,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import readlinks  # noqa: E402
 from notes import key  # noqa: E402
 from linkstate import (classify, is_bot_block, next_state, may_write, recheck_due, orphan_keys,  # noqa: E402
-                       scan_changes, moved, moved_ok, DEAD_AFTER)
+                       scan_changes, moved, moved_ok, shown, DEAD_AFTER)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UA = ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
@@ -248,7 +248,7 @@ def report(links, results, final, manual, today, changes=None, gone_to=()):
         L += ['Nothing changed since the last scan.', '']
 
     sections = [
-        ([dict(r, error='%s -> %s' % (MOVED[r['moved']], r['to'].split('#')[0].replace('|', '%7C'))) for r in gone_to],
+        ([dict(r, error='%s -> %s' % (MOVED[r['moved']], shown(r['to']))) for r in gone_to],
          'Moved, or something else now (%d)' % len(gone_to),
          'These answer, but from another address. Open each: the same product at a new address -> '
          '`python data/readdress.py OLD NEW` (old links and saved lists keep working); a different '

@@ -400,14 +400,31 @@ def may_write(argv, env):
 
 # Query parameters that say how a visitor arrived, not which page this is.
 TRACKING = re.compile(r'(utm_.*|fbclid|gclid|gclsrc|dclid|msclkid|yclid|igshid|mc_cid|mc_eid|'
-                      r'srsltid|_ga|_gl|ref|ref_src|ref_url)$', re.I)
+                      r'srsltid|_ga|_gl|ref_src|ref_url)$', re.I)
+
+
+# Characters that could end the code span or table cell the report puts an
+# address in, or that read as markup: blanks, controls and `<>[](),|
+UNSAFE = re.compile(r'[\x00-\x20\x7f-\xa0\u2000-\u200f\u2028-\u202f\u2060-\u2069\ufeff`<>\[\](),|]')
+SHOWN = 300        # the longest address the report prints in full
+
+
+def escape(url):
+    return UNSAFE.sub(lambda m: ''.join('%%%02X' % b for b in m.group(0).encode('utf-8')), url)
+
+
+def shown(url):
+    """An address another server sent, made fit to print in the report."""
+    s = escape((url or '').split('#')[0])
+    return s if len(s) <= SHOWN else re.sub(r'%[0-9A-F]?$', '', s[:SHOWN]) + '…(cut)'
 
 
 def address(url):
     """What names a page: host, path and query. No scheme, "www.", "#", trailing
     slash or tracking parameter; the order of parameters and the case of percent
-    escapes make no difference."""
-    s = re.sub(r'^[a-z]+://', '', (url or '').strip(), flags=re.I).split('#')[0]
+    escapes make no difference, and neither does whether a character escape() covers
+    is written raw or encoded."""
+    s = escape(re.sub(r'^[a-z]+://', '', (url or '').strip(), flags=re.I).split('#')[0])
     s = re.sub(r'%[0-9a-fA-F]{2}', lambda m: m.group(0).upper(), s)
     s, _, query = s.partition('?')
     host, _, path = s.partition('/')

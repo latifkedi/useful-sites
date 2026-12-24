@@ -43,7 +43,7 @@ MOVED_NOTE = 'Opened in a real browser on %s: it leads to %s, and that is the li
 def main(args):
     moved = args[:1] == ['--moved']
     urls = args[1:2] if moved else args
-    if not urls or (moved and (len(args) != 3 or not args[2].startswith('http'))):
+    if not urls or (moved and (len(args) != 3 or not args[2].startswith('http') or not linkstate._host(args[2].strip()))):
         print(__doc__)
         return 1
     known = {key(r['url']): r['name'] for r in readlinks.read(ROOT)}

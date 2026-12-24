@@ -379,6 +379,9 @@ def main():
         only_to = held_now()
         codes.append(mark_ok.main(['https://a.example']))
         both = held_now()
+        io.open(os.path.join(tmpm, 'manual.json'), 'w', encoding='utf-8').write('{}')
+        hostless = [mark_ok.main(['--moved', 'https://a.example', to]) for to in ('https://', 'https:///p', 'https://?x=1')]
+        untouched = held_now()
         after = {}
         for state in ('ok', 'engel'):
             io.open(os.path.join(tmpm, 'manual.json'), 'w', encoding='utf-8').write(
@@ -400,14 +403,24 @@ def main():
     check(A('https://x.example/p?id=1') != A('https://x.example/p?id=2')
           and A('https://x.example/t?track=a') != A('https://x.example/t?track=b')
           and A('https://x.example?id=1') == A('https://www.x.example/?id=1#top')
-          and A('https://x.example/p?b=2&a=1&utm_medium=m&fbclid=f&gclid=g&ref=r') == 'x.example/p?a=1&b=2'
+          and A('https://x.example/p?b=2&a=1&utm_medium=m&fbclid=f&gclid=g&ref_src=r') == 'x.example/p?a=1&b=2'
           and A('https://x.example/d%c3%bc?q=%c3%a7') == A('https://x.example/d%C3%BC?q=%C3%A7')
           and A(A('https://x.example/p/?b=2&a=1')) == 'x.example/p?a=1&b=2',
           'the query names a page; tracking parameters, their order, "#" and the case of escapes do not')
     check('s' not in after['ok'] and after['ok']['note'] != 'old' and after['ok']['to'] == 'new.example/p?id=2'
           and linkstate.next_state({'s': 'engel', 'f': 1}, 'dead', after['ok'], '2026-12-24')['s'] == 'olu',
           'mark_ok --moved drops an earlier "ok", so a later death is seen')
+    check(hostless == [1, 1, 1] and untouched == {}, 'mark_ok --moved refuses an address without a host, writing nothing')
     check(after['engel']['s'] == 'engel' and after['engel']['note'] == 'old', '"engel" and its reason stay')
+    check(linkstate.next_state({'s': 'ok'}, 'dead', after['engel'], '2026-12-24')['s'] == 'engel', 'engel + dead -> engel')
+    raw = 'https://x.example/a (1),[2]<3>`|\t\n\x85?ref=v1&q=a b#top'
+    safe = linkstate.shown(raw)
+    check(not linkstate.UNSAFE.search(safe) and '#' not in safe and A(safe) == A(raw),
+          'the report encodes markup characters, and the pasted address still matches')
+    cut = linkstate.shown('https://x.example/' + 'a' * 279 + '(((')
+    check(cut.endswith('…(cut)') and len(cut) <= linkstate.SHOWN + 6 and not cut[:-6].endswith(('%', '%2')),
+          'an overlong address is cut, visibly and not inside an escape')
+    check(A('https://x.example/p?ref=v1') != A('https://x.example/p?ref=v2'), '"ref" names content')
 
     import ci_roadmaps
     tmpr = tempfile.mkdtemp()
