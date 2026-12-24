@@ -699,8 +699,8 @@
       "tarayıcı-içi",
       "ücretsiz"
     ],
-    "tr": "Bir Content-Security-Policy başlığını yapıştırınca atlatılabilir kuralları (unsafe-inline, geniş joker karakterler, eksik yönergeler) işaretleyen Google aracı. securityheaders.com başlıkları genel olarak puanlar; bu ise yalnızca CSP'yi yönerge yönerge ve XSS açısından inceler. Genel başlık denetçilerinden farklı olarak yalnızca CSP'yi yönerge yönerge inceler.",
-    "en": "A Google tool that flags bypassable rules (unsafe-inline, broad wildcards, missing directives) when you paste in a Content-Security-Policy header. securityheaders.com grades headers in general; this looks only at the CSP, directive by directive, from an XSS angle. Unlike general header graders, it looks only at the CSP, directive by directive.",
+    "tr": "Bir Content-Security-Policy başlığını yapıştırınca atlatılabilir kuralları (unsafe-inline, geniş joker karakterler, eksik yönergeler) işaretleyen Google aracı. Başlıkları genel olarak puanlayan securityheaders.com'dan farkı yalnızca CSP'yi, yönerge yönerge ve XSS açısından incelemesi.",
+    "en": "A Google tool that flags bypassable rules (unsafe-inline, broad wildcards, missing directives) when you paste in a Content-Security-Policy header. Unlike securityheaders.com, which grades headers in general, it looks only at the CSP, directive by directive, from an XSS angle.",
     "src": "secretknowledge",
     "added": 1792281600
   },
