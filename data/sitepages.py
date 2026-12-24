@@ -28,8 +28,9 @@ import re
 
 import emit
 from emit import SITE, LANGS, HEAD, esc, ld_json, _assets, _anchors, _places, _home, site_foot, trust
-from emit import _item_short, _first, _host, _code, _day, _prune, newest, atom, REPO
+from emit import _item_short, _first, _host, _code, _day, _meta, _prune, newest, atom, REPO
 from axes import AXES
+from linkstate import READDRESSED
 from sources import SOURCES
 
 D = os.path.dirname(os.path.abspath(__file__))
@@ -66,6 +67,8 @@ TX = {
                          'kendi eklenme tarihini taşıyan kayıtların aylara göre dağılımı.'),
         'removed_head': 'Bilerek çıkarılanlar',
         'removed_note': 'Gerekçeler bakımcının notlarından, İngilizce.',
+        'moved_head': 'Adresi değişenler',
+        'moved_note': 'Bunlar çıkarılmadı: kayıt yeni adresiyle sürüyor. Notlar İngilizce.',
         'weeks_head': 'Son haftalar',
         'months_head': 'Aylara göre eklenenler',
         'months_note': ('Yalnız kendi eklenme tarihini taşıyan {n} kayıt sayıldı; toplu alımlardan '
@@ -109,6 +112,8 @@ TX = {
                          'and the entries that carry their own arrival date, by month.'),
         'removed_head': 'Removed on purpose',
         'removed_note': 'Reasons as the maintainer recorded them.',
+        'moved_head': 'Moved to a new address',
+        'moved_note': 'These were not removed: the entry carries on at its new address.',
         'weeks_head': 'Recent weeks',
         'months_head': 'Additions by month',
         'months_note': ('Counts only the {n} entries that carry their own arrival date; those from '
@@ -152,7 +157,7 @@ def _kw(L, out_dir, tr, en, sub, **kw):
     base = dict(lang=L['code'], site_name=esc(L['name']), canon=ens if L['li'] else trs,
                 **_assets(out_dir, L, sub=sub), home=SITE + ('/?lang=en' if L['li'] else '/?lang=tr'),
                 app_link=esc(L['app_link']), other_lang=trs if L['li'] else ens,
-                other_word=esc(L['other_word']), feed_title=esc(L['feed_name']),
+                other_word=esc(L['other_word']), other_code=L['other_code'], feed_title=esc(L['feed_name']),
                 feed_url='%s/%s' % (SITE, L['feed']), alt_tr=trs, alt_en=ens, alt_x=ens,
                 og_image=SITE + '/og.png', app=SITE + ('/?lang=en' if L['li'] else '/?lang=tr'))
     base.update(kw)
@@ -327,7 +332,7 @@ def _alt_pages(core, cats, en_desc, alts, out_dir):
                               % (n, ld_json(kw['canon'] + '#' + aid), ld_json(r['name']))
                               for n, ((_, r), aid) in enumerate(zip(rows, ids), 1))))
             _page(out_dir, L, path, TEXT.format(
-                title=esc('%s — %s' % (title, L['name'])), h1=esc(title), desc=esc(lede[:180]),
+                title=esc('%s — %s' % (title, L['name'])), h1=esc(title), desc=esc(_meta(lede)),
                 intro=esc(lede), body=body, jsonld=ld,
                 crumb=_crumb(L, True, ('../%s.html' % k, label[k])),
                 foot=site_foot(L, sub=True), **kw))
@@ -351,7 +356,7 @@ def _tag_index(core, tags, taglbl, out_dir):
         lede = T['tags_lede'].format(n=MIN_N)
         _page(out_dir, L, '%s/index.html' % L['tdir'], TEXT.replace('catpage prose', 'fieldpage').format(
             title=esc('%s — %s' % (T['tags_title'], L['name'])), h1=esc(T['tags_title']),
-            desc=esc(lede[:180]), intro=esc(lede), crumb=_crumb(L, True),
+            desc=esc(_meta(lede)), intro=esc(lede), crumb=_crumb(L, True),
             body='<p class="count">%d %s</p>\n<ol class="toc">\n%s</ol>' % (len(tags), esc(T['ntags']), toc),
             jsonld=('{"@context":"https://schema.org","@type":"CollectionPage","name":%s,"url":%s,'
                     '"inLanguage":"%s"}' % (ld_json(T['tags_title']),
@@ -402,7 +407,7 @@ def _about(core, alts, out_dir, scanned):
                          'license': 'https://creativecommons.org/licenses/by/4.0/'})
         _page(out_dir, L, 'about.html', TEXT.format(
             title=esc('%s — %s' % (T['about'], L['name'])), h1=esc(T['about']),
-            desc=esc(T['about_lede'][:180]), intro=esc(T['about_lede']), body=body, jsonld=ld,
+            desc=esc(_meta(T['about_lede'])), intro=esc(T['about_lede']), body=body, jsonld=ld,
             crumb=_crumb(L, False), foot=site_foot(L), **kw))
     pairs.append(('%s/k/about.html' % SITE, '%s/k/en/about.html' % SITE, scanned))
     return pairs
@@ -483,7 +488,7 @@ def _changes(core, cats, en_desc, out_dir, real, scanned):
             path = 'week/%s.html' % wk
             kw = _kw(L, out_dir, path, path, True)
             _page(out_dir, L, path, TEXT.format(
-                title=esc('%s — %s' % (title, L['name'])), h1=esc(title), desc=esc(lede[:180]),
+                title=esc('%s — %s' % (title, L['name'])), h1=esc(title), desc=esc(_meta(lede)),
                 intro=esc(lede), body=body,
                 jsonld=('{"@context":"https://schema.org","@type":"CollectionPage","name":%s,"url":%s,'
                         '"inLanguage":"%s"}' % (ld_json(title),
@@ -502,8 +507,11 @@ def _changes(core, cats, en_desc, out_dir, real, scanned):
             '%s/k/%schanges.html' % (SITE, L['dir']), entries, L))
 
         # ---- the changes page
-        rem = ''.join('<li>%s — <span lang="en">%s</span></li>' % (esc(u), esc(w))
-                      for u, w in removed)
+        # removed.txt also records the old address of every entry that moved;
+        # those entries are still here, so they get a list of their own.
+        rem, mov = (''.join('<li>%s — <span lang="en">%s</span></li>' % (esc(u), esc(w))
+                            for u, w in removed if bool(READDRESSED.match(w)) is moved)
+                    for moved in (False, True))
         wl = ''.join('<li><a href="week/%s.html">%s</a> — %d %s</li>'
                      % (wk, esc(T['week_title'].format(y=wk[:4], w=int(wk[6:]))), len(by_week[wk]),
                         esc(_n(T, len(by_week[wk])))) for wk in weeks)
@@ -517,15 +525,17 @@ def _changes(core, cats, en_desc, out_dir, real, scanned):
                                     for k in sorted(per, key=lambda k: (-per[k], order.get(k, 99))))))
         body = ('<h2 class="sh">%s</h2>\n<ul>%s</ul>\n'
                 '<h2 class="sh">%s</h2>\n<p>%s</p>\n<ul>%s</ul>\n'
+                '<h2 class="sh">%s</h2>\n<p>%s</p>\n<ul>%s</ul>\n'
                 '<h2 class="sh">%s</h2>\n<p>%s</p>\n%s'
                 % (esc(T['weeks_head']), wl,
                    esc(T['removed_head']), esc(T['removed_note']), rem,
+                   esc(T['moved_head']), esc(T['moved_note']), mov,
                    esc(T['months_head']), esc(T['months_note'].format(n=len(dated))), '\n'.join(ml)))
         kw = _kw(L, out_dir, 'changes.html', 'changes.html', False,
                  feed_title=esc(T['feed_title']), feed_url='%s/feed/%schanges.xml' % (SITE, L['dir']))
         _page(out_dir, L, 'changes.html', TEXT.format(
             title=esc('%s — %s' % (T['changes'], L['name'])), h1=esc(T['changes']),
-            desc=esc(T['changes_lede'][:180]), intro=esc(T['changes_lede']), body=body,
+            desc=esc(_meta(T['changes_lede'])), intro=esc(T['changes_lede']), body=body,
             jsonld=('{"@context":"https://schema.org","@type":"CollectionPage","name":%s,"url":%s,'
                     '"inLanguage":"%s"}' % (ld_json(T['changes']),
                                             ld_json(kw['canon']), L['code'])),

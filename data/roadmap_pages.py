@@ -61,7 +61,7 @@ PAGE = emit.HEAD + """<main class="catpage rmpage" data-rm="{slug}">
 <h1 class="ph">{h1}</h1>
 <p class="lede">{intro}</p>
 <p class="count">{count}</p>
-{short}<div class="rm-key" aria-label="{legend}">{key}</div>
+{short}<div class="rm-key" role="group" aria-label="{legend}">{key}</div>
 <p class="rm-prog" hidden></p>
 {stages}
 <nav class="other"><h2 class="sh">{others_head}</h2><p>{others}</p></nav>
@@ -175,7 +175,7 @@ def write(core, cats, en_desc, out_dir):
                                          for s in r['stages'] for t in s['topics']]})
             emit._write(out_dir, L, T['dir'], r[slug] + '.html', PAGE.format(
                 title=esc('%s — %s' % (title, T['head'])), h1=esc(title), slug=esc(r['en_slug']),
-                desc=esc(r['intro'][li][:180]), intro=esc(r['intro'][li]), app=kw['home'],
+                desc=esc(emit._meta(r['intro'][li])), intro=esc(r['intro'][li]), app=kw['home'],
                 head=esc(T['head']), count=esc(_count_line(r, T)), short=short,
                 legend=esc(T['legend']), key=key, stages='\n'.join(stages),
                 others_head=esc(T['others']), others=others, js=_js_href(out_dir, L),
@@ -197,7 +197,7 @@ def write(core, cats, en_desc, out_dir):
             '<main class="fieldpage">',
             '<main class="fieldpage">\n<p class="crumb"><a href="{hub}">{hub_name}</a></p>').format(
             title=esc('%s — %s' % (T['head'], L['name'])), h1=esc(T['head']),
-            desc=esc(T['desc'][:180]), intro=esc(T['desc']), app=kw['home'],
+            desc=esc(emit._meta(T['desc'])), intro=esc(T['desc']), app=kw['home'],
             count=sum(counts(r)[1] for r in ROADMAPS), word_links=esc(T['res']),
             ncat=len(ROADMAPS), word_cats=esc(T['nmaps']), items='\n'.join(toc),
             extra=('<nav class="other" aria-label="%s"><p>%s</p></nav>\n'

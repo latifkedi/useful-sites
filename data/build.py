@@ -15,6 +15,7 @@ personal bookmark export (meta.json, added.json). The bookmarks are kept
 separately now, so nothing here reads them: each record carries what it
 needs, including its real arrival date where one is known.
 """
+import hashlib
 import json
 import io
 import re
@@ -241,6 +242,21 @@ ROUTES = {
 with io.open(os.path.join(D, 'removed.txt'), encoding='utf-8') as _f:
     MOVED = linkstate.aliases(_f.read().splitlines(), {key(r['url']) for r in core}, key)
 
+# The description files are parallel to LINKS by position, and app.js compares
+# only the lengths. A browser can still pair files of two builds (offline, the
+# service worker answers a description file it lacks with the previous one), and
+# an entry that moved or was swapped keeps the length: every entry in between
+# then showed its neighbour's description. Each file carries a digest of the
+# order it was written for, and whichever of the pair runs second drops
+# descriptions that are not this list's; app.js then goes on without them.
+_sig = hashlib.sha1('\n'.join(r['url'] for r in core).encode('utf-8')).hexdigest()[:8]
+
+
+def _desc_js(var, texts):
+    return ('window.%s_SIG="%s";\nwindow.%s=window.LINKS_SIG&&window.LINKS_SIG!=="%s"?null:%s;\n'
+            % (var, _sig, var, _sig, json.dumps(texts, **J)))
+
+
 J = dict(ensure_ascii=False, separators=(',', ':'))
 groups = [{'key': k, 'tr': tr, 'en': en_, 'cats': cats,
            'note_tr': FIELD_NOTES[k][0], 'note_en': FIELD_NOTES[k][1]}
@@ -250,6 +266,9 @@ groups = [{'key': k, 'tr': tr, 'en': en_, 'cats': cats,
 # then fails on links.js alone. emit.py already pins '\n' on every page.
 io.open(os.path.join(D, '..', 'links.js'), 'w', encoding='utf-8', newline='\n').write(
     '/* Otomatik uretildi - data/build.py */\n'
+    'window.LINKS_SIG="' + _sig + '";\n'
+    'if(window.DESC_TR&&window.DESC_TR_SIG!==window.LINKS_SIG)window.DESC_TR=null;\n'
+    'if(window.LINKS_EN&&window.LINKS_EN_SIG!==window.LINKS_SIG)window.LINKS_EN=null;\n'
     'window.SOURCES=' + json.dumps(SOURCES, **J) + ';\n'
     'window.TAGLABELS=' + json.dumps(LABELS, **J) + ';\n'
     'window.TAGFACETS=' + json.dumps([[k, tr, en_, ts] for k, tr, en_, ts in FACETS], **J) + ';\n'
@@ -265,9 +284,9 @@ io.open(os.path.join(D, '..', 'links.js'), 'w', encoding='utf-8', newline='\n').
 # so each language is its own file, parallel to LINKS by position, and the
 # page loads only the one it shows (boot.js picks it before app.js runs).
 io.open(os.path.join(D, '..', 'desc.tr.js'), 'w', encoding='utf-8', newline='\n').write(
-    '/* Otomatik uretildi - data/build.py */\nwindow.DESC_TR=' + json.dumps([r['tr'] for r in core], **J) + ';\n')
+    '/* Otomatik uretildi - data/build.py */\n' + _desc_js('DESC_TR', [r['tr'] for r in core]))
 io.open(os.path.join(D, '..', 'links.en.js'), 'w', encoding='utf-8', newline='\n').write(
-    '/* Otomatik uretildi - data/build.py */\nwindow.LINKS_EN=' + json.dumps(en, **J) + ';\n')
+    '/* Otomatik uretildi - data/build.py */\n' + _desc_js('LINKS_EN', en))
 
 # The text version, for crawlers and for visitors without JavaScript:
 # category pages, sitemap, robots and the Atom feed. The app is untouched.
@@ -312,7 +331,6 @@ def _inline_css():
 # appear, and nothing says why. Writing a digest of the content into the query
 # makes the address change whenever the content does.
 def _stamp():
-    import hashlib
     ix = os.path.join(D, '..', 'index.html')
     src = io.open(ix, encoding='utf-8').read()
     # app.js too: it is hand-written, but a browser holding yesterday's copy

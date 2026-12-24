@@ -105,3 +105,23 @@ test("a new service worker replaces the previous cache", async ({ page }) => {
   await ready(page);
   await expect(page.locator("#list .home")).toBeVisible();
 });
+
+/* Offline, the worker answers a description file it lacks with the previous
+   build's. Descriptions match entries by position, so one written for another
+   order of entries must be dropped, not shown under the wrong names. */
+test.describe("description file of another build", () => {
+  test.use({ serviceWorkers: "block" });
+  test("is not paired with this list", async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.route("**/desc.tr.js*", async route => {
+      const r = await route.fetch();
+      await route.fulfill({ response: r, body: (await r.text()).replace(/"[0-9a-f]{8}"/g, '"00000000"') });
+    });
+    await page.goto("/?cat=web&lang=tr");
+    await ready(page);
+    await expect(page.locator("#list .rec").first()).toBeVisible();
+    await page.waitForFunction(() => window.DESC_TR_SIG === "00000000");
+    expect(await page.evaluate(() => window.DESC_TR)).toBeNull();
+    expect(errors).toEqual([]);
+  });
+});

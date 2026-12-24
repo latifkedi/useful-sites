@@ -91,6 +91,12 @@ function offline(cache, url){
   });
 }
 
+/* Onbellek acilamiyorsa (disk dolu, bozuk profil) site aga dogrudan gidiyor;
+   respondWith'e giden bir ret, ag calisirken bile siteyi hic acmazdi. */
+function withCache(req, fn){
+  return caches.open(CACHE).then(fn, function(){ return fetch(req) });
+}
+
 self.addEventListener("fetch", function(e){
   var req = e.request, url = new URL(req.url);
   if(req.method !== "GET" || url.origin !== self.location.origin) return;
@@ -99,8 +105,11 @@ self.addEventListener("fetch", function(e){
     /* Sorgu (?cat=, ?q=) uygulamanin kendi isi: sayfa sorgusuz adiyla
        saklaniyor, boylece hic acilmamis bir sorgu da cevrimdisi aciliyor. */
     var key = url.origin + url.pathname;
-    e.respondWith(caches.open(CACHE).then(function(cache){
-      var net = network(req, cache, key);
+    e.respondWith(withCache(req, function(cache){
+      /* Sunucu arizasinda (5xx) hata sayfasi yerine, varsa, kayitli kopya. */
+      var net = network(req, cache, key).then(function(r){
+        return r.status < 500 ? r : cache.match(key).then(function(c){ return c || r });
+      });
       var late = new Promise(function(ok){ setTimeout(ok, NAV_TIMEOUT) }).then(function(){ return cache.match(key) });
       /* Ag hataysa onbellek; ag yavassa 3 saniye sonra onbellek (varsa). */
       return Promise.race([net.catch(function(){ return cache.match(key) }), late.then(function(r){ return r || net })])
@@ -111,7 +120,7 @@ self.addEventListener("fetch", function(e){
   }
 
   if(stamped(url)){
-    e.respondWith(caches.open(CACHE).then(function(cache){
+    e.respondWith(withCache(req, function(cache){
       return cache.match(req).then(function(hit){
         return hit || network(req, cache).then(function(r){ if(r.ok) trim(cache, url); return r })
           /* Bu damga hic alinmamis ve ag yok: ayni dosyanin elimizdeki surumu
@@ -125,7 +134,7 @@ self.addEventListener("fetch", function(e){
     return;
   }
 
-  e.respondWith(caches.open(CACHE).then(function(cache){
+  e.respondWith(withCache(req, function(cache){
     return cache.match(req).then(function(hit){
       var net = network(req, cache).catch(function(){ return hit });
       return hit || net;

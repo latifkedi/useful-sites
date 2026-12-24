@@ -24,12 +24,22 @@
   };
   var KEY = "us-harita:" + main.getAttribute("data-rm");
   var topics = [].slice.call(main.querySelectorAll("details.rm-t"));
-  var done = {};
-  try { (JSON.parse(localStorage.getItem(KEY) || "[]") || []).forEach(function (id) { done[id] = 1; }); }
-  catch (e) { done = {}; }
+  var done = {}, kept = true;
+  /* Kayitli isaretler. Ayni harita baska bir sekmede ya da oteki dilde de acik
+     olabilir (anahtar ortak): her yazmadan once yeniden okunuyor, yoksa bu
+     sayfanin eski listesi orada konan isaretleri silerdi. Yazma basarisizsa
+     (gizli pencere) sayfadaki liste gecerli kaliyor. */
+  function load() {
+    if (!kept) return;
+    done = {};
+    try { (JSON.parse(localStorage.getItem(KEY) || "[]") || []).forEach(function (id) { done[id] = 1; }); }
+    catch (e) { done = {}; }
+  }
+  load();
 
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(Object.keys(done))); } catch (e) { /* gizli pencere */ }
+    try { localStorage.setItem(KEY, JSON.stringify(Object.keys(done))); kept = true; }
+    catch (e) { kept = false; }
   }
 
   var prog = main.querySelector(".rm-prog");
@@ -53,12 +63,15 @@
     toggleAll.textContent = allOpen ? T.close : T.open;
   });
   tool(T.reset, function () {
+    load();
     if (!Object.keys(done).length || !window.confirm(T.sure)) return;
     done = {};
     save();
     paint();
   });
   bar.max = topics.length;
+  line.id = "rm-line";
+  bar.setAttribute("aria-labelledby", line.id);
   prog.appendChild(bar);
   prog.appendChild(line);
   prog.appendChild(tools);
@@ -69,7 +82,9 @@
     b.type = "button";
     b.className = "rm-done";
     b.addEventListener("click", function () {
-      if (done[d.id]) delete done[d.id]; else done[d.id] = 1;
+      var on = b.getAttribute("aria-pressed") !== "true";   /* dugmenin yazdigi, kayittaki degil */
+      load();
+      if (on) done[d.id] = 1; else delete done[d.id];
       save();
       paint();
     });
@@ -112,4 +127,10 @@
   paint();
   follow();
   window.addEventListener("hashchange", follow);
+  /* Baska sekmede degisti (key null: depolama tumden temizlendi) ya da sayfa
+     geri tusuyla bellekten dondu. */
+  window.addEventListener("storage", function (e) {
+    if (e.key === KEY || e.key === null) { load(); paint(); }
+  });
+  window.addEventListener("pageshow", function (e) { if (e.persisted) { load(); paint(); } });
 })();
