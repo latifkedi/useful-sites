@@ -23,6 +23,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import readlinks  # noqa: E402
 import linkstate  # noqa: E402
 import notes  # noqa: E402
+from ci_check import start_of  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TOKEN = os.environ.get('GITHUB_TOKEN') or os.environ.get('GH_TOKEN')
@@ -48,13 +49,13 @@ HOMEPAGE_LIMIT = 240          # bounded: this runs weekly
 def _find_repo(rec):
     """((owner, repo) or None, whether the homepage could be read at all)."""
     try:
-        r = requests.get(rec['url'], headers={'User-Agent': HEADERS['User-Agent']},
-                         timeout=(6, 15), allow_redirects=True)
-    except requests.exceptions.RequestException:
+        r = start_of(requests.get(rec['url'], headers={'User-Agent': HEADERS['User-Agent']},
+                                  timeout=(6, 15), allow_redirects=True, stream=True))
+        if r.status_code >= 400:
+            return None, False
+        return linkstate.pick_repo(rec['url'], rec['name'], r.text[:200000]), True
+    except Exception:                  # as in ci_check.check: one odd page is one unread page
         return None, False
-    if r.status_code >= 400:
-        return None, False
-    return linkstate.pick_repo(rec['url'], rec['name'], r.text[:200000]), True
 
 
 def targets(rows, repo_of, known, week, find):
@@ -109,6 +110,13 @@ def repos():
 
 
 def check(t):
+    try:
+        return _check(t)
+    except Exception as e:             # a 200 that is not JSON must not lose the other answers
+        return {'name': t[0], 'cat': t[1], 'url': t[4], 'state': 'hata', 'detail': type(e).__name__}
+
+
+def _check(t):
     name, cat, owner, repo, url = t
     try:
         r = requests.get('https://api.github.com/repos/%s/%s' % (owner, repo),
@@ -229,7 +237,7 @@ def main():
         out = list(head)
         for r in sorted(rows, key=lambda x: x.get('pushed') or ''):
             out.append('| %s | %s | %s | %s | %s |' % (
-                r['name'], r['cat'], r.get('pushed') or r.get('detail', '—'),
+                linkstate.cell(r['name']), r['cat'], r.get('pushed') or r.get('detail', '—'),
                 r.get('stars', '—'), r['url']))
         return out + ['']
 

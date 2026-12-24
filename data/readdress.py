@@ -8,7 +8,7 @@ has opened the new one. An entry's identity is its address, so changing "url" by
 hand strands shared ?e= links, the lists visitors saved, the comparisons that
 point at it and its check date. This rewrites the note, every "vs" that names
 it, picks.py, paths.py and roadmaps.py, renames its key in verified.json,
-health.json and manual.json, and adds a "re-addressed to" line to removed.txt,
+health.json and manual.json (a Dead mark is dropped, not carried), and adds a "re-addressed to" line to removed.txt,
 from which the build writes the old-to-new map the site follows. Run
 data/build.py afterwards.
 
@@ -23,6 +23,7 @@ import sys
 
 D = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, D)
+from linkstate import follows  # noqa: E402
 from notes import key  # noqa: E402
 
 LISTS = ('picks.py', 'paths.py', 'roadmaps.py')
@@ -78,12 +79,15 @@ def in_list(text, old, new):
 def in_state(text, old, new):
     """verified.json, health.json or manual.json with the entry of `old` under the
     key of `new`, in the same place. What an earlier record left under the new
-    key gives way, so no key is written twice. Returns (text, count)."""
+    key gives way, so no key is written twice. A count of dead scans stays behind
+    (linkstate.follows): the new address reads "not scanned yet" until the next
+    scan. Returns (text, count)."""
     data = json.loads(text)
     was, now = key(old), key(new)
     if was not in data:
         return text, 0
-    out = {now if k == was else k: v for k, v in data.items() if k != now}
+    out = {now if k == was else k: v for k, v in data.items()
+           if k != now and (k != was or follows(v))}
     return json.dumps(out, ensure_ascii=False, indent=1) + ('\n' if text.endswith('\n') else ''), 1
 
 

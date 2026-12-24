@@ -51,8 +51,11 @@ jobs:
         run: python data/ci_check.py
         continue-on-error: true      # exits 1 when it finds dead links
 
+      # The audits below take a minute or two each. Their own time limits keep one
+      # that hangs from using up the job's 90 minutes, and the scan's data with it.
       - name: Audit the linked GitHub repositories
         id: repos
+        timeout-minutes: 20
         run: python data/ci_github.py
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -60,6 +63,7 @@ jobs:
 
       - name: Audit description freshness
         id: fresh
+        timeout-minutes: 20
         run: python data/ci_fresh.py
         continue-on-error: true
 
@@ -67,6 +71,7 @@ jobs:
       # never sees them; data/ci_roadmaps.py checks them with the same rules.
       - name: Scan the roadmap outside links
         id: roadmaps
+        timeout-minutes: 10
         run: python data/ci_roadmaps.py
         continue-on-error: true
 
@@ -128,12 +133,17 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh workflow run build.yml --ref main || echo "::warning::could not start the Build check"
 
+      # The two data files too: when the push step fails (a test, or main moving
+      # three times), they are the only copy of the week's scan (MAINTAINERS.md).
       - name: Keep the full reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: link-check-reports
-          path: rapor*.md
+          path: |
+            rapor*.md
+            data/verified.json
+            data/health.json
           if-no-files-found: ignore
           retention-days: 90
 
@@ -190,6 +200,9 @@ jobs:
             const notes = [];
             if (!fs.existsSync('rapor.md')) notes.push('the link scan wrote no report');
             if (!fs.existsSync('rapor-github.md')) notes.push('the repository audit wrote no report');
+            // This one writes no report when nothing is wrong, and exits 1 only when it crashes.
+            if (process.env.FRESH_OUTCOME !== 'success') notes.push('the freshness audit failed');
+            if (!fs.existsSync('rapor-harita.md')) notes.push('the roadmap link scan wrote no report');
             if (process.env.PUSH_OUTCOME !== 'success') notes.push('the data was not pushed (' + process.env.PUSH_OUTCOME + ')');
             if (process.env.JOB_STATUS === 'cancelled') notes.push('the job was cancelled or timed out');
             let body = parts.length

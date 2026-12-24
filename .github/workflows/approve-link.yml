@@ -86,7 +86,15 @@ jobs:
           git checkout -b "$BRANCH"
           git add -A
           git commit -m "add link from #$N"
-          git push -u origin "$BRANCH"
+          # A run that pushed and then could not open the pull request (the
+          # repository setting in MAINTAINERS.md) leaves its branch behind, and the
+          # retry's plain push was refused from then on. It is replaced -- unless a
+          # pull request is open, where someone may have rewritten the text.
+          if [ "$(gh pr list --head "$BRANCH" --state open --json number --jq length)" != "0" ]; then
+            echo "::error::a pull request for $BRANCH is already open; edit that one"
+            exit 1
+          fi
+          git push --force -u origin "$BRANCH"
           # PR govdesi depoda duruyor. Heredoc denendi ve olmadi: YAML
           # girintisi yuzunden kapanis etiketi sutun 0'da olamiyor, bash de
           # girintili EOF'u kabul etmiyor.

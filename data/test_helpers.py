@@ -13,6 +13,7 @@ import datetime
 import io
 import json
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -257,6 +258,34 @@ def main():
     except from_issue.Refused:
         check(True, 'a submission without the licence box ticked is refused')
 
+    print('from_issue: text the maintainer did not see, or did not mean')
+    form = io.open(os.path.join(D, '..', '.github', 'ISSUE_TEMPLATE', 'new-link.yml'), encoding='utf-8').read()
+    check(set(from_issue.LABELS) == {x.strip().strip('"').lower() for x in re.findall(r'^      label: (.+)$', form, re.M)},
+          'the headings that split an issue are the labels of the form')
+    def said(text, url='https://ex.dev'):
+        return from_issue.parse(body.replace('A thing.', text).replace('https://ex.dev', url))
+    check(said('A thing.\n<!--\n### URL\n\nhttps://evil.example\n### x\n-->') == from_issue.parse(body)
+          and said('A thing.\n\n### URL\n\nhttps://evil.example')['url'] == 'https://ex.dev',
+          'a hidden or repeated "### URL" does not replace the address')
+    check(said('Sorts files.\n\n### Features\n\nFast.')['what'] == 'Sorts files. ### Features Fast.',
+          "a heading of the submitter's own does not cut the text short")
+    check(said('A\x08 \u202ething.\ufeff')['what'] == 'A thing.', 'control and invisible characters are dropped from the text')
+    def refusal(url):
+        try:
+            said('A thing.', url)
+        except from_issue.Refused as e:
+            return str(e)
+    check('hides' in refusal('https://google.com@evil.example/x') and 'hides' in refusal('https://ex\u200b.dev')
+          and refusal('https://www.youtube.com/@name') is None, 'an address that hides where it leads is refused')
+    check(refusal('ftp://x `@octocat` y').endswith(": `ftp://x '@octocat' y`"),
+          'the refusal posted on the issue quotes the address as code, so it mentions nobody')
+    P = from_issue.same_page
+    check(not P('https://www.youtube.com/watch?v=A1', 'https://www.youtube.com/watch?v=B2')
+          and P('https://youtube.com/watch?v=A1&t=10s', 'https://www.youtube.com/watch?v=A1')
+          and P('https://x.dev', 'https://x.dev/?ref=y') and P('https://x.dev/?lang=en', 'https://x.dev/#top')
+          and P('https://x.dev/p?id=1&utm_source=a', 'https://x.dev/p?id=1&utm_source=b') and not P('https://x.dev/a', 'https://x.dev/b'),
+          'another video is not a duplicate; the same page with an extra parameter is')
+
     print('linkstate.may_write')
     check(not linkstate.may_write(['ci_check.py'], {}), 'a scan run by hand leaves verified.json and health.json alone')
     check(linkstate.may_write(['ci_check.py', '--write'], {}), '--write lets a scan refresh them')
@@ -323,6 +352,23 @@ def main():
           'the scan reports a move with where it went, and nothing for the same site')
     check('moved' not in got['https://gone.example/'] and linkstate.classify(got['https://gone.example/']) == 'dead',
           'a 404 behind a redirect is a failure, not a move')
+
+    class Stream(Answer):
+        """A body that never ends, as a live audio stream's does not."""
+        _content, read = None, 0
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            pass
+
+        def iter_content(self, n):
+            while self.read < 5000000:
+                self.read += n
+                yield b'x' * n
+    tape = ci_check.start_of(Stream(200, 'https://radio.example/'))
+    check(len(tape._content) < 1100000 and tape.read < 1100000, 'only the start of an endless body is read')
 
     def flaky(answers):
         def request(method, url, **kw):
@@ -441,6 +487,9 @@ def main():
     check('-> <https://devin.example/a%3E%20%7Cb>' in odd, 'the roadmap report encodes where a link leads')
 
     import prune_verified
+    dead_now = {'s': 'olu', 'f': 2, 'd': '2026-12-14'}
+    check(prune_verified.fit({'old.example': dead_now}, ['https://new.example/'], ['https://old.example/\tre-addressed to https://new.example/ (x)'])
+          == ({}, 0, 1), "a dead address's count is not handed to the live one that replaced it")
     fitted = prune_verified.fit({'scanned': 'x', 'old.example': 1, 'gone.example': 2, 'b.example': 3, 'was-b.example': 4},
                                 ['https://new.example/', 'https://b.example'],
                                 ['https://old.example/\tre-addressed to https://new.example/ (x)', 'https://was-b.example\tre-addressed to https://b.example'])
@@ -457,6 +506,30 @@ def main():
     finally:
         ci_fresh.get = old_get
     check(flags == [['park'], []], 'a "Domain for sale" title at the same address is flagged by the freshness scan')
+
+    class Odd(Answer):
+        text = property(lambda self: str(b'x', 'undefined'), lambda self, v: None)      # "charset=undefined"
+    odd_rec = {'name': 'Zed', 'url': 'https://zed.example/', 'src': 'kedi', 'cat': 'c', 'tr': '', 'en': ''}
+    def not_requests(url, **kw):
+        raise ValueError('Invalid IPv6 URL')                      # a redirect to "http://[x/"
+    old_api = ci_github.requests.get
+    try:
+        ci_fresh.get = not_requests
+        flags = [ci_fresh.fetch(odd_rec)['flags']]
+        ci_fresh.get = lambda url, **kw: Odd(200, url)
+        flags.append(ci_fresh.fetch(odd_rec)['flags'])
+        ci_github.requests.get = not_requests
+        unread = ci_github._find_repo(odd_rec)
+        ci_github.requests.get = lambda url, **kw: Answer(200, url)               # an answer with no JSON in it
+        lost_answer = ci_github.check(('Zed', 'c', 'o', 'r', 'https://zed.example/'))['state']
+    finally:
+        ci_fresh.get, ci_github.requests.get = old_get, old_api
+    check(flags == [['ulasilamadi']] * 2 and unread == (None, False) and lost_answer == 'hata',
+          'one odd answer is one unread page; it does not end the freshness or the repository audit')
+    q = linkstate.quoted('for sale | <!-- `@octocat`\n\x07 ' + 'x' * 99)
+    check(q.startswith("`for sale / <!-- '@octocat' x") and q.count('`') == 2 and len(q) == 72 and linkstate.quoted(' ') == ''
+          and linkstate.cell('LIQUi|>') == 'LIQUi\\|>', 'a page title is quoted as code in the report, a "|" ends no cell')
+    check('| LIQUi\\|> |' in ci_check._row({'name': 'LIQUi|>', 'cat': 'c', 'url': 'u', 'status': 404}), 'nor does one in our own names')
 
     print('linkstate.aliases, readdress')
     al = linkstate.aliases(['# note', 'https://a.example/\tre-addressed to https://b.example (x)', 'https://b.example\tre-addressed to https://www.c.example/ (y)',
@@ -497,6 +570,10 @@ def main():
               and got('manual.json') == '{\n "other.example": {\n  "s": "ok"\n }\n}\n',
               'a key left over from an earlier record is replaced, not written twice; only keys change, and a file without the entry stays as it is')
         check(got('removed.txt') == '# x\nhttps://www.old.example/\tre-addressed to https://new.example/ (renamed)\n', 'removed.txt records the move')
+        put('verified.json', '{\n "new.example": {\n  "d": "2026-12-14",\n  "s": "olu",\n  "f": 2\n },\n "other.example": {\n  "s": "ok"\n }\n}')
+        readdress.readdress('https://new.example', 'https://newer.example/', d=tmpd)
+        check(got('verified.json') == '{\n "other.example": {\n  "s": "ok"\n }\n}', 'a Dead mark stays with the dead address')
+        readdress.readdress('https://newer.example', 'https://new.example/', d=tmpd)
         refused = 0
         for a, b in (('https://nowhere.example', 'https://z.example'), ('https://new.example', 'https://other.example/')):
             try:
@@ -533,6 +610,8 @@ def main():
           'an unchanged entry is written identically, so a weekly scan leaves it alone')
     check(linkstate.next_state(once, 'suspect', None, day).get('f') == 1,
           'a suspect scan neither confirms nor clears the count')
+    check(linkstate.next_state(twice, 'suspect', None, '2026-10-12', '2026-10-05') == twice,
+          'nor the Dead badge: a dead host that times out one week is still dead, since the same day')
     check(linkstate.next_state(twice, 'dead', {'s': 'ok'}, day) == {'s': 'ok'},
           'a manual decision wins over the scan')
     check(linkstate.orphan_keys({'scanned': day, 'a.com': {}}, ['https://a.com/'], lambda u: u.split('//')[1].rstrip('/')) == [],

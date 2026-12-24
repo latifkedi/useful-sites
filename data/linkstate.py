@@ -114,6 +114,13 @@ def moved(url, final):
     return None
 
 
+def follows(entry):
+    """Whether a verified.json entry still means something once its record has a new
+    address. A count of dead scans does not: the old address being dead is why the
+    record moved, and carried along it put the Dead badge on the live one."""
+    return not (isinstance(entry, dict) and entry.get('f'))
+
+
 READDRESSED = re.compile(r'^re-addressed to (https?://\S+)')
 
 
@@ -419,6 +426,18 @@ def shown(url):
     return s if len(s) <= SHOWN else re.sub(r'%[0-9A-F]?$', '', s[:SHOWN]) + '…(cut)'
 
 
+def quoted(text, limit=70):
+    """Words another site or a submitter wrote, as a code span for the report: raw, a
+    page title could end the table row, hide the rest behind "<!--" or @-mention people."""
+    s = ' '.join(re.sub(r'[\x00-\x1f\x7f-\x9f]', ' ', text or '').split()).replace('`', "'").replace('|', '/')
+    return '`%s`' % s[:limit].strip() if s else ''
+
+
+def cell(text):
+    """One of our own names in a table cell: LIQUi|> has a column separator in it."""
+    return (text or '').replace('|', '\\|')
+
+
 def address(url):
     """What names a page: host, path and query. No scheme, "www.", "#", trailing
     slash or tracking parameter; the order of parameters and the case of percent
@@ -457,7 +476,8 @@ def next_state(prev, c, manual_entry, today, last_scan=None):
     """One entry's verified.json value after a scan classified as c.
 
     Pure, so the rules can be tested without a network: ok resets the count;
-    suspect keeps it (neither confirms nor clears); dead increments it and
+    suspect keeps it (neither confirms nor clears), so a dead entry whose host
+    times out this week is still dead; dead increments it and
     only reaches "olu" at DEAD_AFTER. A manual decision about the state ("s")
     overrides all three; one that only accepts a redirect ("to") overrides none,
     so the entry can still be found dead.
@@ -477,6 +497,8 @@ def next_state(prev, c, manual_entry, today, last_scan=None):
     if c == 'ok':
         return {'s': 'ok'}
     if c == 'suspect':
+        if prev.get('s') == 'olu':
+            return dict(prev)
         return dict({'s': 'engel'}, **({'f': f} if f else {}))
     f += 1
     if f >= DEAD_AFTER:

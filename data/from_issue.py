@@ -24,6 +24,7 @@ import time
 D = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, D)
 
+from linkstate import address, quoted  # noqa: E402
 from notes import CATS, load_records  # noqa: E402
 from tags import normalise, UNCOUNTED, MAX_TAGS  # noqa: E402
 
@@ -33,6 +34,12 @@ REMOVED = os.path.join(D, 'removed.txt')
 # the default ('kedi') claimed the owner had gone through it first-hand.
 SOURCE = 'community'
 CAT_BY_EN = dict((c[2], c[0]) for c in CATS)
+# The labels of .github/ISSUE_TEMPLATE/new-link.yml, in lower case.
+LABELS = ('url', 'name', 'category', 'what does it do?', 'how does it differ?', 'tags (optional)', 'checks',
+          'licence')
+# Characters nobody sees: controls (one in feed.xml makes the whole feed unreadable),
+# zero-width blanks and the marks that turn the direction of the text around them.
+INVISIBLE = re.compile('[\x00-\x1f\x7f-\x9f\u200b\u200e\u200f\u202a-\u202e\u2060-\u2069\ufeff]')
 
 
 class Refused(Exception):
@@ -44,21 +51,23 @@ def fields(body):
 
     Issue forms render as '### Label' followed by the value. Empty optional
     fields come through as the literal '_No response_'.
+
+    What the maintainer who puts the label on cannot see does not count: an HTML
+    comment is dropped, and only the first of two equal headings is the field -- a
+    second "### URL" inside a description used to replace the address. Any other
+    heading belongs to the text it stands in, which used to end there.
     """
-    out, key, buf = {}, None, []
-    for line in (body or '').replace('\r\n', '\n').split('\n'):
-        if line.startswith('### '):
-            if key:
-                out[key] = '\n'.join(buf).strip()
-            key, buf = line[4:].strip().lower(), []
+    out, key = {}, None
+    body = re.sub(r'<!--.*?(-->|\Z)', '', (body or '').replace('\r\n', '\n'), flags=re.S)
+    for line in body.split('\n'):
+        label = line[4:].strip().lower() if line.startswith('### ') else ''
+        if label in LABELS and label not in out:
+            key = label
+            out[key] = []
         elif key:
-            buf.append(line)
-    if key:
-        out[key] = '\n'.join(buf).strip()
-    for k, v in list(out.items()):
-        if v == '_No response_':
-            out[k] = ''
-    return out
+            out[key].append(line)
+    out = {k: '\n'.join(v).strip() for k, v in out.items()}
+    return {k: '' if v == '_No response_' else v for k, v in out.items()}
 
 
 def norm(u):
@@ -67,20 +76,32 @@ def norm(u):
     return u.rstrip('/')
 
 
+def same_page(a, b):
+    """Whether two addresses are one page: equal without the query, and one query says
+    nothing the other contradicts. watch?v=A&t=10s is watch?v=A, and x.dev/?ref=y is
+    x.dev; watch?v=A is not watch?v=B, which used to refuse every new video."""
+    bare = lambda u: re.split(r'[?#]', norm(u))[0].rstrip('/')  # noqa: E731
+    query = lambda u: set(filter(None, address(norm(u)).partition('?')[2].split('&')))  # noqa: E731
+    return norm(a) == norm(b) or bare(a) == bare(b) and (query(a) <= query(b) or query(b) <= query(a))
+
+
 def parse(body):
     f = fields(body)
     url = f.get('url', '').strip()
     if not re.match(r'^https?://[^\s<>"]+\.[^\s<>"]+$', url):
-        raise Refused('URL does not look like a URL: %r' % url[:120])
+        raise Refused('URL does not look like a URL: %s' % (quoted(url, 120) or 'it is empty'))
+    if INVISIBLE.search(url) or '@' in re.split(r'[/?#]', url)[2]:
+        raise Refused('URL hides where it leads (an invisible character, or a user name before the host)')
     if len(url) > 400:
         raise Refused('URL is absurdly long')
 
-    name = ' '.join(f.get('name', '').split())[:80]
+    line = lambda k: ' '.join(INVISIBLE.sub(' ', f.get(k, '')).split())  # noqa: E731
+    name = line('name')[:80]
     if not name:
         raise Refused('Name is empty')
 
-    what = ' '.join(f.get('what does it do?', '').split())
-    diff = ' '.join(f.get('how does it differ?', '').split())
+    what = line('what does it do?')
+    diff = line('how does it differ?')
     if not what:
         raise Refused('"What does it do?" is empty')
 
@@ -117,12 +138,11 @@ def removed_reason(url, path=REMOVED):
     """
     if not os.path.exists(path):
         return None
-    k = norm(url)
     for line in io.open(path, encoding='utf-8'):
         if not line.strip() or line.startswith('#'):
             continue
         u, _, why = line.rstrip('\n').partition('\t')
-        if norm(u) == k:
+        if same_page(u, url):
             return why or 'no reason recorded'
     return None
 
@@ -130,13 +150,7 @@ def removed_reason(url, path=REMOVED):
 def already_there(url):
     # Checked against the notes themselves, not the built links.js: the notes
     # are the source of truth, and links.js can lag behind an unbuilt edit.
-    have = set()
-    for d in load_records(NOTES):
-        k = norm(d['url'])
-        have.add(k)
-        have.add(re.split(r'[?#]', k)[0].rstrip('/'))
-    k = norm(url)
-    return k in have or re.split(r'[?#]', k)[0].rstrip('/') in have
+    return any(same_page(d['url'], url) for d in load_records(NOTES))
 
 
 def record(rec, issue, now=None):

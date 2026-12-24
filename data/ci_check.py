@@ -39,6 +39,7 @@ import re
 import io
 import os
 import sys
+import time
 import datetime
 import concurrent.futures as cf
 
@@ -51,7 +52,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import readlinks  # noqa: E402
 from notes import key  # noqa: E402
 from linkstate import (classify, is_bot_block, next_state, may_write, recheck_due, orphan_keys,  # noqa: E402
-                       scan_changes, moved, moved_ok, shown, DEAD_AFTER)
+                       scan_changes, moved, moved_ok, shown, cell, DEAD_AFTER)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UA = ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
@@ -74,7 +75,22 @@ DNS_SIGNS = ('NameResolutionError', 'getaddrinfo failed', 'Name or service not k
              'nodename nor servname', 'No address associated', 'Temporary failure in name')
 
 MANUAL_STATES = ('ok', 'engel')
+PAGE_BYTES, PAGE_SECONDS = 1000000, 20
 MOVED = {'domain': 'other domain', 'root': 'subdomain gone', 'home': 'page gone'}
+
+
+def start_of(r):
+    """A streamed response holding only the start of its body. Read whole, one address
+    that answers with a live stream or a disk image never ended, and the job's time
+    limit then threw away the week's scan with it."""
+    body, end = b'', time.monotonic() + PAGE_SECONDS
+    with r:
+        for part in r.iter_content(4096):
+            body += part
+            if len(body) >= PAGE_BYTES or time.monotonic() > end:
+                break
+    r._content = body                  # what .text and .content read
+    return r
 
 
 def check(rec):
@@ -174,7 +190,7 @@ def write_verified(links, results, manual, today):
 
 def _row(r, extra=''):
     st = r.get('error') or r['status']
-    return '| %s | %s | `%s`%s | %s |' % (r['name'], r['cat'], st, extra, r['url'])
+    return '| %s | %s | `%s`%s | %s |' % (cell(r['name']), r['cat'], st, extra, r['url'])
 
 
 def report(links, results, final, manual, today, changes=None, gone_to=()):

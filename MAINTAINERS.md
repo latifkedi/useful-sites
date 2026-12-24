@@ -23,6 +23,12 @@ why `link-check.yml` tests before it pushes and both bots start the Build check
 with `gh workflow run`. If a bot commit or bot pull request shows no Build
 check, start it: Actions → Build check → Run workflow → pick the branch.
 
+If the weekly comment says the data was not pushed, the scan is not lost: fix
+what the run's log names, download the run's `link-check-reports` artifact, copy
+its `data/verified.json` and `data/health.json` over the ones here, then
+`python data/prune_verified.py`, `python data/build.py`, `python data/test_build.py`
+and commit.
+
 ## Things only the owner can do
 
 - **Check flagged links in a real browser.** The scanner is blocked by
@@ -66,7 +72,8 @@ check, start it: Actions → Build check → Run workflow → pick the branch.
 1. Open the pinned `link-check` issue and read the newest comment. The top is
    only what changed since last week.
 2. **Newly dead:** replace the address (`python data/readdress.py OLD NEW`, so
-   old links and saved lists follow), or remove the record (add it to
+   old links and saved lists follow; it reads "not scanned yet" until the next
+   scan), or remove the record (add it to
    `data/removed.txt` with the reason so it is not re-imported).
 3. **Newly failing:** open each in a browser. Opens fine → `mark_ok.py`.
    Gone → wait for next week's scan to confirm, or remove it now.

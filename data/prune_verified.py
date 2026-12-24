@@ -4,8 +4,8 @@ The weekly scan runs for an hour against the main it checked out; link-check.yml
 then moves to the current main before it rebuilds. If someone removed or
 re-addressed a record in between, the scan's files still hold its old key:
 test_build rejects the one, the other loses the repository badge. A re-addressed
-record's entry moves to its new key (removed.txt says where), the rest is
-dropped, the same rule ci_check applies at the end of a scan.
+record's entry moves to its new key (removed.txt says where) unless it says the
+old address is dead, the rest is dropped, the same rule ci_check applies at the end of a scan.
 
     python data/prune_verified.py
 """
@@ -16,7 +16,7 @@ import sys
 
 D = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, D)
-from linkstate import aliases, orphan_keys  # noqa: E402
+from linkstate import aliases, follows, orphan_keys  # noqa: E402
 from notes import load_records, key  # noqa: E402
 
 
@@ -26,7 +26,7 @@ def fit(data, urls, removed_lines):
     out = {k: v for k, v in data.items() if k not in to}
     moved = 0
     for k, v in data.items():
-        if k in to and to[k] not in out:
+        if k in to and to[k] not in out and follows(v):
             out[to[k]] = v
             moved += 1
     gone = orphan_keys(out, urls, key)
