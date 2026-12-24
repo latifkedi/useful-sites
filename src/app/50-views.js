@@ -264,7 +264,7 @@ function emptyHTML(L){
   data.forEach(function(d){ if(Search.match(d, p)) by[d.cat] = (by[d.cat] || 0) + 1 });
   Object.keys(by).forEach(function(k){ if(k !== activeCat && (!best || by[k] > by[best])) best = k });
   var more = [];
-  if(best) more.push('<a href="?cat='+esc(best)+'" data-cat="'+esc(best)+'" data-near="1">'+esc(L.nearCat(catName(best), by[best]))+'</a>');
+  if(best) more.push('<a href="?cat='+esc(best)+'&amp;q='+encodeURIComponent(q)+'" data-cat="'+esc(best)+'" data-near="1">'+esc(L.nearCat(catName(best), by[best]))+'</a>');
   if(!descList(lang === "en" ? "tr" : "en")) more.push('<button class="lnk" type="button" data-olang="1">'+esc(L.otherLang)+'</button>');
   more.push('<button class="lnk" type="button" data-suggest="1">'+esc(L.suggest(q))+'</button>');
   return out + '<p class="none-x">'+more.join("")+'</p>';
@@ -648,6 +648,9 @@ function renderView(){
   }
   if(recent){ $("#list").innerHTML = recentHTML(L); setTitle(L, L.recent); return; }
   if(cmpKeys.length){
+    /* Tek kayitli gorunum "bir kayit daha ekle" diyor: o kayit secili kalsin ki
+       baska bir kayittaki "Karsilastir" ona eklensin. */
+    if(cmpKeys.length === 1 && !cmpPick.length) cmpPick = cmpKeys.slice();
     $("#list").innerHTML = cmpHTML(L);
     setTitle(L, L.cmpHead + ": " + cmpKeys.map(function(k){ return KEYIDX[k].name }).join(", "));
     return;

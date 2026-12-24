@@ -120,7 +120,7 @@ function itemHTML(d, n, o){
   var sv = isSaved(d._k), cm = cmpPick.indexOf(d._k) >= 0;
   var saveB = '<button class="save" type="button" data-save="'+esc(d._k)+'" aria-pressed="'+sv+'" aria-label="'+
               esc(L.save(d.name))+'" title="'+esc(sv ? L.unsave(d.name) : L.save(d.name))+'"><span aria-hidden="true">'+(sv ? "★" : "☆")+'</span></button>';
-  meta.push('<button class="cmpb" type="button" data-cmp="'+esc(d._k)+'" aria-pressed="'+cm+'" aria-label="'+esc(L.cmpA(d.name))+'">'+esc(L.cmp)+'</button>');
+  meta.push('<button class="cmpb" type="button" data-cmp="'+esc(d._k)+'" aria-pressed="'+cm+'" aria-label="'+esc(L.cmpA(d.name))+'" title="'+esc(cm ? L.cmpOff(d.name) : L.cmpA(d.name))+'">'+esc(L.cmp)+'</button>');
   return '<article class="rec'+(d.pick?' pick':'')+(o.big?' big':'')+(isSeen(d._k)?' seen':'')+'" data-k="'+esc(d._k)+'">'+
     '<span class="no">'+(n || "")+'</span><div class="rb">'+
     (o.path ? '<p class="path"><a href="?cat='+esc(d.cat)+'" data-cat="'+esc(d.cat)+'">'+

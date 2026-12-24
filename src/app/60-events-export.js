@@ -19,6 +19,7 @@ function leaveLists(){ savedView = false; listKeys = null; cmpKeys = [] }
 function openSaved(){ resetView(); savedView = true; update(true); scrollTop() }
 
 document.addEventListener("click", function(e){
+  var newTab = e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey;
   /* Kaydin sitesine gidildi: "goruldu" olarak isaretle, gezinmeye karisma. */
   var go = e.target.closest("[data-go]");
   if(go){
@@ -43,11 +44,15 @@ document.addEventListener("click", function(e){
   var cb = e.target.closest("[data-cmp]");
   if(cb){
     var took = toggleCmp(cb.dataset.cmp);
-    if(took) cb.setAttribute("aria-pressed", String(cmpPick.indexOf(cb.dataset.cmp) >= 0));
+    if(took){
+      var cin = cmpPick.indexOf(cb.dataset.cmp) >= 0, cn = KEYIDX[cb.dataset.cmp].name;
+      cb.setAttribute("aria-pressed", String(cin));
+      cb.title = cin ? T[lang].cmpOff(cn) : T[lang].cmpA(cn);
+    }
     paintTray(!took);
     return;
   }
-  if(e.target.closest("[data-cmpgo]")){
+  if(!newTab && e.target.closest("[data-cmpgo]")){
     e.preventDefault();
     var keys = cmpPick.slice();
     resetView(); cmpKeys = keys; cmpPick = []; update(true); scrollTop();
@@ -55,13 +60,14 @@ document.addEventListener("click", function(e){
   }
   if(e.target.closest("[data-cmpclear]")){
     cmpPick = [];
-    document.querySelectorAll("[data-cmp]").forEach(function(b){ b.setAttribute("aria-pressed", "false") });
+    document.querySelectorAll("[data-cmp]").forEach(function(b){
+      b.setAttribute("aria-pressed", "false"); b.title = T[lang].cmpA(KEYIDX[b.dataset.cmp].name) });
     paintTray(); focusTo(["#list"]);
     return;
   }
   var co = e.target.closest("[data-cmpoff]");
   if(co){
-    cmpKeys = cmpKeys.filter(function(k){ return k !== co.dataset.cmpoff });
+    cmpKeys = cmpKeys.filter(function(k){ return k !== co.dataset.cmpoff }); cmpPick = [];
     update(true);
     return;
   }
@@ -107,7 +113,7 @@ document.addEventListener("click", function(e){
   }
   if(e.target.closest("[data-suggest]")){ suggestSite(q); return }
   var near = e.target.closest("[data-near]");
-  if(near){
+  if(near && !newTab){
     /* En yakin baslik suzgecsiz sayildi; oraya suzgecsiz gidiliyor, sorgu kaliyor. */
     e.preventDefault();
     activeTags = []; activeSrc = null; hidePaid = false; onlyPicks = false; leaveLists();

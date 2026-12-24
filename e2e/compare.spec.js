@@ -47,6 +47,51 @@ test("Compare on two records, then the tray, opens the comparison", async ({ pag
   await expect(page.locator(".cmp thead th")).toHaveCount(1);
 });
 
+/* The page says "add one more"; the entry already there used to be dropped. */
+test("a comparison left with one entry takes the next one picked", async ({ page }) => {
+  await page.goto("/?cmp=junit.org");
+  await ready(page);
+  await expect(page.locator(".cmppage .lede")).toContainText("Add one more");
+  await expect(page.locator("#tray")).toBeHidden();
+  await page.locator(".crumb [data-home]").click();
+  await expect(page.locator("#tray")).toContainText("Compare (1)");
+  await page.locator("#q").fill("squoosh");
+  const rec = page.locator('#list .rec[data-k="squoosh.app"]');
+  await rec.hover();
+  await rec.locator("[data-cmp]").click();
+  await page.locator("#tray [data-cmpgo]").click();
+  await expect(page.locator(".cmp thead th")).toHaveText([/JUnit/, /Squoosh/]);
+  /* taking out the last one leaves nothing picked */
+  await page.locator(".cmp [data-cmpoff]").first().click();
+  await page.locator(".cmp [data-cmpoff]").first().click();
+  await expect(page.locator("#tray")).toBeHidden();
+});
+
+test("a picked Compare button says that the next press removes the entry", async ({ page }) => {
+  await page.goto("/?q=squoosh");
+  await ready(page);
+  const rec = page.locator('#list .rec[data-k="squoosh.app"]'), b = rec.locator("[data-cmp]");
+  await rec.hover();
+  await b.click();
+  /* the name stays put, aria-pressed carries the state (as on the save star) */
+  await expect(b).toHaveAttribute("aria-label", "Compare Squoosh");
+  await expect(b).toHaveAttribute("title", "Remove Squoosh from the comparison");
+  await page.locator("[data-cmpclear]").click();
+  await expect(b).toHaveAttribute("title", "Compare Squoosh");
+});
+
+test("Ctrl-click on Compare opens the comparison in a new tab", async ({ page, context, isMobile }) => {
+  test.skip(isMobile, "no modifier keys on a phone");
+  await page.goto("/?q=squoosh");
+  await ready(page);
+  const rec = page.locator('#list .rec[data-k="squoosh.app"]');
+  await rec.hover();
+  await rec.locator("[data-cmp]").click();
+  const [tab] = await Promise.all([context.waitForEvent("page"), page.locator("#tray [data-cmpgo]").click({ modifiers: ["ControlOrMeta"] })]);
+  await expect(tab).toHaveURL(/\?cmp=squoosh\.app$/);
+  await expect(page).toHaveURL(/\?q=squoosh$/);
+});
+
 test("a row no entry has a value for is not drawn; one value is enough to draw it", async ({ page }) => {
   await page.goto("/");
   await ready(page);
