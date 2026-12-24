@@ -35,6 +35,25 @@ test("a topic ticked done is counted and survives a reload", async ({ page }) =>
   expect(errors).toEqual([]);
 });
 
+/* Both languages of a roadmap share their ticks, and either may be open twice.
+   A page used to write back the list it had loaded, erasing the other's. */
+test("ticks made in two open pages of the same roadmap are all kept", async ({ page, context }) => {
+  await page.goto("/k/en/roadmap/frontend.html");
+  const other = await context.newPage();
+  await other.goto("/k/harita/on-yuz.html");
+  const tick = async (p, n) => {
+    await p.locator("details.rm-t").nth(n).locator("summary").click();
+    await p.locator("details.rm-t").nth(n).locator(".rm-done").click();
+  };
+  await tick(page, 0);
+  await expect(other.locator("details.rm-t").first()).toHaveClass(/done/);
+  await tick(other, 1);
+  await expect(page.locator(".rm-prog")).toContainText(/^2 of/);
+  await page.reload();
+  await expect(page.locator(".rm-prog")).toContainText(/^2 of/);
+  await expect(page.getByRole("progressbar", { name: /^2 of/ })).toBeVisible();
+});
+
 test("a #topic link opens that topic", async ({ page }) => {
   await page.goto("/k/harita/devops.html#k8s");
   await expect(page.locator("details#k8s")).toHaveAttribute("open", "");
