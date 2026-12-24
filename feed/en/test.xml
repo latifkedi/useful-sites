@@ -41,7 +41,7 @@
   <link href="https://latifkedi.github.io/useful-sites/k/en/test.html#csp-evaluator-withgoogle-com" rel="alternate" type="text/html"/>
   <id>https://csp-evaluator.withgoogle.com/</id>
   <updated>2026-10-18T00:00:00Z</updated>
-  <content type="html">&lt;p&gt;A Google tool that flags bypassable rules (unsafe-inline, broad wildcards, missing directives) when you paste in a Content-Security-Policy header. securityheaders.com grades headers in general; this looks only at the CSP, directive by directive, from an XSS angle. Unlike general header graders, it looks only at the CSP, directive by directive.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://csp-evaluator.withgoogle.com/&quot;&gt;https://csp-evaluator.withgoogle.com/&lt;/a&gt;&lt;/p&gt;</content>
+  <content type="html">&lt;p&gt;A Google tool that flags bypassable rules (unsafe-inline, broad wildcards, missing directives) when you paste in a Content-Security-Policy header. Unlike securityheaders.com, which grades headers in general, it looks only at the CSP, directive by directive, from an XSS angle.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://csp-evaluator.withgoogle.com/&quot;&gt;https://csp-evaluator.withgoogle.com/&lt;/a&gt;&lt;/p&gt;</content>
 </entry>
 <entry>
   <title>Hardenize</title>
