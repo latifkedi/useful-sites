@@ -333,6 +333,12 @@ function download(name, text, mime){
   document.body.appendChild(a); a.click();
   setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove() }, 4000);
 }
+/* Bastaki = + - @ hucreyi Excel'de formule ceviriyor (yer imi adlari baska sitelerin
+   basliklari); tek tirnak onu metin yapiyor. */
+function csvCell(v){
+  v = Array.isArray(v) ? v.join("; ") : (v == null ? "" : String(v));
+  return '"' + v.replace(/^(?=[=+\-@\t\r])/, "'").replace(/"/g, '""') + '"';
+}
 function exportAs(kind){
   var L = T[lang], base = L.fAll + "-" + (savedView ? L.fSaved : listKeys ? L.fList : activeCat || activeField || L.fTumu);
   if(kind === "bookmarks"){
@@ -349,13 +355,9 @@ function exportAs(kind){
     }, null, 2), "application/json");
   } else if(kind === "csv"){
     var cols = ["name","url","category","tags","source","added","verified","description"];
-    var esc2 = function(v){
-      v = Array.isArray(v) ? v.join("; ") : (v == null ? "" : String(v));
-      return '"' + v.replace(/"/g, '""') + '"';
-    };
     var NL = String.fromCharCode(10), BOM = String.fromCharCode(0xFEFF);
     var csv = BOM + cols.join(",") + NL +
-      rows.map(function(r){ return cols.map(function(c){ return esc2(r[c]) }).join(",") }).join(NL);
+      rows.map(function(r){ return cols.map(function(c){ return csvCell(r[c]) }).join(",") }).join(NL);
     download(base + ".csv", csv, "text/csv;charset=utf-8");
   }
 }

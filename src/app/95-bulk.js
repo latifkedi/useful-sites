@@ -2,7 +2,7 @@
 function showBulk(items){
   var L = T[lang], seen = {}, fresh = [], dup = 0;
   items.forEach(function(x){
-    var k = bare(nkey(x.url));
+    var k = clean(nkey(x.url));
     if(!k || seen[k]) return;
     seen[k] = 1;
     if(known(x.url)) dup++; else fresh.push(x);
@@ -24,9 +24,20 @@ function showBulk(items){
 
 function takeFile(file){
   if(!file) return;
-  var r = new FileReader();
+  var r = new FileReader(), ansi = false;
+  var bad = function(){
+    $("#s-res").hidden = false;
+    $("#s-stat").textContent = T[lang].badFile;
+    $("#s-plist").innerHTML = "";
+    bulkNew = []; bulkStat = null; paintFoot();
+  };
+  r.onerror = bad;   /* a dropped folder, a file that has gone */
   r.onload = function(){
     var txt = String(r.result || ""), items = [];
+    /* Turkish Excel saves a plain "CSV" in Windows-1254, not UTF-8. */
+    if(!ansi && /\.csv$/i.test(file.name) && txt.indexOf("\ufffd") >= 0){
+      ansi = true; r.readAsText(file, "windows-1254"); return;
+    }
     try{
       if(/\.json$/i.test(file.name))     items = parseJS(txt);
       else if(/\.csv$/i.test(file.name)) items = parseCSV(txt);
@@ -38,13 +49,7 @@ function takeFile(file){
       if(!items.length){ try{ items = parseJS(txt) }catch(e){} }
       if(!items.length){ try{ items = parseCSV(txt) }catch(e){} }
     }
-    if(!items.length){
-      $("#s-res").hidden = false;
-      $("#s-stat").textContent = T[lang].badFile;
-      $("#s-plist").innerHTML = "";
-      bulkNew = []; bulkStat = null; paintFoot();
-      return;
-    }
+    if(!items.length){ bad(); return }
     showBulk(items);
   };
   r.readAsText(file, "utf-8");

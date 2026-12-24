@@ -35,10 +35,9 @@ function paintFoot(){
     });
     $("#b-csv").addEventListener("click", function(){
       var NL = String.fromCharCode(10), BOM = String.fromCharCode(0xFEFF);
-      var q2 = function(v){ return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"' };
       download(L.fNew + ".csv",
         BOM + "name,url" + NL +
-        bulkNew.map(function(x){ return q2(x.name) + "," + q2(x.url) }).join(NL),
+        bulkNew.map(function(x){ return csvCell(x.name) + "," + csvCell(x.url) }).join(NL),
         "text/csv;charset=utf-8");
     });
   }

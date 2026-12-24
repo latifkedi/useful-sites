@@ -237,6 +237,52 @@ test("the three scripts download in parallel and still run in order", async ({ r
   expect(html.indexOf('src="search.js')).toBeLessThan(html.indexOf('src="app.js'));
 });
 
+async function openSubmit(page, isMobile) {
+  if (isMobile) await page.locator("#menub").click();
+  await page.locator("#addbtn").click();
+  await expect(page.locator("#sub")).toBeVisible();
+}
+
+/* The whole query was dropped, so every YouTube video was "already here"
+   because the directory holds one. */
+test("submit: another page of a listed site is not called a duplicate", async ({ page, isMobile }) => {
+  await page.goto("/");
+  await ready(page);
+  await openSubmit(page, isMobile);
+  const url = page.locator("#f-url"), warn = page.locator("#s-warn");
+  const mine = await page.evaluate(() => window.LINKS.find(d => d.url.includes("youtube.com/watch?v=")).url);
+  await url.fill(mine + "&utm_source=x");
+  await expect(warn).toContainText("Already in the directory");
+  await url.fill("https://www.youtube.com/watch?v=not-listed");
+  await expect(warn).toHaveText("");
+  await url.fill("https://junit.org/?utm_source=x&fbclid=y");
+  await expect(warn).toContainText("JUnit");
+});
+
+test("bulk: files as browsers and a Turkish Excel write them are read; the CSV out holds no formula", async ({ page, isMobile }) => {
+  await page.goto("/");
+  await ready(page);
+  await openSubmit(page, isMobile);
+  await page.locator("#s-t2").click();
+  const put = (name, body) => page.locator("#s-file").setInputFiles({ name, mimeType: "text/plain", buffer: Buffer.from(body) });
+  const stat = page.locator("#s-stat"), rows = page.locator("#s-plist > div");
+  await put("b.html", '<A HREF="https://www.youtube.com/watch?v=nl1">One</A><A HREF="https://www.youtube.com/watch?v=nl2">Two</A>' +
+    '<A HREF="https://www.youtube.com/watch?v=nl2&amp;utm_source=z">Two again</A>');
+  await expect(stat).toHaveText("Read 3, already here 0, new 2");
+  await put("a.csv", "İSİM;LİNK\nŞık;https://sik.example/\n");
+  await expect(rows).toHaveText([/^Şık/]);
+  /* "Başlık;URL", "Şık;..." in Windows-1254 */
+  await put("b.csv", Buffer.concat([Buffer.from([0x42, 0x61, 0xfe, 0x6c, 0xfd, 0x6b]), Buffer.from(";URL\n"),
+    Buffer.from([0xde, 0xfd, 0x6b]), Buffer.from(";https://ansi.example/\n")]));
+  await expect(rows).toHaveText([/^Şıkhttps:\/\/ansi/]);
+  await put("c.csv", 'name,url\n5" screen,https://a1.example/\n=1+1,https://b1.example/\n');
+  await expect(stat).toHaveText("Read 2, already here 0, new 2");
+  const [dl] = await Promise.all([page.waitForEvent("download"), page.locator("#b-csv").click()]);
+  const csv = require("fs").readFileSync(await dl.path(), "utf8");
+  expect(csv).toContain('"5"" screen","https://a1.example/"');
+  expect(csv).toContain('"\'=1+1","https://b1.example/"');
+});
+
 test("the layout warm-up leaves nothing behind", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto("/");
