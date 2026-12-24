@@ -47,7 +47,7 @@ var Search = (function(){
      (alan adina ve baslik adina degil: "example.net" .NET demek degil). */
   var TECH = {"c++": "cplusplus", "c#": "csharp", "f#": "fsharp", ".net": "dotnet"};
   var TECHRE = /(^|[^a-z0-9])(asp|vb)?(c\+\+|[cf]#|\.net)(?![a-z+#])/g;
-  var RAW = {};
+  var RAW = Object.create(null);   /* duz {}: "constructor" sorgusu Object'i buluyordu */
   Object.keys(TECH).forEach(function(k){ RAW[TECH[k]] = k });
   function tech(f){
     return f.replace(TECHRE, function(m, pre, lead, t){
@@ -59,10 +59,31 @@ var Search = (function(){
      bicimler kokun kendisi olarak da dizine giriyor; "kaydirma" ve "resmi"
      (resmi belgeler) ayri kelimeler, disarida. */
   var DROP = [[/^kayd(?:a|i(?:[mn][a-z]*)?)$/, "kayit"], [/^metn(?:e|i(?:[mn][a-z]*)?)$/, "metin"],
-              [/^resm(?:e|i[mn][a-z]*)$/, "resim"]];
+              [/^resm(?:e|i[mn][a-z]*)$/, "resim"],
+              [/^kitab(?:a|i(?:[mn][a-z]*)?)$/, "kitap"], [/^hesab(?:a|i(?:[mn][a-z]*)?)$/, "hesap"],
+              [/^cevab(?:a|i(?:[mn][a-z]*)?)$/, "cevap"]];
+  /* Unsuz yumusamasi: grafik -> grafigi, sozluk -> sozlugunu. Kayitta "ğ"ye
+     bakiyor (soften); sorguda harfler katlanmis oldugu icin k'li bicim
+     dizinde varsa sayiliyor ("image" ile "imak" karismasin). */
+  var SOFT = /^([a-z]{2,}[aeiou])g(?:[ae]|[iu](?:[mn][a-z]*|yl[ae])?)$/;
   function root(w){
     for(var i=0;i<DROP.length;i++) if(DROP[i][0].test(w)) return DROP[i][1];
-    return "";
+    var m = SOFT.exec(w);
+    return m && joined(m[1] + "k") ? m[1] + "k" : "";
+  }
+  function roots(f){ return (f.match(/(?:kayd|metn|resm|kitab|hesab|cevab)[a-z]+/g) || []).map(root).join(" ") }
+  /* Eki bulup basa dogru yuruyor: butun kelimeleri tarayan bir ifade
+     dizin kurulumunu ucte bir uzatiyordu. */
+  var SOFTG = /ğ(?:[ae]|[ıiuü](?:[mn][a-zçğıöşü]*|yl[ae])?)(?![a-zçğıöşü])/gi, LETTER = /[a-z]/;
+  function soften(raw, f){
+    var out = [], m;
+    SOFTG.lastIndex = 0;
+    while((m = SOFTG.exec(raw))){
+      var i = m.index;
+      while(i > 0 && LETTER.test(f[i-1])) i--;
+      if(m.index - i > 2 && /[aeiou]/.test(f[m.index-1])) out.push(f.slice(i, m.index) + "k");
+    }
+    return out.join(" ");
   }
   /* Dizine giren ek kelimeler; f katlanmis ad, etiket ve aciklama. */
   function extras(f){
@@ -73,12 +94,18 @@ var Search = (function(){
       out.push(TECH[m[3]], (/^\d+/.exec(f.slice(TECHRE.lastIndex)) || [""])[0]);
     }
     if(f.indexOf("node.js") >= 0) out.push("nodejs");
-    (f.match(/(?:kayd|metn|resm)[a-z]+/g) || []).forEach(function(w){ out.push(root(w)) });
-    return out.filter(Boolean).join(" ");
+    return out.concat(roots(f)).filter(Boolean).join(" ");
   }
   /* Kesme isaretinden sonraki Turkce hal eki: "python'da" -> "python". */
   var CASE = /([a-z0-9])['\u2019](?:[yn]?[iuae]n?|n[iu]n|[dt][ae]n?|[dt][ae]ki|y?l[ae])(?![a-z0-9])/g;
-  function qwords(q){ return words(tech(fold(q || "")).replace(CASE, "$1")) }
+  /* macOS'tan yapistirilan metin "ş"yi s + isaret (NFD) olarak getiriyor;
+     U+0307, "İ".toLowerCase()'in biraktigi nokta. Kayitlar hep NFC. */
+  function nfc(q){ return String(q || "").normalize("NFC").replace(/\u0307/g, "") }
+  function qwords(q){ return words(tech(fold(nfc(q))).replace(CASE, "$1")) }
+  /* Yapistirilan adres: alan adi araniyor, tam o adresteki kayit one cikiyor. */
+  var URLQ = /^(?:https?:\/\/|www\.|(?:[a-z0-9-]+\.)+[a-z]{2,}\/)\S*$/i;
+  function urlKey(u){ return String(u).toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/[?#].*$/, "").replace(/\/+$/, "") }
+  function urlArgs(u){ return (/\?[^#]*/.exec(u) || [""])[0] }
 
   /* " a b c ": tekil kelimeler, iki yaninda bosluk. " "+w+" " tam kelime,
      " "+w kelime basi sinamasi oluyor; ikisi de duz indexOf. */
@@ -89,8 +116,8 @@ var Search = (function(){
      en az 5 harflik terimde ve geriye en az 3 harf kalacaksa. Kok yalnizca
      kelime basi aramasinda kullaniliyor; terimin kendisi yine alt dizge
      olarak araniyor, yani kirpmak bugun bulunan hicbir sonucu kaybettirmiyor. */
-  var SUFFIXES = ["lerinden","larindan","lerinde","larinda","lerini","larini",
-                  "leri","lari","ler","lar","sini","si","su"];
+  var SUFFIXES = ["lerinden","larindan","lerinde","larinda","lerini","larini","lerine","larina",
+                  "lerin","larin","leri","lari","lere","lara","ler","lar","sini","si","su","yi","yu"];
   /* Bulunma ve ayrilma eki ("veritabaninda"): Ingilizce kelimeleri
      ("linda") kirpmasin diye geriye en az 5 harf kalmali. */
   var LOCATIVE = /^(.{5,}?)(?:s?[iu]n[dt][ae]n?|l[ae]r[dt][ae]n?)$/;
@@ -98,7 +125,9 @@ var Search = (function(){
     if(t.length < 5) return t;
     for(var i=0;i<SUFFIXES.length;i++){
       var x = SUFFIXES[i];
-      if(t.length - x.length >= 3 && t.slice(-x.length) === x) return t.slice(0, -x.length);
+      if(t.length - x.length < 3 || t.slice(-x.length) !== x) continue;
+      /* -si unluden sonra gelir; "dersi", "kursu"nun s'si koke ait. */
+      return t.slice(0, x[0] === "s" && !/[aeiou]/.test(t[t.length - x.length - 1]) ? 1 - x.length : -x.length);
     }
     /* Dongudeki cogul bicimlerden ("haritalarinda") sonra: once bakilinca
        "-inda"yi kesip "-lar"i kokte birakiyordu. */
@@ -139,7 +168,7 @@ var Search = (function(){
      kelimeleri imleci, VN/VD/VI yarim oneri sozlugu ve imleci. */
   var WP = null, WI = 0, WJ = 0, VN = null, VD = null, VI = 0;
 
-  function label(s){ return words(tech(fold(s || ""))).join(" ") }
+  function label(s){ return words(tech(fold(nfc(s)))).join(" ") }
   function shortLbl(s){ return String(s || "").replace(/^\S{1,3} · /, "") }
   function tagText(d){
     return (d.tags || []).map(function(t){ var l = TAGL[t]; return l ? t+" "+l[0]+" "+l[1] : t }).join(" ");
@@ -158,11 +187,12 @@ var Search = (function(){
   function prep(d){
     if(d._s !== null && d._s !== undefined) return;
     var c = CATL[d.cat] || {}, a = AREA[d.cat] || {};
-    var own = fold([d.name, tagText(d), d._xt].filter(Boolean).join(" ")), ex = extras(own);
+    var raw = [d.name, tagText(d), d._xt].filter(Boolean).join(" ");
+    var own = fold(raw), ex = (extras(own) + " " + soften(raw, own)).trim();
     d._n = tech(fold(d.name));
     d._s = own + " " + fold([d._h, c.tr, c.en, a.tr, a.en].filter(Boolean).join(" ")) + (ex ? " " + ex : "");
   }
-  function wn(d){ prep(d); return d._wn || (d._wn = wordStr(words(d._n))) }
+  function wn(d){ prep(d); return d._wn || (d._wn = wordStr(words(d._n + " " + soften(d.name, fold(d.name)) + " " + roots(d._n)))) }
   function wt(d){
     if(d._wt === null || d._wt === undefined){ d._t = fold(tagText(d)); d._wt = wordStr(words(d._t)) }
     return d._wt;
@@ -235,17 +265,18 @@ var Search = (function(){
   }
   /* Terimin eslestigi kayitlar: kisa terimde tam kelime, kelime basi
      modunda kokle baslayan kelimeler, yoksa bunlara ek olarak terimi
-     icinde tasiyan kelimeler. mode "s" yalnizca kelime basini istiyor. */
+     icinde tasiyan kelimeler. mode "s" yalnizca kelime basini istiyor, "t"
+     kirpilmamis terimle baslayan kelimeleri. */
   function setFor(w, mode){
     ensure();
-    var start = mode === "s" || w.start, key = (w.t.length <= 2 ? "w" : start ? "s" : "a") + w.t;
+    var start = mode || w.start, from = mode === "t" ? w.t : w.st, key = (w.t.length <= 2 ? "w" : mode === "t" ? "t" : start ? "s" : "a") + w.t;
     var f = SETS[key];
     if(f) return f;
     f = new Uint8Array(RECS.length);
     var add = function(word){ var p = POST[word]; for(var k=0;k<p.length;k++) f[p[k]] = 1 };
     if(w.t.length <= 2){ if(POST[w.t]) add(w.t) }
     else {
-      for(var i = lower(w.st); i < VW.length && VW[i].indexOf(w.st) === 0; i++) add(VW[i]);
+      for(var i = lower(from); i < VW.length && VW[i].indexOf(from) === 0; i++) add(VW[i]);
       if(!start) midWords(w.t, add);
     }
     if(++SETN > 400){ SETS = Object.create(null); SETN = 0 }
@@ -260,10 +291,19 @@ var Search = (function(){
     return !w.start && VTXT.indexOf(w.t) >= 0;
   }
 
+  /* stem() yalniz harflere bakiyor; kirpilan bicim dizinde yoksa duzeltiliyor:
+     "servisi"nin koku "servis"; "scholar" ile "atlas" ise ek almamis, kisa
+     kokleri ("scho", "atla") ilgisiz kelimeleri getiriyordu. */
+  function stemIn(t){
+    var st = stem(t), cut = t.slice(0, -1);
+    if(st === t || joined(st)) return st;
+    if(/s[iu]$/.test(t) && joined(cut)) return cut;
+    return /(?:l[ae]r|s)$/.test(t) && (st.length < 5 || joined(t)) ? t : st;
+  }
   /* Terim: kendisi, koku ve taramada tekrar tekrar kurulmasin diye hazir
      " kok" ve " terim " dizgileri (kayit basina bir birlestirme 1888 kez). */
   function term(t, start){
-    var st = stem(t), w = {t: t, st: st, sp: " " + st, wh: " " + t + " "};
+    var st = stemIn(t), w = {t: t, st: st, sp: " " + st, tp: " " + t, wh: " " + t + " "};
     if(start) w.start = true;
     if(RAW[t]) w.mk = [RAW[t], "start"];   /* hl(): ekranda "C#" yaziyor */
     return w;
@@ -272,7 +312,7 @@ var Search = (function(){
   /* Sorgu kelimesi qw, esanlamli ifadenin kelimesi pw ile ayni mi: birebir,
      ya da qw'nun eki kirpilmissa kok pw'nin basi ("tipleri" ~ "tipi"). */
   function sameWord(qw, pw){
-    if(qw === pw) return true;
+    if(qw === pw || root(qw) === pw) return true;
     var st = stem(qw);
     return st !== qw && pw.indexOf(st) === 0;
   }
@@ -290,10 +330,13 @@ var Search = (function(){
      kayitsa ("The Async Book") sorgu zaten buldugunu buldu. */
   var STOP = {};
   ("how to the best a an for of in on with what which is are do i my and or good top " +
-   "en iyi nasil icin ile ve bir nedir hangi hangisi ne").split(" ").forEach(function(w){ STOP[w] = 1 });
+   "en iyi nasil icin ile ve bir nedir hangi hangisi ne " +
+   "ogrenmek ogrenirim ogrenilir istiyorum yapilir kurulur").split(" ").forEach(function(w){ STOP[w] = 1 });
   function parse(q){
-    var qws = qwords(q), p = parseWords(qws);
-    if(qws.length < 2) return p;
+    var t = nfc(q).trim(), url = URLQ.test(t);
+    var qws = url ? words(host(/^https?:/i.test(t) ? t : "http://" + t)) : qwords(q), p = parseWords(qws);
+    if(url) p.url = [urlKey(t), urlArgs(t)];
+    if(url || qws.length < 2) return p;
     var key = qws.filter(function(w){ return STOP[w] !== 1 });
     if(!key.length || key.length === qws.length) return p;
     for(var i=0, n=0, only=null;i<RECS.length;i++) if(match(RECS[i], p)){ only = RECS[i]; if(++n > 1) return p }
@@ -305,6 +348,7 @@ var Search = (function(){
      secenekler yazildigi hali, esanlamlilar ve bitisik okuma. */
   function parseWords(qws){
     var out = [], i = 0;
+    out.q = qws.join(" ");
     while(i < qws.length){
       var e = synAt(qws, i);
       if(e){
@@ -356,13 +400,20 @@ var Search = (function(){
       if(!v && setFor(w)[d._x]) v = 4;
       return v;
     }
+    /* Tam kelime ya da Ingilizce cogulu, kelime basindan once: "java"
+       JavaScript'ten once Java. Esanlamlida degil: "kitap" icin "Book" ile
+       "Books" bir. */
+    var at = w.start ? -1 : nw.indexOf(w.wh);
+    if(at < 0 && !w.start) at = nw.indexOf(w.tp + "s ");
     if(d._n === t) v = 60;
+    else if(at >= 0) v = at ? 35 : 40;
     else if(d._n.indexOf(t) === 0) v = 34;
-    else if(nw.indexOf(sp) >= 0) v = 24;
+    else if(nw.indexOf(w.tp) >= 0) v = 24;
+    else if(nw.indexOf(sp) >= 0) v = 22;
     else if(!w.start && d._n.indexOf(t) > 0) v = 12;
     if((!w.start && tt.indexOf(t) >= 0) || tw.indexOf(sp) >= 0) v += 9;
     if(!w.start && d._h.indexOf(t) >= 0) v += 6;
-    if(!v) v = setFor(w, "s")[d._x] ? 4 : (setFor(w)[d._x] ? 2 : 0);
+    if(!v) v = setFor(w, "t")[d._x] ? 5 : setFor(w, "s")[d._x] ? 4 : (setFor(w)[d._x] ? 2 : 0);
     return v;
   }
   /* Kavram basina en iyi eslesen secenek. Esanlamlidan gelen eslesme 3/4;
@@ -382,6 +433,14 @@ var Search = (function(){
       }
       s += best;
     }
+    /* Birden cok kelime: tam o ad ("Public APIs"), sonra metinde yan yana
+       gecmesi. "veri yapıları", "veri" ile "yapıyor"un ayri ayri gectigi
+       kayitlarin altinda kaliyordu. */
+    if(p.q && p.q.indexOf(" ") > 0){
+      if(words(d._n).join(" ") === p.q) s += 40;
+      else if((" " + d._s).indexOf(" " + p.q) >= 0) s += 20;
+    }
+    if(p.url && urlKey(d.url) === p.url[0]) s += urlArgs(d.url) === p.url[1] ? 150 : 100;
     /* Baslangic noktalari esit puanda one geciyor: ayni isi goren iki kayittan
        hangisine once bakilacagi zaten isaretlenmis durumda. */
     if(d.pick) s += 3;
@@ -475,6 +534,21 @@ var Search = (function(){
     }
     return best ? best.d : null;
   }
+  /* Bitisik yazilmis iki kelime: "yapayzeka" -> "yapay zeka". Ikisi de
+     sozlukte olmali; birden cok bolme varsa en sik gecen cift. */
+  function voc(w){
+    if(!VOC) buildVoc();
+    return (VOC[w.length] || []).find(function(v){ return v.w === w });
+  }
+  function split(t){
+    var best = null;
+    for(var i=3;i<=t.length-3;i++){
+      if(!joined(t.slice(0, i)) || !joined(t.slice(i))) continue;
+      var a = voc(t.slice(0, i)), b = voc(t.slice(i));
+      if(a && b && (!best || Math.min(a.n, b.n) > best.n)) best = {n: Math.min(a.n, b.n), d: a.d + " " + b.d};
+    }
+    return best && best.d;
+  }
   function countAll(s){
     var p = typeof s === "string" ? parse(s) : s, n = 0;
     for(var i=0;i<RECS.length;i++) if(match(RECS[i], p)) n++;
@@ -490,15 +564,18 @@ var Search = (function(){
      sonuc sayisi (verilmezse sayiliyor). */
   function suggest(q, count, base){
     count = count || countAll;
-    var typed = String(q || "").trim().split(/\s+/).filter(Boolean);
+    var typed = nfc(q).trim().split(/\s+/).filter(Boolean);
     if(!typed.length) return null;
     if(base === undefined) base = count(q);
     if(base >= 3) return null;
     var changed = false;
     var out = typed.map(function(ow){
       var fw = words(fold(ow));
-      if(fw.length !== 1 || known(fw[0])) return ow;
-      var fix = nearest(fw[0]);
+      var kn = fw.length === 1 && known(fw[0]);
+      /* Yalniz bir alan adinda gecen bitisik kelime ("stackoverflow") de
+         bolunebilir; ad ve etiketlerdekiler oldugu gibi kaliyor. */
+      if(fw.length !== 1 || (kn && voc(fw[0]))) return ow;
+      var fix = split(fw[0]) || (kn ? null : nearest(fw[0]));
       if(fix === null) return ow;
       changed = true;
       return fix;

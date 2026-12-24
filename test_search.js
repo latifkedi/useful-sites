@@ -67,7 +67,8 @@ console.log("stem");
  ["veritabanlari", "veritaban"], ["podcastler", "podcast"], ["icons", "icon"],
  ["veri", "veri"], ["class", "class"], ["analysis", "analysis"],
  ["haritalarinda", "harita"], ["orneklerinden", "ornek"], ["veritabanlarinda", "veritaban"], ["haritasinda", "harita"],
- ["haritalarda", "harita"]].forEach(function (p) {
+ ["haritalarda", "harita"], ["haritayi", "harita"], ["oyunlarin", "oyun"], ["dillerine", "dil"],
+ ["dersi", "ders"], ["kursu", "kurs"], ["dersini", "ders"], ["listesi", "liste"]].forEach(function (p) {
   check(Search.stem(p[0]) === p[1], 'stem("' + p[0] + '") is "' + p[1] + '"');
 });
 
@@ -154,6 +155,38 @@ check(Search.marks(Search.parse(".net")).some(x => x.s === "asp.net"), "the high
 check(uh("haritalarında") === "Eski" && uh("haritalarından") === "Eski", "a plural with a locative or ablative ending finds the stem");
 check(Search.clip("x".repeat(7000)).length === 200 && Search.clip("a".repeat(199) + "\ud83d\ude00").length === 199,
   "a query is cut at 200 characters, never inside an emoji");
+
+console.log("inflection, ranking and pasted addresses");
+const V = [
+  { name: "JavaScript Kılavuzu", url: "https://a.example/js", _xt: "Kapsamlı.", tags: [], cat: "x" },
+  { name: "Etkili Java", url: "https://b.example", _xt: "Kapsamlı.", tags: [], cat: "x" },
+  { name: "Free Public APIs", url: "https://github.com/x/free", _xt: "Liste.", tags: [], cat: "x", pick: 1 },
+  { name: "Public APIs", url: "https://github.com/x/apis?tab=readme", _xt: "Liste.", tags: [], cat: "x" },
+  { name: "Aksan", url: "https://d.example", _xt: "Veri analizi; yapıyor.", tags: [], cat: "x" },
+  { name: "Zil", url: "https://e.example", _xt: "Şifreli veri yapıları anlatır.", tags: [], cat: "x" },
+  { name: "Terimler Sözlüğü", url: "https://f.example", _xt: "Grafiği ve kitabı var; scholar.", tags: [], cat: "x" },
+  { name: "Sözlük Grafik", url: "https://g.example", _xt: "Kitap. Bir image.", tags: [], cat: "x" },
+  { name: "Okul", url: "https://h.example", _xt: "School, derleyici, serviyet. Atlamadan.", tags: [], cat: "x" },
+  { name: "Atlas", url: "https://i.example", _xt: "Bir ders ve bir servis.", tags: [], cat: "x" },
+];
+Search.init({ records: V, synonyms: [], groups: [], cats: [], tagLabels: {} });
+const vh = q => { const p = Search.parse(q); return Search.rank(V.filter(d => Search.match(d, p)), p).map(d => d.name).join() };
+const both = q => vh(q).split(",").sort().join() === "Sözlük Grafik,Terimler Sözlüğü";
+check(vh("java") === "Etkili Java,JavaScript Kılavuzu", "a whole word in the name outranks a longer word starting with it");
+check(vh("public apis") === "Public APIs,Free Public APIs", "a record named exactly as typed comes first");
+check(vh("veri yapıları") === "Zil,Aksan", "words found side by side outrank the same stems apart");
+check(["sözlük", "sozlugu", "grafik", "grafiğini", "kitap", "kitabı"].every(both),
+  "k/ğ and p/b softening: sözlük and sözlüğü, kitap and kitabı are one word");
+check(vh("image") === "Sözlük Grafik", "an English -ge is left alone");
+check(vh("scholar") === "Terimler Sözlüğü" && vh("atlas") === "Atlas",
+  "a word that only looks inflected is not cut: scholar does not find school");
+check(vh("dersi") === "Atlas" && vh("servisi") === "Atlas", "the s of ders and servis is kept: dersi does not find derleyici");
+["https://github.com/x/apis?tab=readme", "http://www.github.com/x/apis/", "github.com/x/apis#top", " https://github.com/x/apis "].forEach(function (u) {
+  check(vh(u) === "Public APIs,Free Public APIs", "a pasted address finds its site, that page first: " + JSON.stringify(u));
+});
+check(vh("www.b.example") === "Etkili Java", "www. is not a search word");
+check(vh("şifreli".normalize("NFD")) === "Zil" && vh("i\u0307mage") === "Sözlük Grafik", "decomposed letters (NFD) are read as typed");
+check(Search.marks(Search.parse("constructor")).every(x => typeof x.s === "string"), "a query named like an Object property is only a word");
 Search.init({ records: R, synonyms: [["şifre yöneticisi", "parola yöneticisi", "password manager"], ["k8s", "kubernetes"]],
   groups: [{ key: "g1", tr: "Yazılım", en: "Software", cats: ["c1", "c2"] }, { key: "g2", tr: "Güvenlik", en: "Security", cats: ["c3"] }],
   cats: [["c1", "Araçlar", "Tools"], ["c2", "YZ · Modeller", "AI · Models"], ["c3", "Veritabanı", "Databases"]],
@@ -183,6 +216,7 @@ check(Search.suggest("dockeq") === "docker", "on a distance tie the word in more
 check(Search.suggest("docker") === null, "a query with results gets no suggestion");
 check(Search.suggest("xqz") === null, "words under 4 letters get no suggestion");
 check(Search.suggest("dokcer konteyner") === "docker konteyner", "only the word that finds nothing is replaced");
+check(Search.suggest("dockercompose") === "docker compose", "two words typed as one are split");
 
 console.log("shortcuts");
 check(ids("güvenlik").indexOf("f:g2") >= 0, "an area name offers the area");
@@ -284,6 +318,7 @@ cases.forEach(c => {
   const why = [];
   (c.must || []).forEach(n => { if (found.indexOf(n) < 0) why.push("missing " + n) });
   (c.top || []).forEach(n => { const i = found.indexOf(n); if (i < 0 || i >= 10) why.push(n + " not in top 10") });
+  if (c.first && found[0] !== c.first) why.push("first is " + found[0]);
   (c.not || []).forEach(n => { if (found.indexOf(n) >= 0) why.push("unwanted " + n) });
   if (c.max && found.length > c.max) why.push(found.length + " results, max " + c.max);
   if (c.suggest !== undefined) { const s = Search.suggest(c.q); if (s !== c.suggest) why.push("suggested " + JSON.stringify(s)) }
