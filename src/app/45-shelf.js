@@ -18,10 +18,12 @@ var shelf = readShelf();
 var shelfKept = true;   /* son yazma tuttu mu; tutmadiysa bellekteki raf tek kopya */
 function freshShelf(){ if(shelfKept) shelf = readShelf() }
 if(window.addEventListener) window.addEventListener("storage", function(e){
-  if(e.key !== SHELF_KEY) return;
+  if(e.key !== SHELF_KEY && e.key !== null) return;   /* null: butun depo silindi */
+  var was = shelf.s.join();
   shelfKept = true;
   freshShelf();
-  if(typeof paintSavedBtn === "function") paintSavedBtn();
+  /* Yildizlar da tazelensin: bos gorunen bir yildiza basmak, oteki sekmede kaydedileni cikariyordu. */
+  if(liveReady && shelf.s.join() !== was) render();
 });
 function saveShelf(){ shelfKept = store.set(SHELF_KEY, JSON.stringify(shelf)) }
 function isSaved(k){ return shelf.s.indexOf(k) >= 0 }

@@ -35,7 +35,14 @@ document.addEventListener("click", function(e){
     paintSavedBtn();
     say(on ? L0.save(d0.name) + " ✓" : L0.unsave(d0.name) + " ✓");
     /* Kayitli gorunumde cikarilan kart listeden dusuyor; baska yerde yerinde guncelleniyor ki odak kaybolmasin. */
-    if(savedView){ render(); focusTo(["#list .name", "#list"], true); return }
+    if(savedView){
+      /* Odak ayni siradaki karta: ilk karta gitmek uzun listeyi basa kaydiriyordu. */
+      var at = [].indexOf.call(document.querySelectorAll("#list .rec"), svb.closest(".rec"));
+      render();
+      var names = document.querySelectorAll("#list .rec a.name"), nx = names[Math.min(at, names.length - 1)];
+      if(nx) nx.focus(); else focusTo(["#list"], true);
+      return;
+    }
     svb.setAttribute("aria-pressed", String(on));
     svb.title = on ? L0.unsave(d0.name) : L0.save(d0.name);
     svb.firstChild.textContent = on ? "★" : "☆";

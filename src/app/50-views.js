@@ -528,7 +528,7 @@ function listPageHTML(L, shown){
                          esc(L.saveAll)+'</button></p>' : '');
   } else if(savedView){
     lead = savedCount()
-      ? '<p class="shelfx"><button class="btn" type="button" data-share="1">'+esc(L.share)+'</button></p>'
+      ? '<p class="shelfx"><button class="btn" type="button" data-share="1">'+esc(savedCount() > LIST_MAX ? L.shareCut(LIST_MAX) : L.share)+'</button></p>'
       : savedGone().length ? "" : '<p class="lede">'+esc(L.savedEmpty)+'</p>';
     if(savedGone().length) lead += '<p class="lede gone">'+esc(L.savedGone+savedGone().join(", "))+
       ' <button class="btn" type="button" data-dropgone="1">'+esc(L.savedDrop)+'</button></p>';

@@ -95,6 +95,40 @@ test("the share link carries the saved keys and opens the same list", async ({ p
   await expect(page.locator("#list .rec")).toHaveCount(2);
 });
 
+test("more saved than a share link holds: the button says how many go in", async ({ page }) => {
+  await page.goto("/");
+  await ready(page);
+  await page.evaluate(() => localStorage.setItem("shelf", JSON.stringify({ s: window.LINKS.slice(0, 60).map(d => d._k), v: [] })));
+  await page.goto("/?saved=1");
+  await ready(page);
+  await expect(page.locator("[data-share]")).toHaveText("Copy share link (first 50 entries)");
+});
+
+test("taking an entry off the saved list leaves the reader where they were", async ({ page }) => {
+  await page.goto("/");
+  await ready(page);
+  await page.evaluate(() => localStorage.setItem("shelf", JSON.stringify({ s: window.LINKS.slice(0, 15).map(d => d._k), v: [] })));
+  await page.goto("/?saved=1");
+  await ready(page);
+  const recs = page.locator("#list .rec");
+  const next = await recs.nth(10).getAttribute("data-k");
+  await recs.nth(9).locator("[data-save]").click();
+  await expect(recs).toHaveCount(14);
+  expect(await page.evaluate(() => document.activeElement.closest(".rec").dataset.k)).toBe(next);
+  await expect(recs.nth(9).locator("a.name")).toBeInViewport();
+});
+
+test("a save made in another tab shows on this tab's stars", async ({ page, context }) => {
+  await page.goto("/?cat=web");
+  await ready(page);
+  const other = await context.newPage();
+  await other.goto("/?cat=web");
+  await ready(other);
+  await other.locator("#list .rec [data-save]").first().click();
+  await expect(page.locator("#list .rec [data-save]").first()).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#savedb .c")).toHaveText("1");
+});
+
 test("export from the saved view writes only what is saved", async ({ page }) => {
   await page.goto("/");
   await ready(page);
