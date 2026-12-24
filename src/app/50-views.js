@@ -624,7 +624,9 @@ function cmpHTML(L){
 function renderView(){
   var L = T[lang];
   if(chromeLang !== lang){ paintChrome(L); chromeLang = lang; }
-  if($("#q").value !== q) $("#q").value = q;
+  /* q kirpilmis hali: kutuya geri yazilirsa sondaki bosluk siliniyor, "machine learning"
+     yazarken kelimeler bitisiyordu. */
+  if($("#q").value.trim() !== q) $("#q").value = q;
 
   /* Sakin gorunum (giris, alan, tek kayit, son eklenenler): yalnizca gezinme,
      yan sutun yok. Giris ayrica iri baslik duzenini aciyor. */
