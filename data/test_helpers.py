@@ -379,17 +379,35 @@ def main():
         only_to = held_now()
         codes.append(mark_ok.main(['https://a.example']))
         both = held_now()
+        after = {}
+        for state in ('ok', 'engel'):
+            io.open(os.path.join(tmpm, 'manual.json'), 'w', encoding='utf-8').write(
+                json.dumps({'a.example': {'d': '2026-01-01', 'r': '2026-07-01', 's': state, 'note': 'old'}}))
+            mark_ok.main(['--moved', 'https://a.example', 'https://new.example/p?id=2&utm_source=x'])
+            after[state] = held_now()
     finally:
         mark_ok.D, mark_ok.readlinks.read, sys.stdout = old_d, old_read, old_out
         shutil.rmtree(tmpm, ignore_errors=True)
-    check(codes == [1, 1, 0, 1] and none == {} and only_to['to'] == 'new.example/home' and 's' not in only_to
+    check(codes == [1, 1, 0, 1] and none == {} and only_to['to'] == 'new.example/home?x=1' and 's' not in only_to
           and only_to['r'] > only_to['d'] and both == only_to,
           'mark_ok --moved records the page and no state; it writes nothing without a destination, for an unlisted '
           'entry, or without the flag on a moved entry')
     seen = lambda to: linkstate.moved_ok(only_to, {'to': to})
-    check(seen('http://new.example/home/?y=2') and not seen('https://new.example/other')
+    check(seen('http://new.example/home/?x=1&utm_medium=y') and not seen('https://new.example/home?x=2') and not seen('https://new.example/other')
           and not seen('https://new.example/') and not seen('https://elsewhere.example/home'),
           'an accepted move covers that page only: another path or domain is reported again')
+    A = linkstate.address
+    check(A('https://x.example/p?id=1') != A('https://x.example/p?id=2')
+          and A('https://x.example/t?track=a') != A('https://x.example/t?track=b')
+          and A('https://x.example?id=1') == A('https://www.x.example/?id=1#top')
+          and A('https://x.example/p?b=2&a=1&utm_medium=m&fbclid=f&gclid=g&ref=r') == 'x.example/p?a=1&b=2'
+          and A('https://x.example/d%c3%bc?q=%c3%a7') == A('https://x.example/d%C3%BC?q=%C3%A7')
+          and A(A('https://x.example/p/?b=2&a=1')) == 'x.example/p?a=1&b=2',
+          'the query names a page; tracking parameters, their order, "#" and the case of escapes do not')
+    check('s' not in after['ok'] and after['ok']['note'] != 'old' and after['ok']['to'] == 'new.example/p?id=2'
+          and linkstate.next_state({'s': 'engel', 'f': 1}, 'dead', after['ok'], '2026-12-24')['s'] == 'olu',
+          'mark_ok --moved drops an earlier "ok", so a later death is seen')
+    check(after['engel']['s'] == 'engel' and after['engel']['note'] == 'old', '"engel" and its reason stay')
 
     import ci_roadmaps
     tmpr = tempfile.mkdtemp()

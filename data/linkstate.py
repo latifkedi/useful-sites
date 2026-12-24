@@ -398,13 +398,22 @@ def may_write(argv, env):
     return '--write' in argv or env.get('GITHUB_ACTIONS') == 'true'
 
 
+# Query parameters that say how a visitor arrived, not which page this is.
+TRACKING = re.compile(r'(utm_.*|fbclid|gclid|gclsrc|dclid|msclkid|yclid|igshid|mc_cid|mc_eid|'
+                      r'srsltid|_ga|_gl|ref|ref_src|ref_url)$', re.I)
+
+
 def address(url):
-    """Host and path, the part of an address that names a page: no scheme, "www.",
-    query string or trailing slash."""
-    s = re.split(r'[?#]', re.sub(r'^[a-z]+://', '', (url or '').strip(), flags=re.I))[0]
+    """What names a page: host, path and query. No scheme, "www.", "#", trailing
+    slash or tracking parameter; the order of parameters and the case of percent
+    escapes make no difference."""
+    s = re.sub(r'^[a-z]+://', '', (url or '').strip(), flags=re.I).split('#')[0]
+    s = re.sub(r'%[0-9a-fA-F]{2}', lambda m: m.group(0).upper(), s)
+    s, _, query = s.partition('?')
     host, _, path = s.partition('/')
     path = path.rstrip('/')
-    return _host(host) + ('/' + path if path else '')
+    query = '&'.join(sorted(q for q in query.split('&') if q and not TRACKING.match(q.split('=')[0])))
+    return _host(host) + ('/' + path if path else '') + ('?' + query if query else '')
 
 
 def moved_ok(entry, result):

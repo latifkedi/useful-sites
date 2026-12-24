@@ -248,7 +248,7 @@ def report(links, results, final, manual, today, changes=None, gone_to=()):
         L += ['Nothing changed since the last scan.', '']
 
     sections = [
-        ([dict(r, error='%s -> %s' % (MOVED[r['moved']], re.split(r'[?#]', r['to'])[0])) for r in gone_to],
+        ([dict(r, error='%s -> %s' % (MOVED[r['moved']], r['to'].split('#')[0].replace('|', '%7C'))) for r in gone_to],
          'Moved, or something else now (%d)' % len(gone_to),
          'These answer, but from another address. Open each: the same product at a new address -> '
          '`python data/readdress.py OLD NEW` (old links and saved lists keep working); a different '

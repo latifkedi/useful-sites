@@ -14,9 +14,11 @@ that are not in the directory are refused, so a typo cannot add a stray entry.
 
 --moved is for an entry the report lists as answering from another address when
 that is fine as it is: the address, then where it leads. Only the page it leads to is
-recorded ("to": host and path), not a state: the report stops listing that move,
-while an address that starts to fail is still counted and marked dead like any
-other. Without the flag an entry that carries "to" is refused: "ok" would hide
+recorded ("to": host, path and query without tracking parameters), not a state:
+the report stops listing that move, while an address that starts to fail is still
+counted and marked dead like any other. An earlier "ok" on the entry is dropped
+for the same reason; "engel" stays, since it says a failing scan proves nothing
+here. Without the flag an entry that carries "to" is refused: "ok" would hide
 its death. Renew it with --moved.
 """
 import datetime
@@ -60,6 +62,8 @@ def main(args):
         ent = dict(manual.get(key(u), {}), d=today, r=linkstate.recheck_date(today))
         if moved:
             ent['to'] = linkstate.address(args[2])
+            if ent.get('s') == 'ok':
+                del ent['s']
             if 's' not in ent:
                 ent['note'] = MOVED_NOTE % (today, ent['to'])
         else:
