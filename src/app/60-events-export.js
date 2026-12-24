@@ -227,7 +227,14 @@ document.addEventListener("click", function(e){
 });
 
 /* Bekleyen adres yazimi geri gelinen adresi ezmesin. */
-addEventListener("popstate", function(){ clearTimeout(typeTimer); readURL(); render() });
+addEventListener("popstate", function(){
+  clearTimeout(typeTimer);
+  var was = lang;
+  readURL();
+  /* Eski adres eski dili tasiyor (?lang=tr); sonradan secilen dil geri tusuyla donmesin. */
+  if(lang !== was){ lang = was; writeURL(false) }
+  render();
+});
 
 /* Rastgele: once kaydin dizindeki sayfasi (ne oldugu, neyle karsilastirildigi),
    siteye gitmek ikinci adim. Havuz gecerli suzgec; bulundugun kayit haric. */

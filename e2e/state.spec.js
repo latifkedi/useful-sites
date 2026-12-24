@@ -81,6 +81,29 @@ test("empty parameters are dropped without a note", async ({ page }) => {
   await expect(page.locator(".urlnote")).toHaveCount(0);
 });
 
+test("an empty ?lang= takes the saved language without a note", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("lang", "tr"));
+  await page.goto("/?cat=web&lang=");
+  await ready(page);
+  await expect(page.locator("html")).toHaveAttribute("lang", "tr");
+  await expect(page.locator(".urlnote")).toHaveCount(0);
+});
+
+/* The older entry's address still said ?lang=tr, and Back undid the switch. */
+test("Back keeps the language chosen last", async ({ page, isMobile }) => {
+  await page.goto("/?cat=web&lang=tr");
+  await ready(page);
+  await page.locator("#sort").selectOption("az");
+  await expect(page).toHaveURL(/sort=az/);
+  if (isMobile) await page.locator("#menub").click();
+  await page.locator("#langbtn").click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await page.goBack();
+  await expect(page.locator("#list .tb")).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page).toHaveURL(/\?cat=web$/);
+});
+
 test("a section's page survives a visit to an entry", async ({ page }) => {
   await page.goto("/?tag=python");
   await ready(page);
