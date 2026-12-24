@@ -135,7 +135,8 @@ function checkURL(){
          (k === "f" && activeCat && CATFIELD[activeCat] === v)) dirty = true;
       else bad = true;
     } else if(w !== v){
-      if(w === v.trim() || w === liveParam(k, v)) dirty = true; else bad = true;
+      /* Bos ?lang= kayitli dile iniyor: o da not gerektirmiyor. */
+      if(!v.trim() || w === v.trim() || w === liveParam(k, v)) dirty = true; else bad = true;
     }
   });
   if(!bad && !dirty) return;

@@ -60,6 +60,19 @@ test("phone: Clear filters has its own place at the end of the strip", async ({ 
   }
 });
 
+test("phone: an active chip shows its ✕ when Start here is on too", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "phone layout");
+  await page.setViewportSize({ width: 360, height: 740 });
+  for (const lang of ["en", "tr"]) {
+    await page.goto("/?cat=web&pick=1&lang=" + lang + "&tag=" + encodeURIComponent("açık-kaynak"));
+    await ready(page);
+    await expect(page.locator("#pickbtn")).toHaveAttribute("aria-pressed", "true");
+    const x = await page.locator(".tchips .chip.on .x").boundingBox(), strip = await page.locator(".tchips").boundingBox();
+    /* the last 22 px of the strip fade out */
+    expect(x.x + x.width, lang).toBeLessThanOrEqual(strip.x + strip.width - 22);
+  }
+});
+
 test("static pages leave room between the header line and the breadcrumb", async ({ page, isMobile }) => {
   for (const p of ["/k/en/web.html", "/k/en/about.html", "/k/en/path/index.html"]) {
     const res = await page.goto(p);

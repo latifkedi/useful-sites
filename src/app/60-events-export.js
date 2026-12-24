@@ -19,6 +19,7 @@ function leaveLists(){ savedView = false; listKeys = null; cmpKeys = [] }
 function openSaved(){ resetView(); savedView = true; update(true); scrollTop() }
 
 document.addEventListener("click", function(e){
+  var newTab = e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey;
   /* Kaydin sitesine gidildi: "goruldu" olarak isaretle, gezinmeye karisma. */
   var go = e.target.closest("[data-go]");
   if(go){
@@ -34,7 +35,14 @@ document.addEventListener("click", function(e){
     paintSavedBtn();
     say(on ? L0.save(d0.name) + " ✓" : L0.unsave(d0.name) + " ✓");
     /* Kayitli gorunumde cikarilan kart listeden dusuyor; baska yerde yerinde guncelleniyor ki odak kaybolmasin. */
-    if(savedView){ render(); focusTo(["#list .name", "#list"], true); return }
+    if(savedView){
+      /* Odak ayni siradaki karta: ilk karta gitmek uzun listeyi basa kaydiriyordu. */
+      var at = [].indexOf.call(document.querySelectorAll("#list .rec"), svb.closest(".rec"));
+      render();
+      var names = document.querySelectorAll("#list .rec a.name"), nx = names[Math.min(at, names.length - 1)];
+      if(nx) nx.focus(); else focusTo(["#list"], true);
+      return;
+    }
     svb.setAttribute("aria-pressed", String(on));
     svb.title = on ? L0.unsave(d0.name) : L0.save(d0.name);
     svb.firstChild.textContent = on ? "★" : "☆";
@@ -43,11 +51,15 @@ document.addEventListener("click", function(e){
   var cb = e.target.closest("[data-cmp]");
   if(cb){
     var took = toggleCmp(cb.dataset.cmp);
-    if(took) cb.setAttribute("aria-pressed", String(cmpPick.indexOf(cb.dataset.cmp) >= 0));
+    if(took){
+      var cin = cmpPick.indexOf(cb.dataset.cmp) >= 0, cn = KEYIDX[cb.dataset.cmp].name;
+      cb.setAttribute("aria-pressed", String(cin));
+      cb.title = cin ? T[lang].cmpOff(cn) : T[lang].cmpA(cn);
+    }
     paintTray(!took);
     return;
   }
-  if(e.target.closest("[data-cmpgo]")){
+  if(!newTab && e.target.closest("[data-cmpgo]")){
     e.preventDefault();
     var keys = cmpPick.slice();
     resetView(); cmpKeys = keys; cmpPick = []; update(true); scrollTop();
@@ -55,13 +67,14 @@ document.addEventListener("click", function(e){
   }
   if(e.target.closest("[data-cmpclear]")){
     cmpPick = [];
-    document.querySelectorAll("[data-cmp]").forEach(function(b){ b.setAttribute("aria-pressed", "false") });
+    document.querySelectorAll("[data-cmp]").forEach(function(b){
+      b.setAttribute("aria-pressed", "false"); b.title = T[lang].cmpA(KEYIDX[b.dataset.cmp].name) });
     paintTray(); focusTo(["#list"]);
     return;
   }
   var co = e.target.closest("[data-cmpoff]");
   if(co){
-    cmpKeys = cmpKeys.filter(function(k){ return k !== co.dataset.cmpoff });
+    cmpKeys = cmpKeys.filter(function(k){ return k !== co.dataset.cmpoff }); cmpPick = [];
     update(true);
     return;
   }
@@ -107,7 +120,7 @@ document.addEventListener("click", function(e){
   }
   if(e.target.closest("[data-suggest]")){ suggestSite(q); return }
   var near = e.target.closest("[data-near]");
-  if(near){
+  if(near && !newTab){
     /* En yakin baslik suzgecsiz sayildi; oraya suzgecsiz gidiliyor, sorgu kaliyor. */
     e.preventDefault();
     activeTags = []; activeSrc = null; hidePaid = false; onlyPicks = false; leaveLists();
@@ -227,7 +240,14 @@ document.addEventListener("click", function(e){
 });
 
 /* Bekleyen adres yazimi geri gelinen adresi ezmesin. */
-addEventListener("popstate", function(){ clearTimeout(typeTimer); readURL(); render() });
+addEventListener("popstate", function(){
+  clearTimeout(typeTimer);
+  var was = lang;
+  readURL();
+  /* Eski adres eski dili tasiyor (?lang=tr); sonradan secilen dil geri tusuyla donmesin. */
+  if(lang !== was){ lang = was; writeURL(false) }
+  render();
+});
 
 /* Rastgele: once kaydin dizindeki sayfasi (ne oldugu, neyle karsilastirildigi),
    siteye gitmek ikinci adim. Havuz gecerli suzgec; bulundugun kayit haric. */
@@ -244,6 +264,7 @@ function suggestSite(text){
   var url = /^(https?:\/\/|www\.)|^[^\s]+\.[a-z]{2,}(\/|$)/i.test(text);
   $("#f-url").value = url ? text : "";
   $("#f-name").value = url ? "" : text;
+  warnDup();
   dlg.showModal();
   $(url ? "#f-name" : "#f-url").focus();
 }
@@ -326,6 +347,12 @@ function download(name, text, mime){
   document.body.appendChild(a); a.click();
   setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove() }, 4000);
 }
+/* Bastaki = + - @ hucreyi Excel'de formule ceviriyor (yer imi adlari baska sitelerin
+   basliklari); tek tirnak onu metin yapiyor. */
+function csvCell(v){
+  v = Array.isArray(v) ? v.join("; ") : (v == null ? "" : String(v));
+  return '"' + v.replace(/^(?=[=+\-@\t\r])/, "'").replace(/"/g, '""') + '"';
+}
 function exportAs(kind){
   var L = T[lang], base = L.fAll + "-" + (savedView ? L.fSaved : listKeys ? L.fList : activeCat || activeField || L.fTumu);
   if(kind === "bookmarks"){
@@ -342,13 +369,9 @@ function exportAs(kind){
     }, null, 2), "application/json");
   } else if(kind === "csv"){
     var cols = ["name","url","category","tags","source","added","verified","description"];
-    var esc2 = function(v){
-      v = Array.isArray(v) ? v.join("; ") : (v == null ? "" : String(v));
-      return '"' + v.replace(/"/g, '""') + '"';
-    };
     var NL = String.fromCharCode(10), BOM = String.fromCharCode(0xFEFF);
     var csv = BOM + cols.join(",") + NL +
-      rows.map(function(r){ return cols.map(function(c){ return esc2(r[c]) }).join(",") }).join(NL);
+      rows.map(function(r){ return cols.map(function(c){ return csvCell(r[c]) }).join(",") }).join(NL);
     download(base + ".csv", csv, "text/csv;charset=utf-8");
   }
 }

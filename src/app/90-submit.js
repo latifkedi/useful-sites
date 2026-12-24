@@ -21,18 +21,31 @@ function fixURL(d){
   return REPO + "/issues/new?" + u.toString();
 }
 function bare(k){ return k.replace(/[?#].*$/, "").replace(/\/+$/, "") }
+/* The address without what only says how the visitor arrived (the list is
+   data/linkstate.py's TRACKING). The rest of the query is the page:
+   youtube.com/watch?v=a and ?v=b are two links, not one. */
+var TRACK = /^(utm_.*|fbclid|gclid|gclsrc|dclid|msclkid|yclid|igshid|mc_cid|mc_eid|srsltid|_ga|_gl|ref_src|ref_url)(=|$)/;
+function clean(k){
+  var m = /^([^?#]*)\??([^#]*)(#[\/!].+)?/.exec(k);
+  var p = m[2].split("&").filter(function(x){ return x && !TRACK.test(x) }).join("&");
+  return m[1].replace(/\/+$/, "") + (p ? "?" + p : "") + (m[3] || "");
+}
 
 /* Index of what is already here. Both the full and the query-stripped
    form, so the same page arriving with "?utm_source=..." is not counted
-   as something new. */
-var HAVE = dict();
+   as something new. BARE holds the stripped form of the entries whose own
+   address has a query: it answers only an address that has none. */
+var HAVE = dict(), BARE = dict();
 Object.keys(MOVED).forEach(function(k){ HAVE[k] = KEYIDX[MOVED[k]].name });
 data.forEach(function(d){
   var k = nkey(d.url);
-  HAVE[k] = d.name;
-  if(!HAVE[bare(k)]) HAVE[bare(k)] = d.name;
+  HAVE[clean(k)] = d.name;
+  if(!BARE[bare(k)]) BARE[bare(k)] = d.name;
 });
-function known(u){ var k = nkey(u); return HAVE[k] || HAVE[bare(k)] || null }
+function known(u){
+  var k = clean(nkey(u)), b = bare(k);
+  return HAVE[k] || HAVE[b] || (k === b && BARE[b]) || null;
+}
 
 function unent(t){ var e = document.createElement("textarea"); e.innerHTML = t; return e.value }
 
@@ -70,7 +83,7 @@ function parseCSV(txt){
       if(c === '"'){ if(txt.charAt(i+1) === '"'){ cur += '"'; i++ } else inq = false }
       else cur += c;
     }
-    else if(c === '"') inq = true;
+    else if(c === '"' && !cur.trim()) inq = true;   /* 5" screen: a quote inside a bare cell is text */
     else if(c === sep){ row.push(cur); cur = "" }
     else if(c === "\n"){ row.push(cur); rows.push(row); row = []; cur = "" }
     else if(c !== "\r") cur += c;
@@ -79,11 +92,12 @@ function parseCSV(txt){
   rows = rows.filter(function(r){ return r.join("").trim() !== "" });
   if(!rows.length) return [];
 
-  var hdr = rows[0].map(function(x){ return x.trim().toLowerCase() });
+  /* fold, not toLowerCase: "LİNK" and "BAŞLIK" have to match too. */
+  var hdr = rows[0].map(function(x){ return fold(x.trim()) });
   var ui = -1, ni = -1, k;
   for(k = 0; k < hdr.length; k++){
-    if(ui < 0 && /url|link|adres|address|href/.test(hdr[k])) ui = k;
-    if(ni < 0 && /name|title|isim|baslik|başlık/.test(hdr[k])) ni = k;
+    if(ui < 0 && /url|link|adres|address|href|baglanti/.test(hdr[k])) ui = k;
+    if(ni < 0 && /name|title|isim|baslik|^adi?$/.test(hdr[k])) ni = k;
   }
   var body = rows.slice(1);
   if(ui < 0){                       /* no header row: find the URL column by looking at the values */
@@ -95,7 +109,7 @@ function parseCSV(txt){
     ni = ui === 0 ? 1 : 0;
   }
   return body.map(function(r){
-    return { url: (r[ui] || "").trim(), name: ni >= 0 ? (r[ni] || "").trim() : "" };
+    return { url: (r[ui] || "").trim(), name: ni >= 0 ? (r[ni] || "").trim().replace(/^'(?=[=+\-@])/, "") : "" };
   }).filter(function(x){ return /^https?:/i.test(x.url) });
 }
 
@@ -140,22 +154,24 @@ function asText(f){
 function copy(text, btn){
   /* Asil metin dugmenin kendisinde: 1,4 sn icinde ikinci basista "Kopyalandi"
      eski metin saniliyor ve kalici oluyordu. */
-  var done = function(){
+  var done = function(failed){
     if(!btn.dataset.old) btn.dataset.old = btn.textContent;
-    btn.textContent = T[lang].copied;
+    btn.textContent = failed === true ? T[lang].copyBad : T[lang].copied;
     clearTimeout(btn._t);
     btn._t = setTimeout(function(){ btn.textContent = btn.dataset.old; delete btn.dataset.old }, 1400);
   };
   var manual = function(){
-    var t = document.createElement("textarea");
+    var t = document.createElement("textarea"), ok = false;
     t.value = text; t.setAttribute("readonly", "");
     t.style.cssText = "position:fixed;top:-1000px";
-    document.body.appendChild(t); t.select();
-    try{ document.execCommand("copy"); done() }catch(e){}
-    t.remove();
+    /* Acik pencerenin disi "inert": secim ancak pencerenin icinde tutuyor. */
+    (btn.closest("dialog") || document.body).appendChild(t); t.select();
+    try{ ok = document.execCommand("copy") }catch(e){}
+    t.remove(); btn.focus({preventScroll: true});
+    done(!ok);
   };
   if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(text).then(done, manual);
+    navigator.clipboard.writeText(text).then(function(){ done() }, manual);
   } else manual();
 }
 

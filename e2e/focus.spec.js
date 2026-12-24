@@ -66,6 +66,16 @@ test("typing keeps the caret in the search box and reads the count", async ({ pa
   await expect(page.locator("#live")).toContainText("results for “docker”");
 });
 
+/* The trimmed query was written back on every key: the space was eaten and
+   "machine learning" came out as "machinelearning". */
+test("a space typed in the search box stays", async ({ page }) => {
+  await page.goto("/");
+  await ready(page);
+  await page.locator("#q").pressSequentially("machine learning");
+  await expect(page.locator("#q")).toHaveValue("machine learning");
+  await expect(page.locator("#live")).toContainText("results for “machine learning”");
+});
+
 test("a card's tags are links: one Tab stop, arrows between them, a new tab on Ctrl", async ({ page, context, isMobile }) => {
   await page.goto("/?cat=web");
   await ready(page);

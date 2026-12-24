@@ -264,7 +264,7 @@ function emptyHTML(L){
   data.forEach(function(d){ if(Search.match(d, p)) by[d.cat] = (by[d.cat] || 0) + 1 });
   Object.keys(by).forEach(function(k){ if(k !== activeCat && (!best || by[k] > by[best])) best = k });
   var more = [];
-  if(best) more.push('<a href="?cat='+esc(best)+'" data-cat="'+esc(best)+'" data-near="1">'+esc(L.nearCat(catName(best), by[best]))+'</a>');
+  if(best) more.push('<a href="?cat='+esc(best)+'&amp;q='+encodeURIComponent(q)+'" data-cat="'+esc(best)+'" data-near="1">'+esc(L.nearCat(catName(best), by[best]))+'</a>');
   if(!descList(lang === "en" ? "tr" : "en")) more.push('<button class="lnk" type="button" data-olang="1">'+esc(L.otherLang)+'</button>');
   more.push('<button class="lnk" type="button" data-suggest="1">'+esc(L.suggest(q))+'</button>');
   return out + '<p class="none-x">'+more.join("")+'</p>';
@@ -367,10 +367,11 @@ function tbHTML(L, n, total){
         esc(SRCMAP[activeSrc][lang==="tr"?"label_tr":"label_en"])+'<span class="x" aria-hidden="true">✕</span></button>'
       : "");
   /* "Buradan basla" seridin ilk ogesi; baska suzgec etkinse onlarin hemen
-     ardinda. Telefonda boylece ust satira Suz, sayi ve siralama sigiyor. */
+     ardinda: secili oldugunda da, yoksa 360 px'te onun ardindaki etkin cipin ✕'i
+     seridin solan kenarinda kaliyor. */
   var pick = '<button class="chip pickbtn" type="button" id="pickbtn" aria-pressed="'+onlyPicks+'">'+
       '<span class="dot" aria-hidden="true">◆</span><span class="lbl">'+esc(L.hStart)+'</span></button>';
-  chips = (onlyPicks ? pick + chips : chips + pick) + quickHTML(L, false);
+  chips += pick + quickHTML(L, false);
   return '<div class="tb">'+
     '<button class="chip" type="button" id="filtb" aria-haspopup="dialog" aria-controls="filt" aria-expanded="false">'+
       esc(L.filtN(act))+' <span aria-hidden="true">▾</span></button>'+
@@ -528,7 +529,7 @@ function listPageHTML(L, shown){
                          esc(L.saveAll)+'</button></p>' : '');
   } else if(savedView){
     lead = savedCount()
-      ? '<p class="shelfx"><button class="btn" type="button" data-share="1">'+esc(L.share)+'</button></p>'
+      ? '<p class="shelfx"><button class="btn" type="button" data-share="1">'+esc(savedCount() > LIST_MAX ? L.shareCut(LIST_MAX) : L.share)+'</button></p>'
       : savedGone().length ? "" : '<p class="lede">'+esc(L.savedEmpty)+'</p>';
     if(savedGone().length) lead += '<p class="lede gone">'+esc(L.savedGone+savedGone().join(", "))+
       ' <button class="btn" type="button" data-dropgone="1">'+esc(L.savedDrop)+'</button></p>';
@@ -624,7 +625,9 @@ function cmpHTML(L){
 function renderView(){
   var L = T[lang];
   if(chromeLang !== lang){ paintChrome(L); chromeLang = lang; }
-  if($("#q").value !== q) $("#q").value = q;
+  /* q kirpilmis hali: kutuya geri yazilirsa sondaki bosluk siliniyor, "machine learning"
+     yazarken kelimeler bitisiyordu. */
+  if($("#q").value.trim() !== q) $("#q").value = q;
 
   /* Sakin gorunum (giris, alan, tek kayit, son eklenenler): yalnizca gezinme,
      yan sutun yok. Giris ayrica iri baslik duzenini aciyor. */
@@ -646,6 +649,9 @@ function renderView(){
   }
   if(recent){ $("#list").innerHTML = recentHTML(L); setTitle(L, L.recent); return; }
   if(cmpKeys.length){
+    /* Tek kayitli gorunum "bir kayit daha ekle" diyor: o kayit secili kalsin ki
+       baska bir kayittaki "Karsilastir" ona eklensin. */
+    if(cmpKeys.length === 1 && !cmpPick.length) cmpPick = cmpKeys.slice();
     $("#list").innerHTML = cmpHTML(L);
     setTitle(L, L.cmpHead + ": " + cmpKeys.map(function(k){ return KEYIDX[k].name }).join(", "));
     return;
