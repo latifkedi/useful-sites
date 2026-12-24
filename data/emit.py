@@ -96,7 +96,7 @@ HEAD = """<!doctype html>
 <div class="wrap">
 <header class="top">
 <a class="logo" href="{home}">""" + ENSO + """<span>{site_name}</span></a>
-<nav class="acts"><a class="lnk" href="{app}">{app_link}</a><a class="lnk" href="{other_lang}">{other_word}</a></nav>
+<nav class="acts"><a class="lnk" href="{app}">{app_link}</a><a class="lnk" href="{other_lang}" lang="{other_code}">{other_word}</a></nav>
 </header>
 """
 
@@ -139,6 +139,16 @@ def _og(out_dir, name):
     if os.path.exists(os.path.join(out_dir, 'og', name + '.png')):
         return '%s/og/%s.png' % (SITE, name)
     return SITE + '/og.png'
+
+
+def _meta(t, n=180):
+    """A meta description: the text whole when it fits, else cut at a word
+    with an ellipsis. Search results and link previews show it as it is, and a
+    flat [:180] left more than a hundred pages ending in half a word."""
+    if len(t) <= n:
+        return t
+    cut = t[:n]
+    return re.sub(r'[\s,;:(—–-]+$', '', cut[:cut.rfind(' ')]) + '…'
 
 
 def _code(t):
@@ -272,7 +282,7 @@ def _item_short(d, desc, L, n, aid, place, label):
 # query used to land on a Turkish page; hreflang now pairs them up.
 LANGS = {
     'tr': {
-        'code': 'tr', 'li': 0, 'ci': 1, 'dir': '', 'fonts': '../fonts',
+        'code': 'tr', 'other_code': 'en', 'li': 0, 'ci': 1, 'dir': '', 'fonts': '../fonts',
         'hub_name': 'Fihrist', 'others_head': 'Diğer başlıklar', 'other_word': 'English',
         'name': 'Kullanışlı Siteler', 'links': 'bağlantı', 'cats': 'başlık',
         'app_link': '← Aranabilir sürüme dön',
@@ -305,7 +315,7 @@ LANGS = {
         'feed': 'feed.xml', 'feed_name': 'Kullanışlı Siteler — yeni kayıtlar',
     },
     'en': {
-        'code': 'en', 'li': 1, 'ci': 2, 'dir': 'en/', 'fonts': '../../fonts',
+        'code': 'en', 'other_code': 'tr', 'li': 1, 'ci': 2, 'dir': 'en/', 'fonts': '../../fonts',
         'hub_name': 'Index', 'others_head': 'Other headings', 'other_word': 'Türkçe',
         'name': 'Useful Sites', 'links': 'links', 'cats': 'headings',
         'app_link': '← Back to the searchable version',
@@ -351,9 +361,10 @@ def _lroot(sub=False):
 def _home(L, sub=False):
     """From a page to the page that is that language's home. English has one
     home, the app at / (k/en/index.html only forwards there); Turkish has the
-    static index k/index.html."""
+    static index k/index.html. ?lang=en because / opens in the language the
+    visitor last chose, and a link on an English page leads to English."""
     if L['li']:
-        return '../../' + ('../' if sub else '')
+        return '../../' + ('../' if sub else '') + '?lang=en'
     return _lroot(sub) + 'index.html'
 
 
@@ -454,7 +465,7 @@ def write_all(core, cats, intros, taglbl, out_dir, en_desc, scanned=None, real=N
                 '<a href="%s.html">%s</a>' % (esc(o), esc(label[o]))
                 for o in order if o != k and by_cat.get(o))
             canon = '%s/k/%s%s.html' % (SITE, L['dir'], k)
-            desc = (intro or label[k])[:180]
+            desc = _meta(intro or label[k])
             items, ids = [], _anchors(rows)
             for n, (i, d) in enumerate(rows, 1):
                 text = en_desc[i] if L['li'] == 1 and i < len(en_desc) else d['tr']
@@ -469,7 +480,7 @@ def write_all(core, cats, intros, taglbl, out_dir, en_desc, scanned=None, real=N
                         app='%s/?cat=%s&amp;lang=%s' % (SITE, esc(k), 'en' if L['li'] else 'tr'),
                         app_link=esc(L['app_link']),
                         other_lang='%s/k/%s%s.html' % (SITE, '' if L['li'] else 'en/', esc(k)),
-                        other_word=esc(L['other_word']),
+                        other_word=esc(L['other_word']), other_code=L['other_code'],
                         hub=_home(L), hub_name=esc(L['hub_name']),
                         intro=_intro_links(intro, core, yer), **_assets(out_dir, L),
                         count=len(rows), word_links=esc(L['links']),
@@ -583,7 +594,7 @@ def _sub_page(L, out_dir, path_tr, path_en, **kw):
                 canon=en if L['li'] else tr, **_assets(out_dir, L, sub=True),
                 home=SITE + ('/?lang=en' if L['li'] else '/?lang=tr'),
                 app_link=esc(L['app_link']),
-                other_lang=tr if L['li'] else en, other_word=esc(L['other_word']),
+                other_lang=tr if L['li'] else en, other_word=esc(L['other_word']), other_code=L['other_code'],
                 feed_title=esc(L['feed_name']), feed_url='%s/%s' % (SITE, L['feed']),
                 alt_tr=tr, alt_en=en, alt_x=en, hub_name=esc(L['hub_name']), hub=_home(L, sub=True),
                 og_image=SITE + '/og.png', also='')
@@ -671,7 +682,7 @@ def _paths(core, cats, en_desc, out_dir):
                               for o in PATHS if o is not p)
             _write(out_dir, L, L['pdir'], p[slug] + '.html', PATH_PAGE.format(
                 title=esc('%s — %s' % (title, L['paths_head'])), h1=esc(title),
-                desc=esc(p['intro'][li][:180]), intro=esc(p['intro'][li]),
+                desc=esc(_meta(p['intro'][li])), intro=esc(p['intro'][li]),
                 app=kw['home'], paths_head=esc(L['paths_head']),
                 count=len(rows), word_links=esc(L['steps']), items='\n'.join(items),
                 others_head=esc(L['paths_head']), others=others,
@@ -693,7 +704,7 @@ def _paths(core, cats, en_desc, out_dir):
             '<main class="fieldpage">',
             '<main class="fieldpage">\n<p class="crumb"><a href="{hub}">{hub_name}</a></p>').format(
             title=esc('%s — %s' % (L['paths_head'], L['name'])), h1=esc(L['paths_head']),
-            desc=esc(L['paths_desc'][:180]), intro=esc(L['paths_desc']), app=kw['home'],
+            desc=esc(_meta(L['paths_desc'])), intro=esc(L['paths_desc']), app=kw['home'],
             count=sum(len(p['steps']) for p in PATHS), word_links=esc(L['steps']),
             ncat=len(PATHS), word_cats=esc(L['npaths']), items='\n'.join(toc), extra='',
             foot='<p>%s</p>\n%s' % (esc(L['path_foot']), site_foot(L, sub=True)),
@@ -747,7 +758,7 @@ def _tag_pages(core, cats, tags, taglbl, en_desc, out_dir):
                 '<p class="crumb"><a href="{hub}">{hub_name}</a><b>/</b>'
                 '<a href="index.html">{tags_head}</a></p>').format(
                 title=esc('%s · %s — %s' % (name, L['tag_word'].capitalize(), L['name'])),
-                h1=esc(name), desc=esc(intro[:180]), intro=esc(intro),
+                h1=esc(name), desc=esc(_meta(intro)), intro=esc(intro),
                 app='%s/?tag=%s&amp;lang=%s' % (SITE, q, L['code']),
                 count=len(rows), word_links=esc(L['links']), tags_head=esc(L['tags_head']),
                 items='\n'.join(items), others_head=esc(L['other_tags']),
@@ -851,9 +862,9 @@ def _credits(core, out_dir):
         html = PAGE.format(
             lang=L['code'], site_name=esc(L['name']),
             title=esc('%s — %s' % (T['title'], L['name'])), h1=esc(T['title']),
-            desc=esc(T['intro'][:180]), canon=canon, site=SITE,
+            desc=esc(_meta(T['intro'])), canon=canon, site=SITE,
             home=home, app=home, app_link=esc(L['app_link']),
-            other_lang=alt_en if lang == 'tr' else alt_tr, other_word=esc(L['other_word']),
+            other_lang=alt_en if lang == 'tr' else alt_tr, other_word=esc(L['other_word']), other_code=L['other_code'],
             hub=_home(L), hub_name=esc(L['hub_name']),
             intro=T['intro'], **_assets(out_dir, L),
             count=len([1 for k in order if count.get(k)]),
@@ -885,7 +896,7 @@ FORWARD = """<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'">
-<meta http-equiv="refresh" content="0; url=../../">
+<meta http-equiv="refresh" content="0; url=../../?lang=en">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Useful Sites</title>
 <link rel="canonical" href="{site}/">
@@ -895,7 +906,7 @@ FORWARD = """<!doctype html>
 <div class="wrap">
 <main class="catpage">
 <h1 class="ph">Useful Sites</h1>
-<p class="lede">The English index is the <a href="../../">home page</a>. The Turkish one is <a href="../index.html">here</a>.</p>
+<p class="lede">The English index is the <a href="../../?lang=en">home page</a>. The Turkish one is <a href="../index.html">here</a>.</p>
 </main>
 </div>
 </body>
@@ -948,7 +959,7 @@ def _hubs(core, cats, intros, out_dir, tags, taglbl):
         desc=esc(L['hub_desc']), intro=esc(L['hub_desc']),
         canon=canon, site=SITE, **_assets(out_dir, L),
         home=SITE + '/?lang=tr', app=SITE + '/?lang=tr', app_link=esc(L['app_link']),
-        other_lang=SITE + '/', other_word=esc(L['other_word']),
+        other_lang=SITE + '/?lang=en', other_word=esc(L['other_word']), other_code=L['other_code'],
         feed_title=esc(L['feed_name']), feed_url='%s/%s' % (SITE, L['feed']),
         alt_tr=canon, alt_en=SITE + '/', alt_x=SITE + '/',
         count=len(core), ncat=len(satir), word_links=esc(L['links']),
@@ -1054,7 +1065,7 @@ def _record_entries(rows, en_desc, L, places, label=None):
         text = en_desc[i] if L['li'] == 1 and en_desc and i < len(en_desc) else d['tr']
         k, a = places[d['url']]
         out.append((d['url'], d['name'], '%s/k/%s%s.html#%s' % (SITE, L['dir'], k, a), d.get('added', 0),
-                    '<p>%s</p><p><a href="%s">%s</a></p>' % (esc(text), esc(d['url']), esc(d['url'])),
+                    '<p>%s</p><p><a href="%s">%s</a></p>' % (_code(esc(text)), esc(d['url']), esc(d['url'])),
                     label.get(d['cat'], d['cat']) if label else None))
     return out
 

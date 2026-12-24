@@ -680,7 +680,7 @@ def extra_checks(rows, kullanilan):
 
     print('hreflang')
     fwd = src['k/en/index.html']
-    check('http-equiv="refresh" content="0; url=../../"' in fwd and
+    check('http-equiv="refresh" content="0; url=../../?lang=en"' in fwd and
           '<link rel="canonical" href="%s/">' % SITE in fwd and 'hreflang' not in fwd,
           'k/en/index.html forwards to / with / as canonical, and claims no language pair')
     check(heads['k/index.html'].alts.get('en') == SITE + '/'
@@ -705,6 +705,25 @@ def extra_checks(rows, kullanilan):
     check(not sorun, 'hreflang on all %d pages: self-canonical, reciprocal, x-default = English' % len(heads)
           + (' -- %s' % sorun[:3] if sorun else ''))
 
+    # / opens in the language last chosen in the app, so a link that promises
+    # English has to ask for it.
+    ing = [p for p in pages if p.startswith('k/en/') and re.search(r'href="(\.\./)+"', src[p])]
+    check('href="%s/?lang=en" lang="en">English</a>' % SITE in src['k/index.html'] and not ing,
+          'links from the static pages to the English home say ?lang=en' + (' -- %s' % ing[:3] if ing else ''))
+
+    print('descriptions of the pages')
+    kesik = []
+    for p in pages:
+        m = re.search(r'<meta name="description" content="([^"]*)">', src[p])
+        l = re.search(r'<p class="lede">(.*?)</p>', src[p], re.S)
+        if m and l:
+            tam, kisa = html_mod.unescape(re.sub(r'<[^>]+>', '', l.group(1))), html_mod.unescape(m.group(1))
+            if kisa != tam and not (kisa.endswith('…') and tam.startswith(kisa[:-1])
+                                    and not re.match(r'\w', tam[len(kisa) - 1:])):
+                kesik.append(p)
+    check(not kesik, 'a meta description is the whole introduction or a cut at a word, marked with an ellipsis'
+          + (' -- %s' % kesik[:3] if kesik else ''))
+
     print('feeds')
     xmls = ['sitemap.xml', 'feed.xml'] + sorted(
         os.path.relpath(os.path.join(dp, f), ROOT).replace(os.sep, '/')
@@ -720,6 +739,9 @@ def extra_checks(rows, kullanilan):
     beklenen = ({'feed/%s.xml' % k for k in kullanilan} | {'feed/en/%s.xml' % k for k in kullanilan}
                 | {'feed/en.xml', 'feed/changes.xml', 'feed/en/changes.xml'})
     var = {x for x in xmls if x.startswith('feed/')}
+    kod = [x for x in sorted(beklenen & var) if re.search(r'<content[^>]*>[^<]*`[^`<]+`', io.open(
+        os.path.join(ROOT, *x.split('/')), encoding='utf-8').read())]
+    check(not kod, 'feed entries show `code` as code, not as backticks' + (' -- %s' % kod[:3] if kod else ''))
     check(var == beklenen, 'feed/ holds exactly the heading, site-wide and changes feeds in both languages'
           + (' -- off: %s' % sorted(var ^ beklenen)[:4] if var != beklenen else ''))
     yanlis = []
@@ -788,6 +810,12 @@ def extra_checks(rows, kullanilan):
     rem = [l.split('\t')[0] for l in io.open(os.path.join(D, 'removed.txt'), encoding='utf-8')
            if l.strip() and not l.startswith('#')]
     check(all(esc_html(u) in ch for u in rem), 'the changes page lists every removal in removed.txt (%d)' % len(rem))
+    for p, a, b in (('k/en/changes.html', 'Removed on purpose', 'Moved to a new address'),
+                    ('k/changes.html', 'Bilerek çıkarılanlar', 'Adresi değişenler')):
+        cik = src[p].partition('>%s</h2>' % a)[2].partition('<h2')[0]
+        tas = src[p].partition('>%s</h2>' % b)[2].partition('<h2')[0]
+        check('<li>' in cik and 're-addressed to' not in cik and tas.count('<li>') == tas.count('>re-addressed to') > 0,
+              '%s lists moved entries apart from removed ones' % p)
     # An entry that moved: its old address must lead to a live entry, or a saved
     # list quietly loses it. (Moved and later removed is fine: a plain line says so.)
     moved = json.loads(re.search(r'window\.MOVED=(\{.*?\});', io.open(os.path.join(ROOT, 'links.js'), encoding='utf-8').read()).group(1))
