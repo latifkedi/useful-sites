@@ -367,10 +367,11 @@ function tbHTML(L, n, total){
         esc(SRCMAP[activeSrc][lang==="tr"?"label_tr":"label_en"])+'<span class="x" aria-hidden="true">✕</span></button>'
       : "");
   /* "Buradan basla" seridin ilk ogesi; baska suzgec etkinse onlarin hemen
-     ardinda. Telefonda boylece ust satira Suz, sayi ve siralama sigiyor. */
+     ardinda: secili oldugunda da, yoksa 360 px'te onun ardindaki etkin cipin ✕'i
+     seridin solan kenarinda kaliyor. */
   var pick = '<button class="chip pickbtn" type="button" id="pickbtn" aria-pressed="'+onlyPicks+'">'+
       '<span class="dot" aria-hidden="true">◆</span><span class="lbl">'+esc(L.hStart)+'</span></button>';
-  chips = (onlyPicks ? pick + chips : chips + pick) + quickHTML(L, false);
+  chips += pick + quickHTML(L, false);
   return '<div class="tb">'+
     '<button class="chip" type="button" id="filtb" aria-haspopup="dialog" aria-controls="filt" aria-expanded="false">'+
       esc(L.filtN(act))+' <span aria-hidden="true">▾</span></button>'+
