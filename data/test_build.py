@@ -325,10 +325,11 @@ def main():
     print('goal paths')
     bykey = {notes_key(d['url']): d for d in rows}
     yol_sorun = []
-    # A step whose record the weekly scan has just marked dead or archived is rot,
-    # not a broken build. On 7 Dec 2026 such a step (patterns.dev) failed this
-    # check inside the scan's own push step, so the scan's data was never pushed
-    # and the Dead badge never reached the site. During that push
+    # A path step or roadmap resource whose record the weekly scan has just marked
+    # dead or archived is rot, not a broken build. Such a record failed these
+    # checks inside the scan's own push step (patterns.dev in a path, 7 Dec 2026;
+    # teachyourselfinfosec.com in a roadmap, 28 Dec), so the scan's data was never
+    # pushed and the Dead badge never reached the site. During that push
     # (LINK_CHECK_SCAN=1) rot is a warning, written to rapor-yol.md for the
     # weekly comment; for everyone else it still fails, so a person replaces it.
     yol_curuk = []
@@ -348,16 +349,8 @@ def main():
                 yol_sorun.append('%s: %s lacks a why-now line in both languages' % (ad, u))
         if len({notes_key(u) for u, _, _ in p['steps']}) != len(p['steps']):
             yol_sorun.append('%s: a step repeats' % ad)
-    if yol_curuk and os.environ.get('LINK_CHECK_SCAN') == '1':
-        for m in yol_curuk:
-            print('  WARN ' + m)
-            print('::warning::goal path step needs replacing: ' + m)
-        with io.open(os.path.join(ROOT, 'rapor-yol.md'), 'w', encoding='utf-8') as f:
-            f.write('# Goal paths\n\nA step below points at a record this scan marked dead or '
-                    'archived. The data was pushed anyway; replace the step in `data/paths.py` '
-                    '(the Build check fails until then).\n\n'
-                    + ''.join('- %s\n' % m for m in yol_curuk))
-    else:
+    tarama = os.environ.get('LINK_CHECK_SCAN') == '1'
+    if not tarama:
         yol_sorun += yol_curuk
     check(len(PATHS) == 8, 'eight goal paths (%d)' % len(PATHS))
     check(not yol_sorun, 'every path has 8-15 live, non-archived steps with a why-now line in TR and EN'
@@ -376,6 +369,7 @@ def main():
     from roadmaps import ROADMAPS, TYPES, KINDS
     yol_slug = {p['tr_slug'] for p in PATHS}
     rm_sorun = []
+    rm_curuk = []
     for r in ROADMAPS:
         ad = r.get('en_slug', '?')
         if not all(r.get(f) for f in ('tr', 'en', 'tr_slug', 'en_slug', 'stages')) or not all(r['intro']):
@@ -406,12 +400,23 @@ def main():
                         if not d:
                             rm_sorun.append('%s: %s is not a record' % (w, x))
                         elif 'arşivlenmiş' in d['tags'] or d.get('hs') == 'arşiv' or d.get('dead'):
-                            rm_sorun.append('%s: %s is archived or dead' % (w, x))
+                            rm_curuk.append('%s: %s is archived or dead' % (w, x))
                     elif (len(x) not in (3, 4) or x[0] not in TYPES or not x[1].strip()
                           or not re.match(r'^https://[^\s<>"]+$', x[2]) or (len(x) == 4 and x[3] != 'tr')):
                         rm_sorun.append('%s: malformed outside resource %r' % (w, x))
                     elif notes_key(x[2]) in bykey:
                         rm_sorun.append('%s: %s is a record; list it by its key' % (w, x[2]))
+    if not tarama:
+        rm_sorun += rm_curuk
+    elif yol_curuk or rm_curuk:
+        for m in yol_curuk + rm_curuk:
+            print('  WARN ' + m)
+            print('::warning::path step or roadmap resource needs replacing: ' + m)
+        with io.open(os.path.join(ROOT, 'rapor-yol.md'), 'w', encoding='utf-8') as f:
+            f.write('# Goal paths and roadmaps\n\nAn entry below points at a record this scan marked '
+                    'dead or archived. The data was pushed anyway; replace it in `data/paths.py` or '
+                    '`data/roadmaps.py` (the Build check fails until then).\n\n'
+                    + ''.join('- %s\n' % m for m in yol_curuk + rm_curuk))
     check(len(ROADMAPS) >= 6, 'roadmaps: %d (floor 6)' % len(ROADMAPS))
     check(not rm_sorun, 'every roadmap topic has 5+ resources, live records and well-formed outside links'
           + (' -- %s' % rm_sorun[:3] if rm_sorun else ''))
