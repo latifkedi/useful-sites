@@ -406,6 +406,9 @@ def main():
                         rm_sorun.append('%s: malformed outside resource %r' % (w, x))
                     elif notes_key(x[2]) in bykey:
                         rm_sorun.append('%s: %s is a record; list it by its key' % (w, x[2]))
+    # a report left by an earlier push attempt must not outlive the rot it named
+    if os.path.exists(os.path.join(ROOT, 'rapor-yol.md')):
+        os.remove(os.path.join(ROOT, 'rapor-yol.md'))
     if not tarama:
         rm_sorun += rm_curuk
     elif yol_curuk or rm_curuk:
